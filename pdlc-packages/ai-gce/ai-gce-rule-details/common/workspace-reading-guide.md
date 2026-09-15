@@ -25,7 +25,7 @@ During THIS activity, ALSO adopt the mindset of a **Business Analyst**. This doe
 
 ### Quality Check
 A good output from this activity sounds like:
-- "Workspace scan found 14 steering files, 3 operational docs, confirmed NestJS/PostgreSQL stack from package.json + docker-compose.yml. Module-structure claims 6 modules; filesystem confirms 5 exist (flagging mismatch)."
+- "Workspace scan found 14 rule files, 3 operational docs, confirmed NestJS/PostgreSQL stack from package.json + docker-compose.yml. Module-structure claims 6 modules; filesystem confirms 5 exist (flagging mismatch)."
 - "Detection method: marker file found at rules/workspace-rules.md. Proceeding with full Priority 1-5 scan."
 
 ---
@@ -37,6 +37,39 @@ A good output from this activity sounds like:
 **P2 — Discovery is manifest-driven.** GCE locates everything via `.governance/workspace-manifest.yaml` — the discovery contract DWG writes. GCE reads paths by semantic role (`manifest.paths.rules`, `manifest.files.definitionOfDone`, …), NEVER by hardcoded path. When DWG changes the layout, it updates the manifest; GCE adapts automatically.
 
 **Canonical, not adapter.** GCE reads DWG's **canonical `rules/`** (via `manifest.paths.rules`), NOT the platform adapter (`rules/`, `CLAUDE.md`, etc.). The canonical folder is the source of truth; adapters are wiring GCE ignores when reading.
+
+---
+
+## Step 0: Set-Membership Discovery — Runs Before Step 1
+
+**This determines which of the three roots AI-GCE was invoked from — it runs before any Mode 1–4 detection and before Step 1's DWG-workspace location logic.**
+
+```
+IF workspace-set-manifest.yaml EXISTS at the invocation root
+   AND .governance/workspace-manifest.yaml with `setMembership` does NOT ALSO exist there
+THEN → invocation root IS the Layer-2 control plane (`{slug}-management/`).
+   Dispatch to Mode 5 (`flows/set-governance.md`). Step 1 below does not apply —
+   Mode 5 resolves each MEMBER's workspace through the set-manifest itself.
+
+IF workspace-set-manifest.yaml EXISTS at the invocation root
+   AND .governance/workspace-manifest.yaml with `setMembership` ALSO exists there
+THEN → conflict: AI-GCE was pointed at a member's own workspace, not the control
+   plane. Refuse Mode 5; report the conflict; ask the user to re-point AI-GCE at
+   `{slug}-management/` if set governance was intended, or drop the stray
+   `workspace-set-manifest.yaml` copy if a single-member run was intended.
+
+IF .governance/workspace-manifest.yaml EXISTS with `setMembership` present
+   (workspace-set-manifest.yaml itself is ABSENT at this root)
+THEN → this IS a Layer-3 member workspace. Proceed to Step 1 exactly as below —
+   set membership changes nothing about how THIS workspace derives its own
+   compliance layer. It only changes where this member's drift register gets
+   read from upstream (Mode 5, via the mirror — AI-GCE never acts on this fact
+   itself).
+
+IF NEITHER file is present → single workspace (unchanged). Proceed to Step 1.
+```
+
+**Litmus test:** `workspace-set-manifest.yaml` names a **set of members**; `.governance/workspace-manifest.yaml`'s `setMembership` field marks **one workspace as belonging to** a set. A control-plane root has the first and never the second; a member workspace has the second and never the first. Both present at once is the conflict case above.
 
 ---
 
@@ -140,15 +173,15 @@ Check for:
 
 ---
 
-## Step 3: Read Steering Files — Extraction Rules
+## Step 3: Read Rule Files — Extraction Rules
 
 ### Categorization by Derivation Type
 
-When reading steering files, categorize each as ARCHITECTURAL or NON-ARCHITECTURAL. This determines which generator files to invoke and which rule prefixes to assign.
+When reading rule files, categorize each as ARCHITECTURAL or NON-ARCHITECTURAL. This determines which generator files to invoke and which rule prefixes to assign.
 
 #### Architectural Steering (→ Architecture-derived rules)
 
-| Steering File | Extract For | Rule Prefix |
+| Rule File | Extract For | Rule Prefix |
 |---------------|-------------|:-----------:|
 | `workspace-rules.md` | Architecture identity, golden rules, DON'T rules | ARCH-* |
 | `architecture-principles.md` | Numbered principles (P1-Pn) → each becomes a compliance check | ARCH-* |
@@ -166,7 +199,7 @@ When reading steering files, categorize each as ARCHITECTURAL or NON-ARCHITECTUR
 
 #### Non-Architectural Steering (→ Governance-derived rules)
 
-| Steering File | Extract For | Rule Prefix |
+| Rule File | Extract For | Rule Prefix |
 |---------------|-------------|:-----------:|
 | `role-isolation.md` | Roles defined, MUST NOT lists, segregation table, approval chains, scaling rules | GOV-ROLE-* |
 | `session-governance.md` | Session rules (SG-01 to SG-12), session structure, autonomy mode | GOV-SESSION-* |
@@ -177,7 +210,7 @@ When reading steering files, categorize each as ARCHITECTURAL or NON-ARCHITECTUR
 
 #### Conditional Steering (→ Only if file exists)
 
-| Steering File | Extract For | Rule Prefix |
+| Rule File | Extract For | Rule Prefix |
 |---------------|-------------|:-----------:|
 | `multi-tenancy.md` | Isolation model, scoping strategy, cross-tenant prevention | TENANT-* |
 | `api-versioning.md` | Version lifecycle, breaking change rules | API-VER-* |
@@ -194,9 +227,9 @@ When reading steering files, categorize each as ARCHITECTURAL or NON-ARCHITECTUR
 
 ## Step 4: Extract Content Patterns
 
-### What to Extract from Each Steering File
+### What to Extract from Each Rule File
 
-For EVERY steering file, extract these element types:
+For EVERY rule file, extract these element types:
 
 | Element Type | What It Looks Like | Used For |
 |--------------|-------------------|----------|
@@ -327,7 +360,7 @@ DERIVATION CONTEXT:
 │   └── MCP configured: {yes/no — .kiro/settings/mcp.json has servers?}
 │
 ├── Depth Assessment
-│   ├── Steering file count: {n}
+│   ├── Rule file count: {n}
 │   ├── Module count: {n}
 │   ├── Conditional signals active: {n}
 │   └── Determined depth: {Minimal | Standard | Comprehensive}
@@ -368,11 +401,11 @@ This context drives ALL subsequent rule generation, hook creation, and agent con
 | `rules/workspace-rules.md` not found | Ask user for workspace location. If truly absent → can only apply built-in baseline (10 rules) |
 | `tech-stack.md` missing or empty | WARN: cannot derive technology-specific file patterns. Use generic patterns as fallback. Mark hooks with `<!-- customize: tech-specific patterns needed -->` |
 | `module-structure.md` missing | WARN: cannot derive module-specific paths. Scan actual folder structure as fallback |
-| Steering file exists but has no extractable rules | Skip that category (no MUST/NEVER/table entries = nothing to derive from) |
+| Rule file exists but has no extractable rules | Skip that category (no MUST/NEVER/table entries = nothing to derive from) |
 | `CODEOWNERS` missing | WARN: cannot derive ownership-based rules (GOV-ROLE-015 through 019). Generate rules without ownership specifics |
 | `TEAM_AGREEMENTS.md` missing | Use built-in baseline for PR process (author ≠ approver). Skip team-specific PR rules |
 | Folder structure doesn't match module-structure.md | Use ACTUAL folders (trust filesystem over documentation). Flag mismatch in generation report |
-| Conflicting rules between steering files | Flag conflict to user: "{file A} says X but {file B} says Y. Which takes precedence?" |
+| Conflicting rules between rule files | Flag conflict to user: "{file A} says X but {file B} says Y. Which takes precedence?" |
 | Technology not in known pattern library | Generate generic hooks with `**/*.{extension}` pattern. Mark with `<!-- customize: {tech}-specific patterns needed -->` |
 | Existing `.governance/rules/` with manual customizations | Detect `<!-- custom -->` tags. Preserve those rules during re-derivation. Never overwrite custom rules. |
 
@@ -380,11 +413,11 @@ This context drives ALL subsequent rule generation, hook creation, and agent con
 
 ## Key Rules
 
-1. **NEVER invent governance decisions.** If a steering file doesn't state a rule, don't assume one. Apply built-in baseline for universal rules; skip project-specific derivation.
+1. **NEVER invent governance decisions.** If a rule file doesn't state a rule, don't assume one. Apply built-in baseline for universal rules; skip project-specific derivation.
 2. **Use ACTUAL paths, not assumed paths.** Always cross-reference module-structure.md against the real filesystem. The filesystem is the source of truth for paths.
 3. **Technology specificity is non-negotiable.** A hook that watches `**/*.ts` is nearly useless. Derive `src/modules/*/presentation/**/*.controller.ts` from tech-stack + module-structure.
-4. **Trace every derivation.** Every generated rule must state "Derived From: {steering file} → {specific section/table/row}."
+4. **Trace every derivation.** Every generated rule must state "Derived From: {rule file} → {specific section/table/row}."
 5. **Respect conditional signals.** If multi-tenancy.md doesn't exist, tenant isolation rules are NOT generated. Period.
-6. **Built-in baseline is the floor.** Even if ALL steering files are absent, the 10 baseline rules still get generated.
-7. **Operational docs enrich, not replace.** TEAM_AGREEMENTS, CODEOWNERS, DoD enrich governance rules — they don't create new rule categories. The category exists from the steering file; the operational doc provides specifics.
-8. **Phase-awareness starts at reading time.** Note which rules apply to which phase (Setup/Foundation/Construction/Integration/Go-Live) based on the steering file content. This feeds hook phase-checking.
+6. **Built-in baseline is the floor.** Even if ALL rule files are absent, the 10 baseline rules still get generated.
+7. **Operational docs enrich, not replace.** TEAM_AGREEMENTS, CODEOWNERS, DoD enrich governance rules — they don't create new rule categories. The category exists from the rule file; the operational doc provides specifics.
+8. **Phase-awareness starts at reading time.** Note which rules apply to which phase (Setup/Foundation/Construction/Integration/Go-Live) based on the rule file content. This feeds hook phase-checking.

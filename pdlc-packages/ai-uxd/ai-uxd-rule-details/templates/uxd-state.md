@@ -21,6 +21,11 @@ last_updated: "{ISO-date}"
 | Current Phase | {Discover / Define / Design / Validate / Assemble} |
 | Current Stage | {1-16} |
 | Status | {In Progress / Complete} |
+| Context Registry Version | {n.n / "none read" — the `context-registry.md` version this project's `BC-*`/`TEAM-*` tags were read from (X9); "none read" only for artifacts predating the registry, using the persona → epic → BC/TEAM fallback} |
+| Gate Policy | {full (default) / risk-tiered} (shared intake — mirrored from `pilc-state.md`/`polc-state.md`) |
+| Challenge Window Open Since | {ISO-date / n/a}  (set the moment the first digest gate under `gatePolicy: risk-tiered` opens; cleared once the challenge window closes at the next locked gate) |
+| Pending Digests | {list of `{stage, path}` / none}  (advisory-tier stages logged under `gatePolicy: risk-tiered` since the window opened; presented together at the next locked gate per `GATE_PROTOCOL.md` §21.11; always empty under `gatePolicy: full`) |
+| Handoff Mode | {manual (default) / autonomous} (user direction; authority is the spine `Decision_Log` latest `handoffMode` row, mirrored here; inherited or asked once at Stage 1 Step 5a; read by AI-FLO once `uxd-state.md` is complete; change with `HND__ mode`) |
 
 ---
 
@@ -124,7 +129,7 @@ dashboard-summary:
 
 | Peer | Signal | Last Seen | Notes |
 |------|--------|-----------|-------|
-| AI-POLC (`polc-state.md`) | Value goals / OKRs (focus research — OI-096) | {timestamp or "none"} | {value-goal summary used to focus research, or "absent"} |
-| AI-ADLC (`adlc-state.md`) | `lastApStateSeen` — architecture constraints (Architecture→UX loop — OI-099) | {timestamp/hash or "none"} | On change after flows exist → trigger non-destructive constraint re-entry review |
+| AI-POLC (`polc-state.md`) | Value goals / OKRs (focus research) | {timestamp or "none"} | {value-goal summary used to focus research, or "absent"} |
+| AI-ADLC (`adlc-state.md`) | `lastApStateSeen` — architecture constraints (Architecture→UX loop) | {timestamp/hash or "none"} | On change after flows exist → trigger non-destructive constraint re-entry review |
 
 > These track what each concurrent peer had produced when UXD last read it, so a later change (e.g., a late AP latency/data constraint, or updated POLC value goals) can be detected and reconciled. Absence never blocks.

@@ -29,7 +29,7 @@ AI-UXD stamps time in `uxd-state.md` (`created`, `last_updated`) and in the UXP 
 Run this once to dual-capture the ISO-8601 instant **and** the Unix epoch (ms), then reuse both for the whole pass:
 
 ```powershell
-$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds
+$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds()
 ```
 
 - Line 1 (ISO-8601, UTC) → `created` / `last_updated`. Line 2 (epoch ms) → any snapshot/version prefix.
@@ -214,7 +214,7 @@ AI-UXD is contract-aware — a Project-layer lifecycle that reads PIP + PBP (+ o
 - **Guaranteed (ALWAYS):** `uxd-state.md`, personas, journey maps, information architecture, user flows, wireframe specs, design system (color/type/spatial/icons/voice & tone), design tokens, component inventory (states & interactions), accessibility baseline, usability test plan, design QA framework, UXP README.
 - **Conditional:** multi-brand token architecture (>1 brand or color modes), i18n/RTL token extensions (>1 locale), service blueprints (Comprehensive + service-oriented), empathy maps (Comprehensive).
 - **Downstream signals:** AI-POLC (personas + journeys), AI-DWG (design system + tokens + components → `design-system.md` + `frontend-standards.md`), AI-GCE (accessibility baseline → `accessibility-compliance` rule).
-- **Team/context attribution (hybrid — when the AI-ADLC `team-topologies` feature is active):** the sliceable UX units (user flows, journeys, wireframes) carry an optional `Owning Team` (`TEAM-*`) / `Bounded Context` (`BC-*`) tag from the AI-ADLC `team-context-registry`. When a unit is untagged, AI-DWG **derives** attribution via **persona → epic → BC/TEAM** (bridge the persona/journey to its AI-POLC epic and inherit that epic's ownership). This lets AI-DWG route each team its `ux/` slice when generating per-team workspaces. **Design-system tokens and the accessibility baseline are SHARED across all teams — never team-scoped** (a team never owns half the design system). Backward-compatible: with the topology feature off, no tag is set and UX behaves exactly as today.
+- **Context/team attribution — core whenever the registry exists (X9, 2026-09-07):** the sliceable UX units (user flows, journeys, wireframes) carry a `Bounded Context` (`BC-*`) tag from AI-ADLC's `context-registry.md` on **every** project that has one — the registry is minted for every project (X3), so this is no longer gated on the `team-topologies` feature. An `Owning Team` (`TEAM-*`) tag rides alongside it whenever the registry carries team data. **Fallback (pre-registry artifacts only):** when a unit predates the registry and carries no direct tag, AI-DWG **derives** attribution via **persona → epic → BC/TEAM** (bridge the persona/journey to its AI-POLC epic and inherit that epic's ownership); if even that fails, the omission is flagged loudly (INV-L2-021) rather than silent. This lets AI-DWG route each team its `ux/` slice when generating per-team workspaces. **Design-system tokens and the accessibility baseline are SHARED across all teams — never team-scoped** (a team never owns half the design system). Records `Context Registry Version` read in `uxd-state.md`.
 - **Principles:** detection by marker (not folder name) · fixed output root · graceful standalone (works from a brief alone) · format tolerant (reads numbered + legacy flat).
 
 ### Drift Intake (governance back-flow)
@@ -226,28 +226,30 @@ AI-UXD implements the `drift-intake@1.0` interface (`contracts/DRIFT_INTAKE_CONT
 
 Five phases (Double Diamond–aligned), 16 stages. Each stage produces its primary deliverable behind an approval gate. **Load the stage's detail file before executing it** — the detail file holds the full step-by-step instructions, sub-role, depth adaptation, and gate.
 
-| # | Phase | Stage | Exec | Primary output / gate | Detail file |
-|:-:|-------|-------|------|-----------------------|-------------|
-| 1 | 🔍 DISCOVER | Workspace Detection & Input Ingestion | ALWAYS | State + mode + depth · gate: mode & depth confirmed | `discover/workspace-detection.md` |
-| 2 | 🔍 DISCOVER | Research Planning & Synthesis | ALWAYS | Research synthesis · gate: synthesis approved | `discover/research-planning.md` |
-| 3 | 🔍 DISCOVER | Persona Definition | ALWAYS | Personas (Min 2-3 / Std 3-5 / Comp 5-8) · gate: personas approved | `discover/persona-definition.md` |
-| 4 | 🧭 DEFINE | Journey Mapping | ALWAYS | Journey maps per persona · gate: journeys approved | `define/journey-mapping.md` |
-| 5 | 🧭 DEFINE | Information Architecture | ALWAYS | Site map + nav model + taxonomy · gate: IA approved | `define/information-architecture.md` |
-| 6 | 🧭 DEFINE | User Flow Design | ALWAYS | Task/user flows + wireflows · gate: flows approved | `define/user-flow-design.md` |
-| 7 | 🎨 DESIGN | Wireframe & Screen Inventory | ALWAYS | Screen inventory + wireframe specs · gate: inventory approved | `design/wireframe-inventory.md` |
-| 8 | 🎨 DESIGN | Design System Foundation | ALWAYS | Governed design system + tokens (W3C) · gate: system approved | `design/design-system-foundation.md` |
-| 9 | 🎨 DESIGN | Component Library Definition | ALWAYS | Component inventory (states/ARIA/responsive) · gate: library approved | `design/component-library.md` |
-| 10 | 🎨 DESIGN | Multi-Brand Theming | CONDITIONAL (>1 brand OR color modes) | Multi-brand token spec · gate: theming approved | `design/multi-brand-theming.md` |
-| 11 | ✅ VALIDATE | Accessibility Baseline | ALWAYS | WCAG target + POUR checklist · gate: baseline confirmed | `validate/accessibility-baseline.md` |
-| 12 | ✅ VALIDATE | Usability Validation Plan | ALWAYS | Heuristics + test plan + feedback intake · gate: plan approved | `validate/usability-validation.md` |
-| 13 | ✅ VALIDATE | Design QA Framework | ALWAYS | Drift model + comparison process · gate: framework approved | `validate/design-qa-framework.md` |
-| 14 | 📦 ASSEMBLE | AI-POLC Handoff | ALWAYS | Personas + journeys packaged · gate: handoff confirmed | `assemble/polc-handoff.md` |
-| 15 | 📦 ASSEMBLE | AI-DWG / AI-GCE Handoff | ALWAYS | Design system/tokens + accessibility baseline packaged · gate: handoff confirmed | `assemble/dwg-gce-handoff.md` |
-| 16 | 📦 ASSEMBLE | Package Assembly & UXP README | ALWAYS | Final UXP + README (no gate — final) | `assemble/package-assembly.md` |
+| # | Phase | Stage | Exec | Primary output / gate | gateTier | Detail file |
+|:-:|-------|-------|------|-----------------------|:--------:|-------------|
+| 1 | 🔍 DISCOVER | Workspace Detection & Input Ingestion | ALWAYS | State + mode + depth · gate: mode & depth confirmed | advisory | `discover/workspace-detection.md` |
+| 2 | 🔍 DISCOVER | Research Planning & Synthesis | ALWAYS | Research synthesis · gate: synthesis approved | advisory | `discover/research-planning.md` |
+| 3 | 🔍 DISCOVER | Persona Definition | ALWAYS | Personas (Min 2-3 / Std 3-5 / Comp 5-8) · gate: personas approved | advisory | `discover/persona-definition.md` |
+| 4 | 🧭 DEFINE | Journey Mapping | ALWAYS | Journey maps per persona · gate: journeys approved | advisory | `define/journey-mapping.md` |
+| 5 | 🧭 DEFINE | Information Architecture | ALWAYS | Site map + nav model + taxonomy · gate: IA approved | advisory | `define/information-architecture.md` |
+| 6 | 🧭 DEFINE | User Flow Design | ALWAYS | Task/user flows + wireflows · gate: flows approved | advisory | `define/user-flow-design.md` |
+| 7 | 🎨 DESIGN | Wireframe & Screen Inventory | ALWAYS | Screen inventory + wireframe specs · gate: inventory approved | advisory | `design/wireframe-inventory.md` |
+| 8 | 🎨 DESIGN | Design System Foundation | ALWAYS | Governed design system + tokens (W3C) · gate: system approved | locked | `design/design-system-foundation.md` |
+| 9 | 🎨 DESIGN | Component Library Definition | ALWAYS | Component inventory (states/ARIA/responsive) · gate: library approved | locked | `design/component-library.md` |
+| 10 | 🎨 DESIGN | Multi-Brand Theming | CONDITIONAL (>1 brand OR color modes) | Multi-brand token spec · gate: theming approved | locked | `design/multi-brand-theming.md` |
+| 11 | ✅ VALIDATE | Accessibility Baseline | ALWAYS | WCAG target + POUR checklist · gate: baseline confirmed | locked | `validate/accessibility-baseline.md` |
+| 12 | ✅ VALIDATE | Usability Validation Plan | ALWAYS | Heuristics + test plan + feedback intake · gate: plan approved | advisory | `validate/usability-validation.md` |
+| 13 | ✅ VALIDATE | Design QA Framework | ALWAYS | Drift model + comparison process · gate: framework approved | advisory | `validate/design-qa-framework.md` |
+| 14 | 📦 ASSEMBLE | AI-POLC Handoff | ALWAYS | Personas + journeys packaged · gate: handoff confirmed | locked | `assemble/polc-handoff.md` |
+| 15 | 📦 ASSEMBLE | AI-DWG / AI-GCE Handoff | ALWAYS | Design system/tokens + accessibility baseline packaged · gate: handoff confirmed | locked | `assemble/dwg-gce-handoff.md` |
+| 16 | 📦 ASSEMBLE | Package Assembly & UXP README | ALWAYS | Final UXP + README (no gate — final) | — | `assemble/package-assembly.md` |
 
 **Phase focus:** 🔍 DISCOVER = understand users & context (divergent) · 🧭 DEFINE = structure into navigable foundations (convergent) · 🎨 DESIGN = define the visual/interaction system (divergent within constraints) · ✅ VALIDATE = prove it works for all users (convergent) · 📦 ASSEMBLE = clean downstream handoffs.
 
 **Phase gates:** never auto-progress past a gate without explicit user approval. No stage may be skipped except Stage 10 (conditional). Skipping, depth changes, and `back`/`status`/`depth`/`skip`/`help`/`export` user commands are defined in `common/session-continuity.md`.
+
+**`gateTier` applies only when `gatePolicy: risk-tiered`**; under the default `gatePolicy: full`, every gate above behaves identically to today regardless of this column. `locked` = the stage's artifact is a governed element (design tokens, component states, accessibility baseline — every one of these is a `design-token`/hard-governed element under `baseline-generation.md`, and Rule 4 makes accessibility non-negotiable) or a downstream handoff; every other gated stage is `advisory`; `—` marks a gateless row. See `GATE_PROTOCOL.md` §21.11.
 
 ---
 

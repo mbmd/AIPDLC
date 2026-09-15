@@ -48,7 +48,7 @@ Optional modifiers:
 | PC-2 | Rule details accessible | `ai-dfe-rule-details/` exists with `configure/`, `operate/`, `govern/` | Stage files can load | DFE can activate but not execute stages |
 | PC-3 | Territory exists | `{family}-ws/data/` exists (bootstrapped: `REGISTRY.json`, `dfe-state.md`, `demands/`, `history/`) | DFE has a place to write | DFE has no territory — installer didn't bootstrap |
 | PC-4 | At least one package interface present | Any `ai-{pkg}-rule-details/data-schema/SOURCE_MAP.md` exists | Something to gather | Nothing declares data — no sources to fabric |
-| PC-5 | Family manifest present | `{family}-ws/.ai-family-manifest.json` exists (family identity anchor, bootstrapped at install) | DFE can resolve family identity | Degrade — derive family from the `{family}-ws/` folder + installed `.kiro/{family}/` |
+| PC-5 | Family manifest present | `{family}-ws/.ai-family-manifest.json` exists (family identity anchor, bootstrapped at install) | DFE can resolve family identity | Degrade — derive family from the `{family}-ws/` folder + installed `.aiflc/{family}/` |
 | PC-6 | Territory writable | DFE can create/update files under `{family}-ws/data/` | Distribution works | Permission/path issue — DFE cannot publish |
 
 ### Phase 2: Discovery Scan (Does DFE See the Sources?)
@@ -183,7 +183,7 @@ If `DHC__ fix` was invoked and fixes were applied:
 
 ## Installation
 
-1. Copy `data-fabric-health-check.md` to destination workspace `.kiro/agents/` (or equivalent for your IDE)
+1. Copy `data-fabric-health-check.md` to destination workspace `.governance/agents/` (or equivalent for your IDE)
 2. Add shortcut `DHC__` to workspace rules (see `shortcut-rules-block.md`):
 
 ```markdown

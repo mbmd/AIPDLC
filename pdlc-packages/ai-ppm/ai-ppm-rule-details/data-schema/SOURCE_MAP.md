@@ -32,6 +32,7 @@
 | `lastActivity` | 1 | Engine Status → `Last Activity` |
 | `depthLevel` | 1 | Engine Status → `Depth Level` |
 | `activeExtensions[]` | 1 | Engine Status → `Active Extensions` |
+| `handoffModeDefault` | 1 | Engine Status → `Handoff Mode Default` (`manual` \| `autonomous` \| `null` for "not set") §2a R-3. A portfolio-wide fallback only; never a project's own `handoffMode`. |
 | `summary.totalProjects` | 1 | Portfolio Summary → `Total Projects` |
 | `summary.active` | 1 | Portfolio Summary → `Active` |
 | `summary.paused` | 1 | Portfolio Summary → `Paused` |
@@ -57,5 +58,5 @@
 ## Notes
 
 - PPM is **portfolio-scoped** (not per-project): one `ppm-data.json` covering the whole portfolio. This is the natural source for a portfolio dashboard.
-- PPM has its own portfolio-level `management_framework/` (PPM-D-* / PPM-L-*) — NOT the per-project spine (/ Contract §7).
+- PPM has its own portfolio-level `management_framework/` (PPM-D-* / PPM-L-*) — NOT the per-project spine (Contract §7).
 - PPM reads `projects/PROJECTS.md` but does not own it; DFE reads PPM's own register for portfolio composition.

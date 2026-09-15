@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives operational governance documents from multiple AP sources — methodology decisions, team context, and quality attributes. These are NOT steering files but root-level operational documents that guide team workflow. Also carries POLC governance reference documents (PO Charter, Prioritization Register) into the backlog folder for developer context.
+Derives operational governance documents from multiple AP sources — methodology decisions, team context, and quality attributes. These are NOT rule files but root-level operational documents that guide team workflow. Also carries POLC governance reference documents (PO Charter, Prioritization Register) into the backlog folder for developer context.
 
 **Outputs:**
 1. `info/PROJECT_INSTRUCTIONS.md` — Master developer guide (single entry point)
@@ -22,13 +22,13 @@ During THIS activity, ALSO adopt the mindset of an **Automation Engineer**. This
 ### Behavioral Shifts
 - PROJECT_INSTRUCTIONS.md is the single entry point — a new developer should go from zero to running in one read
 - Write commands that are technology-specific and copy-pasteable — `npm install` not "install dependencies"
-- Design the PR template checklist to mirror steering files — each checkbox traces to a specific enforceable rule
+- Design the PR template checklist to mirror rule files — each checkbox traces to a specific enforceable rule
 - Think about onboarding as progressive complexity — Day 1 is setup, Day 2 is architecture understanding, Day 3 is workflow, Day 4-5 is first real task
 - CONTRIBUTING.md must be action-oriented — "do this" not "we believe in quality"
 
 ### Anti-Patterns for This Activity
-- Do NOT write generic governance docs that could apply to any project — commands, module names, and steering references must be specific to THIS workspace
-- Do NOT make the PR template so long it gets ignored — focus on high-impact checks that match the steering rules
+- Do NOT write generic governance docs that could apply to any project — commands, module names, and rule references must be specific to THIS workspace
+- Do NOT make the PR template so long it gets ignored — focus on high-impact checks that match the rules
 - Do NOT forget that these are operational docs (for humans) not enforcement docs (for AI-GCE) — they guide, not block
 
 ### Quality Check
@@ -45,7 +45,7 @@ A good output from this activity sounds like:
 - Technology Stack (development tools, test runners)
 - Infrastructure & Deployment (CI/CD, environments)
 - Component Design (modules, ownership)
-- All steering files already generated (referenced in PROJECT_INSTRUCTIONS)
+- All rule files already generated (referenced in PROJECT_INSTRUCTIONS)
 
 ---
 
@@ -208,7 +208,7 @@ When reviewing, check:
 
 ### Day 4-5: First Real Task
 - [ ] Pick a small task (labeled "good first issue" or equivalent)
-- [ ] Implement following all steering rules
+- [ ] Implement following all rules
 - [ ] Write tests per testing-strategy.md
 - [ ] Submit PR, receive feedback, iterate
 
@@ -263,7 +263,7 @@ When reviewing, check:
 
 ## Checklist
 
-- [ ] Code follows steering rules (workspace-rules.md)
+- [ ] Code follows rules (workspace-rules.md)
 - [ ] Module boundaries respected (module-structure.md)
 - [ ] Domain terminology correct (domain-context.md)
 - [ ] Tests added/updated for new behavior
@@ -296,7 +296,7 @@ When reviewing, check:
 | Module list from C4 L3 | Architecture at a Glance |
 | Git workflow from Infrastructure | CONTRIBUTING workflow |
 | Team context (review standards) | CONTRIBUTING review checklist |
-| All steering file names | Onboarding reading list |
+| All rule file names | Onboarding reading list |
 | Quality attributes + security rules | PR template checklist items |
 
 ---
@@ -305,7 +305,7 @@ When reviewing, check:
 
 1. **PROJECT_INSTRUCTIONS is the entry point** — everything else is referenced from here
 2. **Commands are technology-specific** — `npm install` vs `pip install` vs `dotnet restore`
-3. **PR template checklist mirrors steering files** — each checkbox traces to a specific steering rule
+3. **PR template checklist mirrors rule files** — each checkbox traces to a specific steering rule
 4. **Onboarding is week-by-week** — progressive complexity, not everything at once
 5. **CONTRIBUTING is action-oriented** — "do this", not "we follow these principles"
 
@@ -324,7 +324,7 @@ The PO Charter answers "who decides what gets built and how escalation works." E
 
 ### Transformation
 
-**Copy with provenance** — this is a reference document, not a steering file. DWG copies the PBP's PO Charter verbatim and adds provenance front-matter. No distillation, no summarization.
+**Copy with provenance** — this is a reference document, not a rule file. DWG copies the PBP's PO Charter verbatim and adds provenance front-matter. No distillation, no summarization.
 
 ```markdown
 ---

@@ -22,7 +22,7 @@ The result: governance through willpower. And willpower doesn't scale.
 
 ## The Solution
 
-AI-GCE reads everything in your development workspace — steering files, team agreements, role isolation rules, the Definition of Done — and derives a tailored compliance enforcement layer. Hooks that fire when rules are violated. Agents that audit the codebase. Logs that provide evidence trails.
+AI-GCE reads everything in your development workspace — rule files, team agreements, role isolation rules, the Definition of Done — and derives a tailored compliance enforcement layer. Hooks that fire when rules are violated. Agents that audit the codebase. Logs that provide evidence trails.
 
 **Silent when compliant. Unmistakable when not.**
 
@@ -33,17 +33,18 @@ AI-GCE doesn't ask developers to follow rules. It makes violations impossible to
 ## How It Works
 
 ```
-Development Workspace → Read Steering Files → Derive Rules + Hooks → Progressive Enforcement → Continuous Monitoring
+Development Workspace → Read Rule Files → Derive Rules + Hooks → Progressive Enforcement → Continuous Monitoring
 ```
 
-**Four operating modes:**
+**Five operating modes** (the first four inside one team's workspace; the fifth from the Layer-2 control plane, observing a multi-team set):
 
 | Mode | When | What Happens |
 |------|------|--------------|
-| Full Generation | New workspace | Reads all steering files, generates complete compliance layer |
+| Full Generation | New workspace | Reads all rule files, generates complete compliance layer |
 | Re-Derivation | Steering changes | Detects what changed, updates affected rules/hooks only |
 | Brownfield Adoption | Existing codebase | Baselines current violations, enforces on new code only |
 | Tier Activation | Team ready to level up | Activates next compliance tier (progressive) |
+| Set Governance | Invoked from a team set's control plane | Reads every member team read-only, writes one cross-team roll-up, never blocks |
 
 ---
 
@@ -64,15 +65,15 @@ Development Workspace → Read Steering Files → Derive Rules + Hooks → Progr
 
 ### 1. Derived, Not Configured
 
-AI-GCE reads existing steering files and derives enforcement automatically. You don't manually specify rules — the workspace already contains the answers. Technology stack, API standards, security rules, team topology — all read and transformed into enforceable hooks.
+AI-GCE reads existing rule files and derives enforcement automatically. You don't manually specify rules — the workspace already contains the answers. Technology stack, API standards, security rules, team topology — all read and transformed into enforceable hooks.
 
 ### 2. Two-Source Derivation
 
-Not everything comes from steering files:
-- **Steering-derived rules** (~40%) — project-specific enforcement from your architecture decisions
+Not everything comes from rule files:
+- **rules-derived rules** (~40%) — project-specific enforcement from your architecture decisions
 - **Built-in baseline** (~60%) — universal methodology rules (author ≠ approver, spec before code, no vibe-coding)
 
-If your steering files are silent on a topic, you still get governance from the methodology baseline. No governance gaps.
+If your rule files are silent on a topic, you still get governance from the methodology baseline. No governance gaps.
 
 ### 3. Three-Tier Progressive Compliance
 
@@ -118,7 +119,7 @@ A complete **Compliance Enforcement Layer** containing:
 | Hooks | 15+ always-generated + up to 6 conditional enforcement hooks (JSON) |
 | Adoption Guide | Tier-based activation roadmap (which hooks to enable when) |
 | Compliance State | Tier tracking + readiness criteria (JSON) |
-| Rules | 18+ always rules + conditional rules per steering file |
+| Rules | 18+ always rules + conditional rules per rule file |
 | Agents | Audit agent (full scan) + init agent (baseline) |
 | Compliance Log | JSONL schema + evidence workflows + dashboard template |
 | Governance Docs | Developer-facing compliance README |

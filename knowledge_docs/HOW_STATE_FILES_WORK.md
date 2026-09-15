@@ -45,7 +45,7 @@ Each package has its own marker/state file:
 | AI-ADLC | `adlc-state.md` | Lifecycle state | Tracks architecture design progress |
 | AI-POLC (Product Ownership Life Cycle) | `polc-state.md` | Lifecycle state | Tracks product ownership progress |
 | AI-UXD (UX Design) | `uxd-state.md` | Lifecycle state | Tracks UX design progress |
-| AI-DWG (Workspace Generator) | — (no state file) | Generator | Marker is `.kiro/steering/workspace-rules.md` |
+| AI-DWG (Workspace Generator) | — (no state file) | Generator | Marker is `.governance/workspace-manifest.yaml` (legacy fallback: `rules/workspace-rules.md`) |
 | AI-GCE (Governance & Compliance Engine) | `.compliance-state.json` | Engine state | Tracks compliance tier, scores, audit dates |
 
 **Note:** Generators (AI-DWG) and engines (AI-GCE) use different marker mechanisms because they don't have multi-phase linear progress to track.
@@ -66,6 +66,19 @@ Each package has its own marker/state file:
 | Workflow Depth | Minimal / Standard / Comprehensive | Set at ingestion, rarely changed |
 | Output Structure | numbered / flat / custom | Set at Stage 1 |
 | Status | In Progress / Complete / Abandoned | At workflow milestones |
+
+### Shared Project Parameters (Ask-Once, Inherited Family-Wide)
+
+A small set of fields are **not** owned by one package — they are captured once, at whichever package first needs them, and every downstream package reads the recorded value instead of asking again:
+
+| Field | Values | First captured by | Inherited by |
+|-------|--------|--------------------|---------------|
+| Delivery Method / AI Tool | manual / ai-assisted / ai-driven / hybrid (+ tool) | AI-PILC (or AI-POLC, when PILC is absent) | AI-POLC (velocity model), AI-DWG (build discipline), AI-GCE (governance depth) |
+| Program Profile / Program Profile Source | single-team (default) / multi-team; declared / derived | AI-PILC (or AI-POLC); may also be proposed by AI-ADLC from architecture evidence | AI-ADLC, AI-DWG, AI-GCE, AI-PPM, AI-UXD, AI-TGE |
+| Program Type | build (default) / cots / brownfield / regulated / data-ml / saas-platform / migration | AI-PILC (or AI-POLC) | program-type-aware defaults across the chain |
+| Gate Policy | full (default) / risk-tiered | the originating package, as a user-directed choice | every package's own gate step |
+
+A single-team project that never sets Program Profile sees no behavioral difference from any of this — the parameters exist so a multi-team program can be recognized once and honored everywhere, not to add a step to every project.
 
 ### Package-Specific Fields
 
@@ -108,6 +121,20 @@ When a user returns to continue a workflow:
     Resume from Stage {n}? [Yes / Start over / Go to different stage]"
 
 5. User confirms → AI loads the relevant stage detail file and continues
+```
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant AI
+    participant State as State file
+
+    AI->>AI: 1. Load core-workflow.md
+    AI->>State: 2. Check for a state file
+    State-->>AI: 3. Found: parse current position
+    AI->>User: 4. Present resume prompt<br/>project, phase, stage, last activity
+    User->>AI: 5. Confirm: resume / start over / go to a stage
+    AI->>AI: Load the relevant stage detail file, continue
 ```
 
 **Cold resume guarantee:** The state file contains EVERYTHING needed to resume. No context from the previous AI session is required. A completely new session with a completely different AI model can pick up where the last one left off.
@@ -154,6 +181,13 @@ Stage N completes successfully
   → THEN transition to next stage
 ```
 
+```mermaid
+flowchart TD
+    Complete["Stage N completes successfully"] --> Approve["User approves gate"]
+    Approve --> Update["AI updates state file:<br/>move stage N to Completed (timestamped),<br/>advance Current Stage to N+1,<br/>log decisions, update register counts"]
+    Update --> Next["THEN transition to next stage"]
+```
+
 **Critical rule:** State update happens BEFORE presenting the next stage. If the session crashes between stages, the state reflects the last completed stage — enabling clean resume.
 
 ---
@@ -191,14 +225,16 @@ For AI-GCE, the state file lives at the workspace root:
 
 For lifecycle packages, the state file IS the marker file. For generators/engines, the marker is a different artifact (e.g., AI-DWG's marker is `workspace-rules.md`, not a state file).
 
+**Two files that are neither.** The family's session orchestrator keeps a **derived view** (`orchestrator-view.md` at the workspace root) — one page showing where every package stands, rebuilt from the state files on every rescan. It is not a state file and not a marker: no package reads it, no package writes it, and you can delete it at any time without losing anything — the next rescan rebuilds it. And AI-FLO writes a **hand-off record** for each hand-off between packages (`_FLO_/handoffs/`); the next session reads it to know which package to open, and it is the only place an automated start is authorized from. Neither file ever stands in for a package's own state — the state files remain the truth.
+
 ---
 
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| AI-PILC session continuity | `ai-pilc/ai-pilc-rule-details/common/session-continuity.md` |
-| AI-ADLC session continuity | `ai-adlc/ai-adlc-rule-details/common/session-continuity.md` |
-| Chain Handoff (how detection works) | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
+| AI-PILC session continuity | [`ai-pilc/ai-pilc-rule-details/common/session-continuity.md`](../pdlc-packages/ai-pilc/ai-pilc-rule-details/common/session-continuity.md) |
+| AI-ADLC session continuity | [`ai-adlc/ai-adlc-rule-details/common/session-continuity.md`](../pdlc-packages/ai-adlc/ai-adlc-rule-details/common/session-continuity.md) |
+| Chain Handoff (how detection works) | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
 
-*Knowledge Document | Created: 2026-06-11 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-11 | Updated: 2026-09-08 (added the derived view and the hand-off record — two files that are neither marker nor state) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

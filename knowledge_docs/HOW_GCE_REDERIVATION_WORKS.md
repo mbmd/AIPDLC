@@ -1,15 +1,15 @@
 # How AI-GCE (Governance & Compliance Engine) Re-Derivation Works
 
-**Purpose:** Explains how AI-GCE selectively updates its rules and hooks when steering files change — the change detection, impact mapping, selective regeneration, and customization preservation mechanics of Mode 2.
+**Purpose:** Explains how AI-GCE selectively updates its rules and hooks when rule files change — the change detection, impact mapping, selective regeneration, and customization preservation mechanics of Mode 2.
 
 ---
 
 ## What Re-Derivation Is
 
-When architecture changes and AI-DWG (Workspace Generator) reconciles the workspace (updating steering files), AI-GCE's existing rules and hooks may become stale. Re-derivation is the surgical update process that regenerates ONLY the affected artifacts while preserving everything else — including team customizations.
+When architecture changes and AI-DWG (Workspace Generator) reconciles the workspace (updating rule files), AI-GCE's existing rules and hooks may become stale. Re-derivation is the surgical update process that regenerates ONLY the affected artifacts while preserving everything else — including team customizations.
 
 ```
-STEERING FILE CHANGED (e.g., api-standards.md updated)
+RULE FILE CHANGED (e.g., api-standards.md updated)
         │
         ▼
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -24,6 +24,12 @@ STEERING FILE CHANGED (e.g., api-standards.md updated)
 AFFECTED RULES + HOOKS UPDATED (custom content preserved)
 ```
 
+```mermaid
+flowchart TD
+    Change["Rule file changed<br/>e.g. api-standards.md updated"] --> Engine["AI-GCE RE-DERIVATION, Mode 2<br/>DETECT -> MAP IMPACT -> PROPOSE -> REGENERATE"]
+    Engine --> Out["Affected rules + hooks updated<br/>custom content preserved"]
+```
+
 **Key principle:** Selective, not full. Touch ONLY what's affected. Leave everything else exactly as-is.
 
 ---
@@ -32,7 +38,7 @@ AFFECTED RULES + HOOKS UPDATED (custom content preserved)
 
 ### Method 1: AI-DWG Downstream Signal (Preferred)
 
-When AI-DWG reconciles workspace steering, it sends a structured signal:
+When AI-DWG reconciles workspace rules, it sends a structured signal:
 
 ```
 ⚡ DOWNSTREAM SIGNAL
@@ -54,16 +60,25 @@ AI-GCE uses the named files directly.
 
 If no signal and user doesn't specify:
 1. Read `.compliance-state.json` → `lastAudit` timestamp
-2. Scan `.kiro/steering/*.md` for files modified after that timestamp
+2. Scan `rules/*.md` for files modified after that timestamp
 3. Present findings for user confirmation before proceeding
+
+```mermaid
+flowchart TD
+    Start["Need to detect what changed"] --> M1{"AI-DWG sent a<br/>downstream signal?"}
+    M1 -->|"yes, preferred"| UseSignal["Use the 'Affected files' list directly"]
+    M1 -->|"no"| M2{"User specified<br/>which files changed?"}
+    M2 -->|"yes"| UseUser["Use the named files directly"]
+    M2 -->|"no"| M3["Fallback: timestamp comparison<br/>scan steering modified after lastAudit,<br/>confirm with the user"]
+```
 
 ---
 
 ## Impact Mapping: Changed File → Affected Artifacts
 
-Each steering file has a known set of downstream artifacts. Key mappings:
+Each rule file has a known set of downstream artifacts. Key mappings:
 
-| Steering File Changed | Rules Affected | Hooks Affected |
+| Rule File Changed | Rules Affected | Hooks Affected |
 |----------------------|----------------|----------------|
 | `api-standards.md` | `api-first-compliance.md` | `api-contract-check.json` |
 | `security-rules.md` | `security-compliance.md` | `security-gate-check.json` |
@@ -85,14 +100,14 @@ Technology changes affect ALL hooks (file patterns are tech-derived):
 
 ### Special Case: New Conditional File Appears
 
-When a conditional steering file is CREATED (e.g., `multi-tenancy.md` added):
+When a conditional rule file is CREATED (e.g., `multi-tenancy.md` added):
 - Generate NEW rule file (`tenant-isolation.md`)
 - Generate NEW hook (`tenant-isolation-check.json`)
 - Update COMPLIANCE_README, ENFORCEMENT-GUIDE, knowledge-map
 
 ### Special Case: Conditional File Removed
 
-When a conditional steering file is DELETED:
+When a conditional rule file is DELETED:
 - Remove the corresponding rule file and hook
 - Update supporting documentation
 - Log the removal
@@ -103,7 +118,7 @@ When a conditional steering file is DELETED:
 
 ### Step 1: Detect Changes
 
-Use the best available method (signal → user → timestamps). Produce a list of changed steering files.
+Use the best available method (signal → user → timestamps). Produce a list of changed rule files.
 
 ### Step 2: Present Impact Report
 
@@ -112,7 +127,7 @@ Before regenerating, show the user what will change:
 ```
 🔄 RE-DERIVATION IMPACT ANALYSIS
 
-Changed steering files: 2
+Changed rule files: 2
   • api-standards.md (modified 2026-06-10)
   • testing-strategy.md (modified 2026-06-10)
 
@@ -122,8 +137,8 @@ Impact:
 ├────────────────────────────────────┼──────────────────────────────────┤
 │ .governance/rules/api-first-*.md   │ Re-derive rules from steering    │
 │ .governance/rules/cicd-gates.md    │ Re-derive coverage thresholds    │
-│ .kiro/hooks/api-contract-check.json│ Update rule references           │
-│ .kiro/hooks/coverage-check.json    │ Update threshold in prompt       │
+│ .governance/hooks/api-contract-check.json│ Update rule references           │
+│ .governance/hooks/coverage-check.json    │ Update threshold in prompt       │
 └────────────────────────────────────┴──────────────────────────────────┘
 
 Proceed? (Custom content marked <!-- custom --> will be preserved.)
@@ -165,6 +180,15 @@ For hooks impacted by the change:
 
 Run V2 (traceability), V3 (consistency), V5 (hook integrity) on affected artifacts only.
 
+```mermaid
+flowchart TD
+    S1["1. Detect changes"] --> S2["2. Present impact report"]
+    S2 --> S3["3. Selective regeneration<br/>preserve custom-tagged rules"]
+    S3 --> S4["4. Update affected hooks<br/>bump version, keep custom instructions"]
+    S4 --> S5["5. Update supporting artifacts<br/>knowledge map, README, guide"]
+    S5 --> S6["6. Validate<br/>traceability, consistency, hook integrity"]
+```
+
 ---
 
 ## Customization Preservation
@@ -197,10 +221,10 @@ The core guarantee of re-derivation: team additions survive.
 
 | Document | Location |
 |----------|----------|
-| Change detection logic | `ai-gce/ai-gce-rule-details/re-derivation/change-detection.md` |
-| Selective regeneration | `ai-gce/ai-gce-rule-details/re-derivation/selective-regeneration.md` |
-| Upstream signaling | `ai-gce/ai-gce-rule-details/re-derivation/upstream-signaling.md` |
-| Core generator (Mode 2) | `ai-gce/ai-gce-rules/core-engine.md` |
-| AI-DWG reconciliation (signal source) | `ai-dwg/ai-dwg-rules/core-generator.md` (Mode 2) |
+| Change detection logic | [`ai-gce/ai-gce-rule-details/re-derivation/change-detection.md`](../pdlc-packages/ai-gce/ai-gce-rule-details/re-derivation/change-detection.md) |
+| Selective regeneration | [`ai-gce/ai-gce-rule-details/re-derivation/selective-regeneration.md`](../pdlc-packages/ai-gce/ai-gce-rule-details/re-derivation/selective-regeneration.md) |
+| Upstream signaling | [`ai-gce/ai-gce-rule-details/re-derivation/upstream-signaling.md`](../pdlc-packages/ai-gce/ai-gce-rule-details/re-derivation/upstream-signaling.md) |
+| Core generator (Mode 2) | [`ai-gce/ai-gce-rules/core-engine.md`](../pdlc-packages/ai-gce/ai-gce-rules/core-engine.md) |
+| AI-DWG reconciliation (signal source) | [`ai-dwg/ai-dwg-rules/core-generator.md`](../pdlc-packages/ai-dwg/ai-dwg-rules/core-generator.md) (Mode 2) |
 
 *Knowledge Document | Created: 2026-06-11 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

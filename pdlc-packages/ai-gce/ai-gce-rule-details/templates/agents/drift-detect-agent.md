@@ -55,7 +55,7 @@ A custom agent specification that measures the current workspace reality against
 ### Step 3: Detect
 - For each governed element: locate reality artifact + compare (per `drift/element-comparators.md`)
 - Apply waiver check (skip unexpired waived) + thrash guard (skip elements re-baselined this cycle)
-- Classify HARD/ADVISORY; tag domain (architecture/data/infrastructure/ux/product — no `governance`;)
+- Classify HARD/ADVISORY; tag domain (architecture/data/infrastructure/ux/product — no `governance`)
 - Log new entries to the register (pinned to current baseline version, with evidence)
 
 ### Step 4: Re-verify Existing

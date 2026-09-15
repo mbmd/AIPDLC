@@ -34,7 +34,7 @@ A good output from this activity sounds like:
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  STEERING FILE ANATOMY                                        │
+│  RULE FILE ANATOMY                                        │
 ├──────────────────────────────────────────────────────────────┤
 │                                                                │
 │  <!-- AI-DWG generated | source: {AP} | date: {date} -->      │  ← Provenance header
@@ -83,7 +83,7 @@ A good output from this activity sounds like:
 AP now contains something new that wasn't there before (new principle, new rule, new module).
 
 **Action:**
-1. Identify the correct section in the steering file
+1. Identify the correct section in the rule file
 2. Add new content within the appropriate `<!-- begin/end: AP-sourced -->` block
 3. If no appropriate block exists → add new block at logical position
 4. Present to user: "Adding: {description}"
@@ -248,7 +248,7 @@ After approved changes are applied:
 1. **Update provenance header date** — `<!-- AI-DWG generated | source: {AP} | date: {NEW date} -->`
 2. **Log reconciliation** — record what changed, why, and what was approved/rejected (see provenance-tracking.md)
 3. **Validate consistency** — run V3 (consistency check) on affected files
-4. **Signal downstream** — notify AI-GCE if steering files changed (see downstream-signaling.md)
+4. **Signal downstream** — notify AI-GCE if rule files changed (see downstream-signaling.md)
 
 ---
 

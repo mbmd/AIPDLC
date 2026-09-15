@@ -62,6 +62,12 @@ A consumer (dashboard, report, extension) reads its data through the registry �
 
 If you're wiring up the dashboard specifically, `HOW_TO_USE_THE_DASHBOARD.md` walks through it end to end.
 
+```mermaid
+flowchart TD
+    S1["Step 1: DHC__ health check<br/>first run only, read-only"] --> S2["Step 2: DAT__ all<br/>gather, shape, validate, distribute,<br/>rebuild REGISTRY.json"]
+    S2 --> S3["Step 3: Consumer reads via REGISTRY.json<br/>never a source file directly"]
+```
+
 ---
 
 ## Routine Use
@@ -87,6 +93,13 @@ Consumers are *discovered, not assumed*. To have AI-DFE serve a new dashboard, r
 1. **Declare a demand** — ship a `data-demand/{name}.demand.md` file describing exactly the shape it wants.
 2. **Register** — add an entry to `{family}-ws/data/CONSUMER_REGISTRY.md` (AI-DFE also self-heals: it scans for unregistered consumers under `tools/extensions/*/data-demand/` and auto-registers them).
 3. **Read via the registry** — resolve data through `REGISTRY.json` → path → data. Never hardcode a data path.
+
+```mermaid
+flowchart TD
+    S1["1. Declare a demand:<br/>data-demand/{name}.demand.md"] --> S2["2. Register:<br/>CONSUMER_REGISTRY.md<br/>or auto-registered via self-heal"]
+    S2 --> S3["3. Read via the registry:<br/>REGISTRY.json -> path -> data"]
+    S3 --> Run["Run DAT__ discover, then DAT__ all"]
+```
 
 Then run `DAT__ discover` (to pick up the new demand) followed by `DAT__ all`, and the consumer's output will be produced and registered.
 
@@ -119,11 +132,11 @@ It performs a multi-category integrity assessment and returns a findings report,
 
 | Document | Location |
 |----------|----------|
-| How AI-DFE Data Fabric Works | `knowledge_docs/HOW_DFE_DATA_FABRIC_WORKS.md` |
-| How to Use the Dashboard | `knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
+| How AI-DFE Data Fabric Works | [`knowledge_docs/HOW_DFE_DATA_FABRIC_WORKS.md`](HOW_DFE_DATA_FABRIC_WORKS.md) |
+| How to Use the Dashboard | [`knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md`](HOW_TO_USE_THE_DASHBOARD.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
 
 ---
 

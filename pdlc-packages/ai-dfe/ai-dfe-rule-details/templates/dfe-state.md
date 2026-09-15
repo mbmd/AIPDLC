@@ -24,7 +24,7 @@ data-fabric:
     ai-{pkg}:
       schemaVersion: "{semver}"
       discoveredOn: "{ISO-8601}"
-      schemaPath: ".kiro/{family}/ai-{pkg}-rule-details/data-schema/{pkg}-data.schema.json"
+      schemaPath: ".aiflc/{family}/ai-{pkg}-rule-details/data-schema/{pkg}-data.schema.json"
       sourceFiles:
         - "{family}-ws/projects/PRJ-{ABBREV}-{slug}/{role}/{file}"
       outputFile: "{family}-ws/data/{pkg}-data.json"
@@ -50,4 +50,4 @@ data-fabric:
 | `discovered.{pkg}.status` | `not-run` = sources absent (null data); `no-interface` = no data-schema/; `orphan` = package gone |
 | `demands.{name}.schema` | DFE-owned aggregation schema validating this demand output |
 | `demands.{name}.registered` | `true` = consumer is in `CONSUMER_REGISTRY.md` (shipped/installed); `false` = ad-hoc drop in `data/demands/` (user escape hatch) |
-| `master.*` | Populated only when multiple families coexist (single-active master,) |
+| `master.*` | Populated only when multiple families coexist (single-active master) |

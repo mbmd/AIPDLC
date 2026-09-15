@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives rules from CONDITIONAL steering files (those that only exist if the architecture uses specific patterns). Each conditional file is self-contained — if the file exists, its rules are generated; if absent, nothing happens.
+Derives rules from CONDITIONAL rule files (those that only exist if the architecture uses specific patterns). Each conditional file is self-contained — if the file exists, its rules are generated; if absent, nothing happens.
 
 ---
 
@@ -13,13 +13,13 @@ During THIS activity, ALSO adopt the mindset of a **Systems Engineer**. This doe
 
 ### Behavioral Shifts
 - Think in conditional system boundaries: each conditional pattern (multi-tenancy, event-sourcing, resilience) is a discrete subsystem with its own invariants
-- Respect the presence/absence signal — a missing steering file means the system does NOT use that pattern, period
+- Respect the presence/absence signal — a missing rule file means the system does NOT use that pattern, period
 - Evaluate each conditional for security criticality: tenant isolation is Tier A (immediate), resilience is Tier B (advisory)
 - Consider interaction effects: activating multi-tenancy affects query patterns across ALL modules
 - Ensure conditional hooks have technology-specific patterns derived from the actual stack
 
 ### Anti-Patterns for This Activity
-- Do NOT generate rules for patterns the architecture doesn't use (no steering file = zero rules)
+- Do NOT generate rules for patterns the architecture doesn't use (no rule file = zero rules)
 - Do NOT assume a conditional is "probably needed" — explicit signal only
 - Do NOT mix conditional rule severity — tenant isolation is always 🔴 Critical regardless of tier gating
 
@@ -47,7 +47,7 @@ A good output from this activity sounds like:
 
 ## Extraction Pattern (Same for All Conditional Files)
 
-For each conditional steering file that EXISTS:
+For each conditional rule file that EXISTS:
 1. Read ALL MUST/NEVER/ALWAYS statements → one rule per statement
 2. Read all table entries → one rule per row (threshold, pattern, or constraint)
 3. Assign severity based on security/data risk (🔴) vs. architectural drift (🟠) vs. quality (🟡)

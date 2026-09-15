@@ -11,7 +11,7 @@ Carries **persona documents** from the UX Design Package into the generated work
 
 **Cluster:** UX — belongs exclusively to the UXD input cluster.
 
-**Type:** Reference document (NOT a steering file). User context for implementation decisions.
+**Type:** Reference document (NOT a rule file). User context for implementation decisions.
 
 ---
 

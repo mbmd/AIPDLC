@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 # =============================================================================
 # PARALLEL IMPLEMENTATION: install.ps1 (PowerShell) and install.sh (bash) are
 # feature-equivalent siblings. ANY behavioral change here MUST be mirrored in
@@ -12,7 +12,7 @@
 .DESCRIPTION
     Installs AI-* packages into a target workspace using the locked family-workspace
     structure:
-      - Package files  -> .aiflc/{family}/   (cores + rule-details, uniform on every platform; OI-158)
+      - Package files ->.aiflc/{family}/ (cores + rule-details, uniform on every platform)
       - Orchestrator   -> platform-native auto-load slot (e.g. .kiro/steering/) - sole always-loaded file
       - Family outputs -> {family}-ws/        (ideas/ projects/ portfolio/ data/)
     The family is auto-derived from this installer's parent folder name (e.g. "pdlc").
@@ -27,7 +27,7 @@
     Comma-separated list of package names (e.g., "ai-pilc,ai-adlc").
 
 .PARAMETER Bundle
-    Preset bundle: full, design, minimal, arch, governance, portfolio.
+    Preset bundle: full, design, minimal, arch, governance, portfolio, control-plane, wedge.
 
 .PARAMETER DryRun
     Show what would be installed without copying files.
@@ -49,7 +49,7 @@ param(
     [string]$Platform,
     [string]$Packages,
     [string]$Family,
-    [ValidateSet("full", "design", "minimal", "arch", "governance", "portfolio")]
+    [ValidateSet("full", "design", "minimal", "arch", "governance", "portfolio", "control-plane", "wedge")]
     [string]$Bundle,
     [switch]$DryRun,
     [switch]$Force,
@@ -104,17 +104,34 @@ $PackageCatalogue = @(
 # Layer-2 design chain only, NO companions (ai-gce/ai-tge) - the recommended bundle for a
 # design workspace; the companions are provisioned into the Layer-3 dev workspace by
 # AI-DWG, not co-installed here. "governance" (gce+tge) stays for direct standalone /
-# brownfield install into an existing Layer-3 repo. [OI-204]
+# brownfield install into an existing Layer-3 repo.
+# "control-plane" = AI-GCE alone, installed into the Layer-2 control
+# plane (`{slug}-management/`) of a per-team set - subfolder or polyrepo alike. GCE
+# needs no special install logic for this: pointing -TargetWorkspace at
+# `{slug}-management/` (where `workspace-set-manifest.yaml` lives) is enough for its own
+# runtime dispatch to detect Mode 5 (core-engine.md Step 0 set-membership discovery) -
+# this bundle exists purely so the target is discoverable and named, closing
+# Q-D6's previously-unplaced polyrepo instance.
+# "wedge" = AI-GCE + AI-DWG. The CTO wedge scan
+# (ai-gce .../flows/brownfield-adoption.md SS Wedge Entry) bootstraps its own candidate
+# baseline by following TWO AI-DWG rule-detail files directly -
+# mapping/context-candidates.md and baseline/baseline-generation.md SS Candidate Baseline
+# Variant. Neither "governance" (gce+tge) nor "control-plane" (gce alone) ships them, so
+# the documented wedge path could not execute from either. This bundle is the minimum set
+# that makes it runnable. AI-DWG is installed here as a rule SOURCE for the scan, not to
+# generate a workspace.
 $Bundles = @{
-    "full"       = @("ai-ilc", "ai-pilc", "ai-ppm", "ai-flo", "ai-adlc", "ai-uxd", "ai-polc", "ai-dwg", "ai-gce", "ai-tge", "ai-dfe")
-    "design"     = @("ai-ilc", "ai-pilc", "ai-ppm", "ai-flo", "ai-adlc", "ai-uxd", "ai-polc", "ai-dwg", "ai-dfe")
-    "minimal"    = @("ai-pilc", "ai-adlc", "ai-dwg")
-    "arch"       = @("ai-adlc", "ai-dwg", "ai-gce")
-    "governance" = @("ai-gce", "ai-tge")
-    "portfolio"  = @("ai-ilc", "ai-pilc", "ai-ppm", "ai-flo")
+    "full"          = @("ai-ilc", "ai-pilc", "ai-ppm", "ai-flo", "ai-adlc", "ai-uxd", "ai-polc", "ai-dwg", "ai-gce", "ai-tge", "ai-dfe")
+    "design"        = @("ai-ilc", "ai-pilc", "ai-ppm", "ai-flo", "ai-adlc", "ai-uxd", "ai-polc", "ai-dwg", "ai-dfe")
+    "minimal"       = @("ai-pilc", "ai-adlc", "ai-dwg")
+    "arch"          = @("ai-adlc", "ai-dwg", "ai-gce")
+    "governance"    = @("ai-gce", "ai-tge")
+    "portfolio"     = @("ai-ilc", "ai-pilc", "ai-ppm", "ai-flo")
+    "control-plane" = @("ai-gce")
+    "wedge"         = @("ai-gce", "ai-dwg")
 }
 
-# Companion (Layer-3) packages vs the Layer-2 design chain. [OI-204]
+# Companion (Layer-3) packages vs the Layer-2 design chain.
 # AI-GCE / AI-TGE are Layer-3 (Execute) companions: they run in the AI-DWG-generated
 # project workspace, not the Layer-2 design workspace. On a design-workspace install
 # they are STAGED as an inert provisioning source (physically present so AI-DWG can
@@ -169,6 +186,8 @@ function Show-Bundles {
     Write-Host "    [A] Architecture - AI-ADLC + AI-DWG + AI-GCE" -ForegroundColor White
     Write-Host "    [G] Governance   - AI-GCE + AI-TGE" -ForegroundColor White
     Write-Host "    [P] Portfolio    - AI-ILC + AI-PILC + AI-PPM + AI-FLO" -ForegroundColor White
+    Write-Host "    [S] Control Plane - AI-GCE alone, into a set's {slug}-management/ (Mode 5)" -ForegroundColor White
+    Write-Host "    [W] Wedge        - AI-GCE + AI-DWG (scan an existing repo, no design needed)" -ForegroundColor White
     Write-Host "    [C] Custom       - Pick individual packages" -ForegroundColor White
     Write-Host ""
 }
@@ -212,7 +231,7 @@ function Get-PlatformPaths {
     $core = $Pkg.CoreFile
     $name = $Pkg.Name
 
-    # OI-158 (unified core placement): cores AND rule-details land in ONE uniform
+    # (unified core placement): cores AND rule-details land in ONE uniform
     # brand-scoped home on EVERY platform -> .aiflc/{family}/. Only the orchestrator
     # sits in each platform's native auto-load slot (see Get-OrchestratorDest); it
     # Reads the relevant core on demand. This collapses the former 6-way
@@ -359,7 +378,7 @@ function Install-Package {
     $coreDir = Split-Path -Parent $coreDest
     if (-not (Test-Path $coreDir)) { New-Item -ItemType Directory -Force -Path $coreDir | Out-Null }
 
-    # OI-158: cores are neutral files in .aiflc/{family}/, Read on demand by the
+    # cores are neutral files in.aiflc/{family}/, Read on demand by the
     # orchestrator - no platform-specific auto-load frontmatter is injected
     # (the former Cursor .mdc alwaysApply wrapper is gone; cores no longer land
     # in .cursor/rules/).
@@ -376,7 +395,7 @@ function Install-Package {
 }
 
 # -----------------------------------------------------------------------------
-# Stage Layer-3 companions as an inert provisioning source (OI-204 / G1 Option A)
+# Stage Layer-3 companions as an inert provisioning source (G1 Option A)
 # -----------------------------------------------------------------------------
 # On a design-workspace install, the companion engines (AI-GCE / AI-TGE) are copied
 # into the uniform home .aiflc/{family}/ exactly like a normal package, BUT they are
@@ -427,7 +446,7 @@ $ToolsExcludeDirs = @("node_modules", "dist", "demo")
 
 # Fabric trio - family-root routing artifacts read at runtime by AI-FLO and AI-DFE.
 # These live in the FAMILY workspace (planning/orchestration), NOT the DWG-generated
-# dev workspace. Without them FLO returns NOT READY ("no bindings = no routing"). [OI-123]
+# dev workspace. Without them FLO returns NOT READY ("no bindings = no routing").
 $FabricFiles = @("FAMILY_BINDINGS.md", "GATE_PROTOCOL.md", "FAMILY_INTERFACE.md", "TRIGGER_KEYS_REFERENCE.md", "MIGRATION_CATALOGUE.md")
 
 # Files inside a package's templates/agents/ that are NOT runnable agents (skip on agent install).
@@ -487,7 +506,7 @@ function Install-Tools {
 
 function Get-FamilyRootDest {
     # The family home root - parent of every package rules/ + rule-details/ dir.
-    # OI-158: uniform .aiflc/{family}/ on every platform. Fabric files land here
+    # uniform.aiflc/{family}/ on every platform. Fabric files land here
     # (beside cores + details) so FLO/DFE resolve them from the same home.
     param([string]$PlatformName)
     return ".aiflc\$Family"
@@ -529,7 +548,7 @@ function Install-Fabric {
 # Deploy the session orchestrator - the family SINGLE always-loaded steering
 # file. All package cores ship `inclusion: manual`; this orchestrator
 # (`inclusion: auto`) is the sole entry point and routes to one package on
-# demand. Keeps the context window free (correction-package Issue 11 / OI-127 /
+# demand. Keeps the context window free (correction-package Issue 11 /
 # INV-L3-027). Static source - its "State Awareness" stays a placeholder.
 # -----------------------------------------------------------------------------
 
@@ -540,7 +559,7 @@ function Get-OrchestratorDest {
         # Kiro auto-includes (inclusion: auto) only files directly in .kiro/steering/ -
         # a nested family subfolder would NOT auto-load, so we family-SCOPE the filename
         # instead (session-orchestrator-{family}.md). Every file in steering/ auto-loads,
-        # so multiple families coexist without overwriting each other (OI-127; multi-family fix).
+        # so multiple families coexist without overwriting each other (multi-family fix).
         "kiro"        { return ".kiro\steering\session-orchestrator-$Family.md" }
         "amazonq"     { return ".amazonq\rules\$Family\session-orchestrator.md" }
         "cursor"      { return ".cursor\rules\$Family-session-orchestrator.mdc" }
@@ -584,7 +603,7 @@ function Install-Orchestrator {
     if ($destDir -and -not (Test-Path $destDir)) { New-Item -ItemType Directory -Force -Path $destDir | Out-Null }
     Copy-Item $src -Destination $dest -Force
 
-    # OI-204: reconcile companion presence in the deployed orchestrator copy.
+    # reconcile companion presence in the deployed orchestrator copy.
     # Companion ROUTING rows (the activation-key `_GCE_`/`_TGE_` rows + any detection /
     # path-map row that references ai-gce-rules / ai-tge-rules) are matched by CONTENT,
     # so the SOURCE file keeps valid, unbroken Markdown tables (no inline comments).
@@ -647,7 +666,7 @@ function Install-ClaudeEntrypoint {
 }
 
 # -----------------------------------------------------------------------------
-# Claude Code slash-command adapter (OI-158 D5). Claude Code turns any Markdown
+# Claude Code slash-command adapter (D5). Claude Code turns any Markdown
 # file in .claude/commands/ into a /command (subfolders namespace it, so
 # .claude/commands/pdlc/pilc.md => /pdlc:pilc). We generate one command per
 # installed package (its activation key) plus its destination agent shortcuts.
@@ -938,7 +957,7 @@ function Invoke-Uninstall {
         Write-Step "Removed $($pkg.Name)"
     }
 
-    # Remove staged provisioning-source companions (OI-204), if any.
+    # Remove staged provisioning-source companions, if any.
     if ($manifest.PSObject.Properties.Name -contains 'provisioningSource' -and $manifest.provisioningSource) {
         foreach ($ps in $manifest.provisioningSource) {
             $psCore = Join-Path $Target $ps.CoreDest
@@ -1103,7 +1122,7 @@ Write-Host ""
 
 # Step 3: Package selection
 $selectedPackageNames = @()
-$isCustomSelection = $false   # true when the user hand-picks packages (-Packages or interactive [C]); drives the OI-204 companion hard-block
+$isCustomSelection = $false # true when the user hand-picks packages (-Packages or interactive [C]); drives the companion hard-block
 if ($Bundle) {
     $selectedPackageNames = $Bundles[$Bundle]
     Write-Step "Bundle: $Bundle ($($selectedPackageNames -join ', '))"
@@ -1114,7 +1133,7 @@ elseif ($Packages) {
 }
 else {
     Show-Bundles
-    $bundleChoice = Read-Host "  Select bundle [F/D/M/A/G/P/C]"
+    $bundleChoice = Read-Host "  Select bundle [F/D/M/A/G/P/S/W/C]"
     switch ($bundleChoice.ToUpper()) {
         "F" { $selectedPackageNames = $Bundles["full"] }
         "D" { $selectedPackageNames = $Bundles["design"] }
@@ -1122,6 +1141,8 @@ else {
         "A" { $selectedPackageNames = $Bundles["arch"] }
         "G" { $selectedPackageNames = $Bundles["governance"] }
         "P" { $selectedPackageNames = $Bundles["portfolio"] }
+        "S" { $selectedPackageNames = $Bundles["control-plane"] }
+        "W" { $selectedPackageNames = $Bundles["wedge"] }
         "C" {
             Show-PackageCatalogue
             $picks = Read-Host "  Enter package numbers separated by commas (e.g. 1,2,5)"
@@ -1142,7 +1163,7 @@ if ($invalidPkgs) {
     exit 1
 }
 
-# --- OI-204: Layer-2 / Layer-3 companion placement ----------------------------
+# --- Layer-2 / Layer-3 companion placement ----------------------------
 $selHasCompanion    = @($selectedPackageNames | Where-Object { $CompanionPackages -contains $_ }).Count -gt 0
 $selHasNonCompanion = @($selectedPackageNames | Where-Object { $CompanionPackages -notcontains $_ }).Count -gt 0
 $selHasDwg          = $selectedPackageNames -contains "ai-dwg"
@@ -1196,7 +1217,7 @@ if (-not $DryRun -and $installedPackages.Count -eq 0) {
     exit 1
 }
 
-# Step 4b: stage Layer-3 companions as an inert provisioning source (OI-204 / G1)
+# Step 4b: stage Layer-3 companions as an inert provisioning source (G1)
 $stagedProvisioning = @()
 if ($stageCompanions) {
     Write-Host ""

@@ -21,6 +21,15 @@ BROWNFIELD PROJECT (existing code with existing violations)
                    tiers progress (new code compliant → graduation)
 ```
 
+```mermaid
+flowchart TD
+    Brownfield["Brownfield project<br/>existing code with existing violations"] --> Baseline["Baseline recorded<br/>existing violations acknowledged, not penalized"]
+    Baseline --> Tier1["Tier 1 activated<br/>enforce on NEW code only"]
+    Tier1 --> Score["Score based on new violations only,<br/>not baseline"]
+    Score --> Ready["Tier 2 readiness:<br/>based on NEW CODE compliance"]
+    Baseline -.->|"over time"| Shrink["Baseline shrinks<br/>files touched -> fixed"]
+```
+
 ---
 
 ## How Score Is Calculated in Brownfield
@@ -81,6 +90,16 @@ TRACK 2: Baseline Reduction (legacy debt)
 ──────────────────────────────────────────────
 47 violations → 35 → 28 → 19 → 12 → 5 → 0
 (as files are touched and fixed over months)
+```
+
+```mermaid
+flowchart LR
+    subgraph Track1["Track 1: Tier Progression (new code quality)"]
+        T1["Tier 1<br/>2-4 weeks"] --> T2["Tier 2<br/>2-4 months"] --> T3["Tier 3<br/>production"]
+    end
+    subgraph Track2["Track 2: Baseline Reduction (legacy debt)"]
+        V47["47 violations"] --> V35["35"] --> V28["28"] --> V19["19"] --> V12["12"] --> V5["5"] --> V0["0"]
+    end
 ```
 
 **These tracks are INDEPENDENT.** You can be at Tier 3 with 20 remaining baseline violations. The tiers govern new code quality; the baseline governs legacy debt. Both improve, at different rates.
@@ -154,11 +173,11 @@ Year 1: Baseline at 30 (gradual)
 
 | Document | Location |
 |----------|----------|
-| How to Retrofit Governance on Existing Code | `knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md` |
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| How DWG Brownfield Detection Works | `knowledge_docs/HOW_DWG_BROWNFIELD_DETECTION_WORKS.md` |
-| When to Use Brownfield vs Greenfield | `knowledge_docs/WHEN_TO_USE_BROWNFIELD_VS_GREENFIELD.md` |
-| Pattern: Non-Destructive Reconciliation | `knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md` |
-| Pattern: Progressive Activation | `knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md` |
+| How to Retrofit Governance on Existing Code | [`knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md`](HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md) |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| How DWG Brownfield Detection Works | [`knowledge_docs/HOW_DWG_BROWNFIELD_DETECTION_WORKS.md`](HOW_DWG_BROWNFIELD_DETECTION_WORKS.md) |
+| When to Use Brownfield vs Greenfield | [`knowledge_docs/WHEN_TO_USE_BROWNFIELD_VS_GREENFIELD.md`](WHEN_TO_USE_BROWNFIELD_VS_GREENFIELD.md) |
+| Pattern: Non-Destructive Reconciliation | [`knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md`](PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md) |
+| Pattern: Progressive Activation | [`knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md`](PATTERN_PROGRESSIVE_ACTIVATION.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

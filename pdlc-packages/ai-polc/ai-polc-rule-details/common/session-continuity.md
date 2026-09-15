@@ -30,6 +30,32 @@ project-name: {project name}
 - Mode: {standalone | chain}
 - Tier 2: {active | inactive}
 - Active Extensions: [{list or "none"}]
+- Gate Policy: {full (default) | risk-tiered}  (shared intake — mirrored from `pilc-state.md`/`ilc-state.md` when POLC is not the originator)
+- Challenge Window Open Since: {ISO-date | n/a}
+- Pending Digests: {list of `{stage, path}` | none}
+- Handoff Mode: {manual (default) | autonomous}  (user direction; authority is the spine `Decision_Log` latest `handoffMode` row, mirrored here; read from own state → `pilc-state.md` → `ilc-state.md` → spine latest row per "Hand-off Mode Behavior" below, asked once at Stage 1, never re-asked)
+
+## Progress
+| Stage # | Stage Name | Status | Completed | Notes |
+|:-------:|------------|:------:|:---------:|-------|
+| 1 | Workspace Detection & Intake | ✅ Done | {timestamp} | Mode: {standalone/chain} |
+| 2 | Product Vision & Goals | ✅ Done | {timestamp} | |
+| 3 | PO Charter & Authority | ✅ Done | {timestamp} | |
+| 4 | Product Discovery & Roadmap | 🔄 Active | — | In progress |
+| 5 | Epic Decomposition | ⏳ Pending | — | |
+| 6 | Value-Based Prioritization | ⏳ Pending | — | |
+| 7 | Release & Increment Slicing | ⏳ Pending | — | |
+| 8 | Definition of Ready / Done | ⏳ Pending | — | |
+| 9 | Product Risk & Assumptions | ⏳ Pending | — | |
+| 10 | Traceability Spine | ⏳ Pending | — | |
+| 11 | Stakeholder Management | ⏳ Pending | — | |
+| 12 | Product Documentation | ⏳ Pending | — | |
+| 13 | PBP Assembly & Handoff | ⏳ Pending | — | |
+| 14 | Backlog Operations | ⏳ Pending | — | Re-entrant (Operations) |
+| 15 | Acceptance & Feedback Loop | ⏳ Pending | — | Re-entrant (Operations) |
+| 16 | Value & Metrics Engine | ⏳ Pending | — | Re-entrant (Operations) |
+
+> **Re-entrant rows (14–16, OPERATIONS).** Unlike Stages 1–13, these do not have a single "completed" moment — each re-entry updates `Completed` to that entry's timestamp and `Status` reflects the current cycle, not a one-time gate. `gateTier` is `—` for all three (`core-workflow.md` WORKFLOW STAGE INDEX), so they never contribute to `gateLatency[]`/`digestRatio` regardless of `gatePolicy` — only Stages 1–13's one-time gates do.
 
 ## Context Factors
 - Architecture Pattern: {value or "unknown"}
@@ -57,7 +83,11 @@ project-name: {project name}
 - pdlc-ws/projects/*/architecture/adlc-state.md: {ISO-date or "not detected"}
 - pdlc-ws/projects/*/ux/uxd-state.md: {ISO-date or "not detected"}
 - ilc-state.md: {ISO-date or "not detected"}
-- aidlc-docs/: {ISO-date or "not detected"}
+- AI-DLC build progress (resolved by contract — never a hardcoded `aidlc-docs/` path): {ISO-date or "not detected"}
+
+## Progress Read Fidelity (INV-L2-021)
+- Fidelity: {✅ Full | ⚠️ Degraded | ❌ Unknown}
+- Contract Version Read: {version pinned at read time, or "n/a"}
 
 ## DoR/DoD Version
 - DoR: {version or "not defined"}
@@ -91,7 +121,7 @@ Run the session-start routine (defined in `core-workflow.md`):
 1. Check `ilc-state.md` — new feature routed?
 2. Check governance spine — new PILC-C entries since last timestamp?
 3. Check `uxd-state.md` — timestamp newer than recorded?
-4. Check `aidlc-docs/` — changes since last review?
+4. Check AI-DLC build progress — resolved by contract (`operations/acceptance-feedback.md` §Step 15.1, R11), never a hardcoded `aidlc-docs/` literal — changes since last review?
 
 Present any detected changes to the user before resuming.
 
@@ -218,6 +248,30 @@ Every stage produces one or more output files. You MUST write these files to the
 | 13 | `PBP_README.md` (assembly summary) |
 
 If a gate is approved but you haven't yet written the file, write it NOW before presenting the next stage's opening.
+
+---
+
+## Hand-off Mode Behavior
+
+Full mechanism: AI-FLO `route/handoff-execution.md` (Step 2a — elected hand-off) and the session orchestrator's Hand-off Intake; the parameter: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` (`handoffMode`). A **user direction** (Workflow-Discipline rule 3), never a package's or FLO's decision.
+
+**Elicitation.** Stage 1 (`foundation/workspace-detection.md`) runs the ask-once resolve protocol whether or not PILC is present: read `Handoff Mode` (own state → `pilc-state.md` → `ilc-state.md` → spine latest row); present → continue; absent → check this project's PPM dispatch authorization (`dispatch-authorizations/{project-id}.md`, if AI-PPM registered this project) for a `Handoff Mode Default`; present and not `not set` → adopt it, record a `POLC-D-NNN` row noting the portfolio origin, and mirror it here; absent (no portfolio, or the portfolio default is `not set`) → ask once, record a `POLC-D-NNN` row and mirror it here. Never re-asked. (§2a R-3 — full mechanism: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` `handoffMode` row, "Portfolio-level default" note.)
+
+**Under `Handoff Mode: manual` (the default):** nothing here changes. When Stage 13 (PBP Assembly) sets `polc-state.md` to `ready`, AI-FLO presents the hand-off (to AI-UXD / AI-DWG per the bindings) for the user's confirmation.
+
+**Under `Handoff Mode: autonomous`:** nothing *inside* AI-POLC changes — every gate runs exactly as under `Gate Policy`, and the re-entrant Operations stages (14–16) are unaffected because they are re-entry points, not hand-offs. The Stage 13 gate card ends with the hand-off line (`GATE_PROTOCOL.md` §21.12); after approval FLO executes the validated hop, writes the hand-off record, and this session ends; the successor never loads into it. A fan-in successor (AI-DWG) starts only once its readiness check is satisfied.
+
+**Change at any time:** `HND__ mode manual | autonomous` — one Decision Log row, effective at the next hand-off, reopening nothing.
+
+---
+
+## Gate Policy Behavior
+
+Full mechanism: `GATE_PROTOCOL.md` §21.11. This package's stage table (`core-workflow.md` WORKFLOW STAGE INDEX) declares each stage's `gateTier` (`locked` | `advisory` | `—`).
+
+**Under `Gate Policy: full` (the default):** nothing here changes. Every gate behaves exactly as the rest of this file describes, regardless of a stage's `gateTier`.
+
+**Under `Gate Policy: risk-tiered`:** at an `advisory`-tier stage, write the draft artifact exactly as always (Draft-First is never skipped), then instead of pausing for individual approval: write a digest file (`{output_root}/gates/digest-stage-{N}.md` — stage, artifact path, a 3–5 bullet summary), set `approvedBy: policy` in the artifact's front matter, log a Decision Log row citing the digest, append the stage to `Pending Digests` (setting `Challenge Window Open Since` if this is the first pending digest), and continue to the next stage without waiting. At the next `locked`-tier gate (PO Charter, Release & Increment Slicing, DoR/DoD, or PBP Assembly), present every pending digest together, immediately before that gate's own ordinary approval step; once approved, clear `Pending Digests` and `Challenge Window Open Since`. A `locked`-tier stage is never digested — it behaves exactly as under `full`, regardless of policy.
 
 ---
 

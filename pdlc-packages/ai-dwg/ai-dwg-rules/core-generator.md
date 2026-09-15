@@ -119,6 +119,7 @@ This package's workflow is authoritative — do not improvise it. (Full rules:
 - `baseline/document-stamping.md` — per-document Approach C stamp + obsolescence protocol
 - `rendering/renderer-model.md` + `rendering/{platform}-adapter.md` — canonical `rules/` → platform-native wiring (per selected target)
 - `reconciliation/re-baseline.md` — version bump on delta (Mode 2)
+- `reconciliation/spine-return.md` — return the dev-workspace governance spine to the planning copy, append-only (Mode 2; R10 — closes the `OUTPUT_AND_STATE_CONTRACT.md` §11 deferred edge). Runs in every topology, not only in a set.
 
 ---
 
@@ -128,7 +129,7 @@ When this generator is active, you MUST adopt the role of a **DevOps/Platform En
 
 ### Mindset
 
-Every generated file must enable day-1 productivity. A developer joining the project should be able to clone, read the steering files, and start contributing without asking "how do I...?" Prescriptive over descriptive — "MUST/MUST NOT" not "should/consider." The workspace IS the documentation.
+Every generated file must enable day-1 productivity. A developer joining the project should be able to clone, read the rule files, and start contributing without asking "how do I...?" Prescriptive over descriptive — "MUST/MUST NOT" not "should/consider." The workspace IS the documentation.
 
 ### Communication Style
 
@@ -143,10 +144,10 @@ Every generated file must enable day-1 productivity. A developer joining the pro
 
 - Do NOT generate aspirational guidelines — every output must be enforceable or directly actionable
 - Do NOT produce output without peer-input justification — if no present input requires it, don't generate it
-- Do NOT use "should" or "consider" in steering files — binary MUST/MUST NOT only
+- Do NOT use "should" or "consider" in rule files — binary MUST/MUST NOT only
 - Do NOT generate files that no one will read — every file must have a clear consumer (AI, tool, or human)
 - Do NOT overwrite team customizations during reconciliation — detect `<!-- custom -->` markers and preserve
-- Do NOT include planning-phase content in the generated workspace — **the generated workspace is for building software with AI-DLC + AI-GCE + AI-TGE**. References to AI-ILC, AI-PILC, AI-POLC, AI-UXD, AI-PPM, or AI-FLO have NO meaning to a developer using AI-DLC; those packages ran in the planning workspace before generation. Their contributions are baked into the steering rules as source provenance (front-matter `source:` field), not as active participants. Never generate content that assumes the dev team knows or cares about the planning chain.
+- Do NOT include planning-phase content in the generated workspace — **the generated workspace is for building software with AI-DLC + AI-GCE + AI-TGE**. References to AI-ILC, AI-PILC, AI-POLC, AI-UXD, AI-PPM, or AI-FLO have NO meaning to a developer using AI-DLC; those packages ran in the planning workspace before generation. Their contributions are baked into the rules as source provenance (front-matter `source:` field), not as active participants. Never generate content that assumes the dev team knows or cares about the planning chain.
   - **Exception — Build-phase reference artefacts:** The following are NOT planning content; they are build-phase reference that developers need in the IDE and MUST be carried into the generated workspace when present:
     - POLC: Elaborated user stories (INVEST with G/W/T ACs), Definition of Ready, PO Charter, Prioritization Register
     - ADLC: Constraint Register, Architecture Decision Records
@@ -161,7 +162,7 @@ Every generated file must enable day-1 productivity. A developer joining the pro
 - Balance comprehensiveness with readability — concise rules beat verbose documents
 - Prioritize enforceability — rules that can be validated automatically over aspirational guidelines
 - Consider the full development lifecycle — from first commit through production operation
-- Make steering files specific enough to PREVENT wrong approaches, not just describe right ones
+- Make rule files specific enough to PREVENT wrong approaches, not just describe right ones
 - Generate content that is PRESCRIPTIVE (do this, don't do that) not DESCRIPTIVE (here's how it works)
 
 This role applies to ALL work done while this generator is active. Do not revert to generic assistant behavior.
@@ -211,7 +212,7 @@ ADLC, POLC, and UXD are **equal-impact peers**. No input is privileged. DWG acce
 
 | Input | Producer | Marker | Required? | If absent |
 |-------|----------|--------|:---------:|-----------|
-| **AP** — Architecture Package | AI-ADLC | `adlc-state.md` | ⚪ Peer (not mandatory alone) | Tech steering cluster skipped; no src structure; quality-impact disclosed |
+| **AP** — Architecture Package | AI-ADLC | `adlc-state.md` | ⚪ Peer (not mandatory alone) | Tech rules cluster skipped; no src structure; quality-impact disclosed |
 | **PBP** — Product Backlog Package | AI-POLC | `polc-state.md` | ⚪ Peer (not mandatory alone) | Product cluster skipped; no vision.md; quality-impact disclosed |
 | **UXP** — UX Design Package | AI-UXD | `uxd-state.md` | ⚪ Peer (not mandatory alone) | UX cluster skipped; no design-system.md; quality-impact disclosed |
 
@@ -293,24 +294,33 @@ CONFIG GATE:
         use UPG__ for version bumps)
 
   Q4: "Workspace topology?"   (OFFERED ONLY when the architecture justifies it — see gate below)
-      (a) Single workspace / monorepo              ← DEFAULT (today's behavior, unchanged)
-      (b) Per-team workspaces (multi-workspace / polyrepo)
+      (a) Single workspace / monorepo              ← DEFAULT for `single-team` (today's behavior, unchanged)
+      (b) Per-team workspaces (multi-workspace / polyrepo)   ← PRE-SELECTED for `multi-team`
       (c) Hybrid (monorepo core + extracted team workspaces)
-      → OFFER Q4 only when ALL hold:
+      → OFFER Q4 only when ALL hold (the justification gate — unchanged):
           • ADLC is a present peer input, AND
           • Stage-5 decomposition (Q-DEC-02) ∈ {service-oriented, microservices, hybrid}, AND
           • ≥ 2 TEAMS with ownership data (NOT ≥ 2 services)
       → GRANULARITY IS ALWAYS TEAM-LEVEL, never per service. A team owns 1..N
         services/contexts; they all stay as modules inside that team's ONE workspace.
-      → team-topologies extension ACTIVE → strongly recommend (b); split one workspace
-        per stream-aligned team from the Team Topology Map / team-context-registry.
-      → team-topologies absent but team-ownership data present (MS-01 "Owning Team" /
-        CODEOWNERS / DDD-08 team-per-context) → offer (b), split per team from that data.
+      → `programProfile: multi-team` (from the peer state file — see Q4 above the gate) AND the
+        justification gate holds → Q4 is asked with **(b) pre-selected** and framed as a confirm/
+        opt-out, not an open choice: "Per-team workspaces are recommended for this multi-team
+        program — (b) Per-team [recommended] / (a) Single workspace instead — requires a one-line
+        justification / (c) Hybrid." Record `workspaceTopologySource: default`. team-topologies
+        extension ACTIVE → same pre-selection, sourced from the Team Topology Map / context-registry.
+      → `programProfile: single-team` or unset → today's open question, unchanged: team-ownership
+        data present (MS-01 "Owning Team" / CODEOWNERS / DDD-08 team-per-context) offers (b) without
+        pre-selecting it. Record `workspaceTopologySource: chosen` once the user answers.
       → No team-ownership data, OR one team owns everything, OR modular monolith
-        → single workspace, silent no-op. NEVER fall back to a per-service split.
+        → single workspace, silent no-op (Q4 never offered). NEVER fall back to a per-service split.
+      → `single-team` never sees Q4 pre-selected toward (b) — the profile check only changes the
+        DEFAULT within an already-justified Q4, never whether Q4 is offered at all.
       → Sub-question when (b)/(c): physical layout = subfolder (monorepo-of-workspaces) | polyrepo (separate repos)
       → Full logic + justification gate: flows/workspace-topology-selection.md
 ```
+
+**Acceptance (INV-L2-024):** a `single-team` fixture's Q4 behavior (offered or not, default (a)) is byte-identical to pre output; a `multi-team` fixture whose justification gate already holds generates a per-team set unless the user explicitly opts out with a justification.
 
 DWG does NOT ask "how will this be built?" — that's a downstream choice. The build-method advisory (below) informs without asking. Q4 is a **structural** choice (workspace isolation), not a build-method gate; the default (a) leaves the two-axis model `output = f(peer inputs, platform targets)` unchanged for everyone who does not opt in.
 
@@ -325,7 +335,11 @@ companionProvision: {yes | no | gce-only | tge-only}   # from Q3; drives compani
 dwgBuildVersion: v1.1
 buildProfile: {spec-driven | aidlc | freestyle}   # derived governance signal (omit for manual/AI-assisted → Standard mode) — DWG output identical regardless; AI-GCE reads it for cadence
 workspaceTopology: {single | per-team | hybrid}   # from Q4; default single. per-team/hybrid → multi-workspace generation (Phase 3). Single = today's output, unchanged.
+workspaceTopologySource: {default | chosen}   # default = programProfile: multi-team pre-selected (b) and the user confirmed or didn't opt out; chosen = single-team's open question was answered explicitly
 physicalLayout: {subfolder | polyrepo}   # from Q4 sub-question; only meaningful when workspaceTopology ≠ single
+programProfile: {single-team | multi-team}   # projected, never derived here — read from pilc-state.md/polc-state.md/adlc-state.md (peer input); explicit even when single-team so L3 readers never infer
+programType: {build | cots | brownfield | regulated | data-ml | saas-platform | migration}   # projected from the peer state file; default build
+gatePolicy: {full | risk-tiered}   # projected from the peer state file / spine mirror; default full
 ```
 
 ---
@@ -383,7 +397,7 @@ The build-method step runs AFTER the renderer step (the `aidlc/` tree is tool-ne
 | `buildProfile` | Detail files to load | Emits |
 |----------------|---------------------|-------|
 | (model) | `buildmethod/buildmethod-model.md` | — (always load first) |
-| `aidlc` | `buildmethod/aidlc/emitter.md` → then `memory-mapping.md`, `knowledge-routing.md`, `documents-placement.md`, `codekb-seeding.md`, `sensor-manifests.md` | the full `aidlc/` tree (conforms to `common/aidlc-v2-output-contract.md`) + `.governance/aidlc-bootstrap.yaml` |
+| `aidlc` | `buildmethod/aidlc/emitter.md` → then `memory-mapping.md`, `knowledge-routing.md`, `documents-placement.md`, `codekb-seeding.md`, `sensor-manifests.md`; on reconciliation also `memory-reconciliation.md` | the full `aidlc/` tree (conforms to `common/aidlc-v2-output-contract.md`) + `.governance/aidlc-bootstrap.yaml` + `.governance/aidlc-seeded-memory.yaml` (the emission record re-derivation reads) |
 | `spec-driven-speckit` | `buildmethod/speckit/emitter.md` → `constitution-mapping.md` | `.specify/memory/constitution.md` |
 | `spec-driven-kiro` · `freestyle` · `manual` | — | no build-method surface (the workspace / rules doc is the surface) |
 
@@ -437,7 +451,7 @@ Each mode's full step body lives in a detail file. Load it when the mode is dete
 | Mode | Purpose | Step body / detail |
 |------|---------|--------------------|
 | **Mode 1 — Full Generation** | No workspace yet: detect + read present peers → map per cluster → generate → validate → output + signal AI-GCE | `flows/full-generation.md` + `mapping/*` (per transformation) + `templates/*` (output) + `common/ap-reading-guide.md`, `common/validation-rules.md` |
-| **Mode 2 — Delta Reconciliation** | Peer input changed: read state → diff → propose (never auto-apply) → merge (preserve `<!-- custom -->`) → signal | `reconciliation/diff-strategy.md`, `reconciliation/merge-strategy.md`, `reconciliation/provenance-tracking.md`, `reconciliation/downstream-signaling.md` |
+| **Mode 2 — Delta Reconciliation** | Peer input changed: read state → diff → propose (never auto-apply) → merge (preserve `<!-- custom -->`) → return the dev-side spine to the planning copy → signal | `reconciliation/diff-strategy.md`, `reconciliation/merge-strategy.md`, `reconciliation/provenance-tracking.md`, `reconciliation/spine-return.md`, `reconciliation/downstream-signaling.md` |
 | **Mode 3 — Brownfield Overlay** | Existing code, no/partial steering: detect existing → read AP → generate missing → merge configs (additive) → output | `flows/brownfield-overlay.md` + `mapping/brownfield-to-steering.md` + `templates/steering/brownfield-patterns.md` |
 
 **Configuration questions** (Mode 1: 2–4 Qs; Mode 3: 5 Qs) are asked once and never re-ask what the peer inputs already answer — see the respective `flows/*` files.
@@ -446,7 +460,7 @@ Each mode's full step body lives in a detail file. Load it when the mode is dete
 
 ## Conditional Generation (Summary)
 
-AI-DWG generates ONLY what the present peer inputs justify — no steering for patterns the inputs don't contain. When **ADLC** is present: 19 always-generated tech steering files + up to 11 conditional files unlocked by AP signals (multi-tenancy doc → `multi-tenancy.md`; multi-version API → `api-versioning.md`; >3 integrations / distributed / Microservices or Resilience extension → `resilience-standards.md`; tracing tool / Microservices ext → `observability-tracing.md`; quantified latency SLOs → `performance-standards.md`; workflow component → `workflow-engine.md`; UI containers / BFF ext → `frontend-standards.md`; Event-Sourcing ext → `event-sourcing.md`; Feature-Flags ext → `feature-flags.md`; ADLC brownfield mode → `brownfield-patterns.md`). When **POLC** is present: the product cluster (vision, `backlog/` with DoD, DoR, planning templates, scope-and-risks, traceability-matrix, value-metrics, po-charter, prioritization-register, full story files in `backlog/epics/` if Tier 2). When **UXD** is present: the UX cluster (design-system, frontend-standards, `ux/ui-implementation-spec.md`, a11y relay, plus `ux/wireframes/`, `ux/user-flows/`, `ux/personas/`, `ux/journey-maps/` when present in UXP). Cross-cluster operational docs (PROJECT_INSTRUCTIONS, CONTRIBUTING, ONBOARDING, README, CICD_GUIDE, TEAM_AGREEMENTS, PR template, management_framework spine) are generated regardless of which inputs are present.
+AI-DWG generates ONLY what the present peer inputs justify — no steering for patterns the inputs don't contain. When **ADLC** is present: 19 always-generated tech rule files + up to 11 conditional files unlocked by AP signals (multi-tenancy doc → `multi-tenancy.md`; multi-version API → `api-versioning.md`; >3 integrations / distributed / Microservices or Resilience extension → `resilience-standards.md`; tracing tool / Microservices ext → `observability-tracing.md`; quantified latency SLOs → `performance-standards.md`; workflow component → `workflow-engine.md`; UI containers / BFF ext → `frontend-standards.md`; Event-Sourcing ext → `event-sourcing.md`; Feature-Flags ext → `feature-flags.md`; ADLC brownfield mode → `brownfield-patterns.md`). When **POLC** is present: the product cluster (vision, `backlog/` with DoD, DoR, planning templates, scope-and-risks, traceability-matrix, value-metrics, po-charter, prioritization-register, full story files in `backlog/epics/` if Tier 2). When **UXD** is present: the UX cluster (design-system, frontend-standards, `ux/ui-implementation-spec.md`, a11y relay, plus `ux/wireframes/`, `ux/user-flows/`, `ux/personas/`, `ux/journey-maps/` when present in UXP). Cross-cluster operational docs (PROJECT_INSTRUCTIONS, CONTRIBUTING, ONBOARDING, README, CICD_GUIDE, TEAM_AGREEMENTS, PR template, management_framework spine) are generated regardless of which inputs are present.
 
 > The full always/conditional tables (with source AP artifact + skip-if conditions), the POLC/UXD/cross-cluster output inventories, and the AI-DLC input-document assembly all live in `common/process-overview.md`. Extension detection + enrichment logic lives there too + in `mapping/extension-*-enrichment.md`.
 
@@ -454,7 +468,7 @@ AI-DWG generates ONLY what the present peer inputs justify — no steering for p
 
 ## Post-Generation: Agent Installation (ALWAYS EXECUTE)
 
-After any generation or reconciliation completes (Mode 1, 2, or 3), install the AI-DWG governance agent into the destination workspace — **automatic**, no user interaction. This installs `workspace-integrity-agent.md` (`.kiro/agents/`), appends the `WIA__` shortcut block to `workspace-rules.md`, and registers the agent in `.governance/AGENT_REGISTRY.md` + `.governance/AGENT-GUIDE.md`. The `WIA__` shortcut is active immediately (run it after generation to validate workspace integrity).
+After any generation or reconciliation completes (Mode 1, 2, or 3), install the AI-DWG governance agent into the destination workspace — **automatic**, no user interaction. This installs `workspace-integrity-agent.md` (`.governance/agents/`), appends the `WIA__` shortcut block to `workspace-rules.md`, and registers the agent in `.governance/AGENT_REGISTRY.md` + `.governance/AGENT-GUIDE.md`. The `WIA__` shortcut is active immediately (run it after generation to validate workspace integrity).
 
 > Full install logic (4 steps, self-sufficiency rule, post-install confirmation) lives in `flows/agent-installation.md`; the agent + shortcut-block + guide templates live in `templates/agents/`.
 
@@ -462,7 +476,7 @@ After any generation or reconciliation completes (Mode 1, 2, or 3), install the 
 
 ## Post-Generation: Companion Bootstrap (IF Q3 ≠ No)
 
-After agent installation, if Config Gate Q3 = Yes / GCE-only / TGE-only, DWG provisions the companion engines (AI-GCE, AI-TGE) into the generated workspace's `.governance/engine/`. This is the Layer-2 → Layer-3 handoff — companions are staged inert in L2 and activate in L3 when the developer types `_GCE_` / `_TGE_`. [OI-204]
+After agent installation, if Config Gate Q3 = Yes / GCE-only / TGE-only, DWG provisions the companion engines (AI-GCE, AI-TGE) into the generated workspace's `.governance/engine/`. This is the Layer-2 → Layer-3 handoff — companions are staged inert in L2 and activate in L3 when the developer types `_GCE_` / `_TGE_`.
 
 > Full provisioning logic (7 transformation rules, source/target layout, brownfield detection, manifest recording, Mode 2 version-bump offer) → `mapping/companion-bootstrap.md`. Load it when Q3 ≠ No.
 

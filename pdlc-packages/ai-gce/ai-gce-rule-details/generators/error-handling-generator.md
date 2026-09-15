@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives error handling rules (ERR-*) from `error-handling.md`. 100% steering-derived.
+Derives error handling rules (ERR-*) from `error-handling.md`. 100% rules-derived.
 
 ---
 

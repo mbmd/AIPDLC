@@ -28,7 +28,7 @@ AI-PPM is an injectable portfolio governance engine that manages multiple projec
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Start a session** — Say: *"I want to manage my project portfolio using AI-PPM"*
 3. **Register projects** — Provide PIPs, Idea Briefs, or describe your projects
 4. **Authorize and dispatch** — AI-PPM scores, ranks, and helps you make go/no-go decisions

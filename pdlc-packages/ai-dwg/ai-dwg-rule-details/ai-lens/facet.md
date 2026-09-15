@@ -97,7 +97,7 @@ AI_TOKEN_BUDGET_DAILY={budget}
 
 ### 2.4 AI-Specific Steering
 
-Generate steering file for GCE to govern:
+Generate rule file for GCE to govern:
 ```markdown
 ---
 generatedBy: AI-DWG

@@ -2,7 +2,9 @@
 
 **Version:** 2.0.0
 **Date:** 2026-07-11
-**Status:** CANONICAL — this is the single source of truth for the AIFLC governance spine across **all** families. Each family carries a verbatim copy at its family root (`MANAGEMENT_FRAMEWORK_CONTRACT.md`), kept uniform across the family set. Mirrors the GATE_PROTOCOL propagation model.
+**Author:** Maheri
+**Authored under:** `#persona-process-designer` (lead) + `#persona-compliance-governance` (support)
+**Status:** CANONICAL — this is the single source of truth for the AIFLC governance spine across **all** families. Each family carries a verbatim copy at its family root, propagated by the sync script (never hand-copied). Mirrors the GATE_PROTOCOL propagation model.
 
 > **Lineage.** Generalized from the PDLC-local contract v1.3.0 (project-scoped). v2.0.0 makes the contract **scope-agnostic** so every family — product (PDLC), enterprise-architecture (BALC, DALC, …), and strategy (SFLC, SXLC) — carries one uniform governance spine.
 
@@ -242,7 +244,7 @@ The Lessons Learned register is populated by two mechanisms, present in every fa
 
 | Mode | Behavior |
 |------|----------|
-| **Standalone** | No spine exists → package creates `management_framework/` with its own registers. Self-contained (honors  intent). |
+| **Standalone** | No spine exists → package creates `management_framework/` with its own registers. Self-contained (honors intent). |
 | **Chain** | Spine exists → package appends its entries and registers itself in the index. One consolidated record per scope. |
 | **Brownfield** | Non-conforming spine present → add marker + Contributor column non-destructively; do not renumber existing entries. |
 | **Group routes (R2/R3)** | One spine per entity under `{family}-ws/entities/{entityId}/` — IDs carry the `{entityId}` so entities never collide. |

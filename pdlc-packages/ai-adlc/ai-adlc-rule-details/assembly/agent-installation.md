@@ -18,8 +18,8 @@ The agent installed is the **architecture-decision-agent** (`ADLC-AG-01`), and t
 
 | Artifact | Destination | Action |
 |----------|-------------|--------|
-| `architecture-decision-agent.md` | `.kiro/agents/` | Copy from `templates/agents/` |
-| Shortcut rules block | `.kiro/steering/workspace-rules.md` | Append `<!-- BEGIN AI-ADLC AGENT SHORTCUTS -->` block (or replace if exists) |
+| `architecture-decision-agent.md` | `.governance/agents/` | Copy from `templates/agents/` |
+| Shortcut rules block | `rules/workspace-rules.md` | Append `<!-- BEGIN AI-ADLC AGENT SHORTCUTS -->` block (or replace if exists) |
 | Agent registry entries | `.governance/AGENT_REGISTRY.md` | Create file if absent; append AI-ADLC entries if exists |
 | Agent guide section | `.governance/AGENT-GUIDE.md` | Create file if absent; append AI-ADLC section if exists |
 
@@ -27,9 +27,9 @@ The agent installed is the **architecture-decision-agent** (`ADLC-AG-01`), and t
 
 ## Installation Logic
 
-1. **Agent file:** Copy `templates/agents/architecture-decision-agent.md` to `.kiro/agents/architecture-decision-agent.md`. Populate `{version}` with the current AI-ADLC version and `{ISO-date}` with today's date.
+1. **Agent file:** Copy `templates/agents/architecture-decision-agent.md` to `.governance/agents/architecture-decision-agent.md`. Populate `{version}` with the current AI-ADLC version and `{ISO-date}` with today's date.
 
-2. **Shortcut block:** Check `.kiro/steering/workspace-rules.md` for the `<!-- BEGIN AI-ADLC AGENT SHORTCUTS -->` marker:
+2. **Shortcut block:** Check `rules/workspace-rules.md` for the `<!-- BEGIN AI-ADLC AGENT SHORTCUTS -->` marker:
    - If found → replace the block (between BEGIN and END markers)
    - If not found → append the block from `templates/agents/shortcut-rules-block.md`
 
@@ -66,7 +66,7 @@ AI-ADLC installs its own agent independently. There is **no dependency** on AI-G
 In addition to this package quality agent, install the **family upgrade agent** — a family-level agent shared by all PDLC packages, installed once per workspace. Whichever PDLC package the user installs provides it; later packages detect it and skip.
 
 1. **Install agent (if absent)** → if the platform agent slot has no `family-upgrade-agent.md`, copy `templates/agents/family-upgrade-agent.md` there. If it exists, skip.
-2. **Register the `UPG__` shortcut (if absent)** → if `.kiro/steering/workspace-rules.md` has no `<!-- BEGIN PDLC UPGRADE SHORTCUT -->` marker, append `templates/agents/upgrade-shortcut-block.md`. If present, skip.
+2. **Register the `UPG__` shortcut (if absent)** → if `rules/workspace-rules.md` has no `<!-- BEGIN PDLC UPGRADE SHORTCUT -->` marker, append `templates/agents/upgrade-shortcut-block.md`. If present, skip.
 3. **Register in AGENT_REGISTRY.md (if absent)** → append the `PDLC-UPG-01` row — agent `family-upgrade-agent`, type **Migration**, trigger `UPG__`, producer PDLC (family-level), scope: all PDLC `pdlc-ws/` output. Do not duplicate if already present.
 4. **Catalogue availability** → the upgrade agent reads `.aiflc/pdlc/MIGRATION_CATALOGUE.md` (installed as a family artifact). No per-package action needed beyond ensuring the family install placed it.
 

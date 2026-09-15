@@ -76,6 +76,8 @@ Phase 1: DISCOVER          Phase 2: DEFINE           Phase 3: DESIGN
 
 Depth is determined at Stage 1 and influences artifact quantity, not stage sequence.
 
+**"Express"** is `Minimal` depth combined with `Gate Policy: risk-tiered` — a separate, per-project parameter, not a fourth depth level. See *How Depth Levels Work* § Express.
+
 ---
 
 ## Conditional Features

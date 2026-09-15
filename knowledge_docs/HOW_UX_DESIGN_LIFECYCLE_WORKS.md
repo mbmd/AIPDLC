@@ -70,7 +70,16 @@ persona → journey → flow → screen → component → token → principle
 | component → token | Every component's visual values reference design tokens, not raw values |
 | token → principle | Every token traces to a design principle that justifies it |
 
+```mermaid
+flowchart LR
+    Persona["persona"] --> Journey["journey"] --> Flow["flow"] --> Screen["screen"] --> Component["component"] --> Token["token"] --> Principle["principle"]
+```
+
 Break any link and the system loses its rationale. This spine is what makes the UXP consumable by downstream packages without interpretation — every decision is auditable back to a user need.
+
+### Context and Team Attribution
+
+Every user flow, journey map, and wireframe carries a **Bounded Context** tag (`BC-*`) alongside the traceability spine, read from AI-Driven Architecture Design Life Cycle (AI-ADLC)'s context registry — a plain architecture artifact produced for every project, not only ones organized around Team Topologies. When the project also records team ownership (Team Topologies active, or declared ownership data), an **Owning Team** tag (`TEAM-*`) rides alongside it. This is what lets AI-Driven Workspace Generator (AI-DWG) route each team its own slice of the UX package when generating a per-team workspace set. If a flow predates the context registry (an older project being reconciled forward), AI-DWG falls back to deriving the tag via persona → epic → bounded context, and discloses the fallback rather than silently guessing.
 
 ---
 
@@ -101,6 +110,14 @@ Discover → Define → Design → Validate → Assemble
     │         │        └── Build the system (wireframes, tokens, components)
     │         └── Structure it (journeys, IA, flows)
     └── Understand the users (research, personas)
+```
+
+```mermaid
+flowchart LR
+    Discover["Discover<br/>understand the users<br/>research, personas"] --> Define["Define<br/>structure it<br/>journeys, IA, flows"]
+    Define --> Design["Design<br/>build the system<br/>wireframes, tokens, components"]
+    Design --> Validate["Validate<br/>prove it works<br/>accessibility, usability, QA"]
+    Validate --> Assemble["Assemble<br/>package & hand off<br/>POLC, DWG, GCE"]
 ```
 
 ### Phase 1: Discover (Stages 1–3)
@@ -215,6 +232,14 @@ Every stage ends with a gate. The workflow does not advance on its own:
 4. On approve → update `uxd-state.md`, log the decision, transition
 5. No stage is skippable except Stage 10 (conditional)
 
+```mermaid
+flowchart TD
+    Present["1. Present the deliverable summary"] --> Ask["2. Ask for explicit approval:<br/>Approve and proceed? Y/N/Revise"]
+    Ask -->|"Revise"| Iterate["3. Iterate the current stage,<br/>do not advance"]
+    Iterate --> Ask
+    Ask -->|"Approve"| Update["4. Update uxd-state.md,<br/>log the decision, transition"]
+```
+
 ---
 
 ## Key Interactions
@@ -239,7 +264,7 @@ During delivery, AI-DLC runtime usability and accessibility signals flow back in
 
 ## The Governance Agent
 
-At Stage 16, AI-UXD installs the `ux-consistency-agent` (shortcut `UXC__`, AG-ID `UXD-AG-01`) into the workspace `.kiro/agents/`. It validates the UXP on demand:
+At Stage 16, AI-UXD installs the `ux-consistency-agent` (shortcut `UXC__`, AG-ID `UXD-AG-01`) into the workspace `.governance/agents/`. It validates the UXP on demand:
 - Internal consistency across artifacts
 - Traceability spine integrity (persona → journey → flow → screen → component → token)
 - Token alignment (no raw values where tokens should be used)
@@ -276,11 +301,11 @@ It is an on-demand validator — it does not run automatically and does not bloc
 
 | Document | Location |
 |----------|----------|
-| How to Design User Experience | `knowledge_docs/HOW_TO_DESIGN_USER_EXPERIENCE.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| How to Manage Product Backlog | `knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
+| How to Design User Experience | [`knowledge_docs/HOW_TO_DESIGN_USER_EXPERIENCE.md`](HOW_TO_DESIGN_USER_EXPERIENCE.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| How to Manage Product Backlog | [`knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md`](HOW_TO_MANAGE_PRODUCT_BACKLOG.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
 
-*Knowledge Document | Created: 2026-06-13 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-13 | Updated: 2026-09-07 (added Context and Team Attribution — `BC-*`/`TEAM-*` tags on flows, journeys, and wireframes) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

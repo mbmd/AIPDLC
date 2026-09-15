@@ -4,7 +4,7 @@
 **Date:** 2026-06-13
 **Author:** Maheri
 **Authored under:** `#persona-process-designer` (lead) + `#persona-compliance-governance` (support)
-**Open Item:** OI-030
+**Open Item:**
 **Status:** ADOPTED
 
 ---
@@ -15,7 +15,7 @@ Define **one** rule, across the whole AI-* family, that ensures **identity survi
 
 An Idea is polymorphic. At the AI-ILC gate it can become a project, a backlog item, a Change Request, or a merged idea. Each fork is an identity event. This contract ensures that every such event carries a **provenance stamp** — a durable lineage edge that makes the upstream origin discoverable from any downstream object.
 
-This contract also closes the `Project ID` propagation gap: the correlation key, once minted, must survive every chain hop (already implemented via  work; this contract formalizes the rule).
+This contract also closes the `Project ID` propagation gap: the correlation key, once minted, must survive every chain hop (already implemented via work; this contract formalizes the rule).
 
 > **This is a shared CONTRACT, not a new package** — same stance as `MANAGEMENT_FRAMEWORK_CONTRACT.md` and `DASHBOARD_FRAMEWORK_CONTRACT.md`. Traceability is a cross-cutting discipline every package honors; no package "owns" another's lineage.
 
@@ -110,17 +110,17 @@ The correlation key (`PRJ-{ABBREV}-{YYYY}-{NNN}`) is minted once and MUST surviv
 
 When a package runs standalone (no predecessor marker detected), it may **self-mint** a `Project ID` using the same format (`PRJ-{ABBREV}-{YYYY}-{NNN}`), confirmed with the user. This ensures the correlation key exists regardless of entry point (OR-input).
 
-### 5.2 Team / Context Correlation Keys (`TEAM-*` / `BC-*` / `SVC-*`) — feature-gated
+### 5.2 Team / Context Correlation Keys (`TEAM-*` / `BC-*` / `SVC-*`) — `BC-*` ALWAYS, `TEAM-*`/`SVC-*` feature-gated (amended 2026-09-07, X3)
 
-When the AI-ADLC `team-topologies` extension is active, a **finer-grained** correlation tier is minted alongside `projectId` (which stays the project-wide key). These keys thread team/context ownership through backlog, UX, architecture, and workspace generation:
+`BC-{slug}` is minted for **every** project at AI-ADLC Stage 5 (container-design), regardless of `programProfile` or team data — this is what makes the context map real for any project (design C1), not an opt-in. `TEAM-{slug}` and `SVC-{slug}` remain a **finer-grained**, conditional tier minted alongside `BC-*` and `projectId` (which stays the project-wide key). These keys thread team/context ownership through backlog, UX, architecture, and workspace generation:
 
 | Key | Form | Minted by | Referenced by | Status |
 |-----|------|-----------|---------------|--------|
-| `TEAM-{slug}` | `TEAM-{payments}` | AI-ADLC `team-topologies` (`team-context-registry.md`) | AI-POLC epics (`Owning Team`), AI-UXD flows/journeys/wireframes, AI-DWG partitioning + set-manifest, AI-GCE CODEOWNERS + GOV-TT | ✅ Implemented (opt-in) |
-| `BC-{slug}` | `BC-{payment}` | AI-ADLC (DDD-08 / component-design BC name → slug) | AI-POLC epics (`Bounded Context`), AI-UXD tags, AI-DWG module→workspace map | ✅ Implemented (opt-in) |
+| `BC-{slug}` | `BC-{payment}` | AI-ADLC container-design, ALWAYS (`context-registry.md`) | AI-POLC epics (`Bounded Context`), AI-UXD tags, AI-DWG module→workspace map | ✅ Implemented (ALWAYS, every project) |
+| `TEAM-{slug}` | `TEAM-{payments}` | AI-ADLC `team-topologies` (profile-gated for `multi-team`, opt-in for `single-team`) (`context-registry.md`) | AI-POLC epics (`Owning Team`), AI-UXD flows/journeys/wireframes, AI-DWG partitioning + set-manifest, AI-GCE CODEOWNERS + GOV-TT | ✅ Implemented (conditional — team data required) |
 | `SVC-{slug}` | `SVC-{payment-api}` | AI-ADLC `microservices` extension | contract registry, AI-DWG module scoping | ✅ Implemented (opt-in) |
 
-**Rules:** these keys are **finer than `projectId`** (project-level, too coarse for per-team slicing) and ride **alongside** it, never replacing it. Each `BC-*`/`SVC-*` maps to exactly one owning `TEAM-*` (TT-02). Slugs are lower-case, hyphenated, and **stable once minted** (never re-slug mid-project). They are **absent by default** — minted only when the topology feature is opted in; without it, `projectId` remains the sole correlation key (today's behavior, unchanged). The authoritative source is the AP `team-context-registry.md`; downstream packages reference (never re-mint) these IDs.
+**Rules:** these keys are **finer than `projectId`** (project-level, too coarse for per-team slicing) and ride **alongside** it, never replacing it. Each `BC-*`/`SVC-*` maps to at most one owning `TEAM-*` when team data exists (TT-02). Slugs are lower-case, hyphenated, and **stable once minted** (never re-slug mid-project). `BC-*` is **never absent** once Stage 5 completes; `TEAM-*`/`SVC-*` are absent by default — minted only when their respective extension is active or ownership data is declared. Without any team data, `projectId` + `BC-*` remain the correlation keys (today's byte-identical behavior for `single-team` projects, unchanged). The authoritative source is the AP `context-registry.md` (formerly `team-context-registry.md`); downstream packages reference (never re-mint) these IDs.
 
 ---
 
@@ -133,7 +133,7 @@ When the AI-ADLC `team-topologies` extension is active, a **finer-grained** corr
 When two or more ideas are determined to be duplicates or are deliberately combined:
 
 1. **Designate one survivor.** The survivor retains its original `id`.
-2. **Record `mergedFrom`.** The survivor's front-matter gains `mergedFrom: [absorbed-ID-1, absorbed-ID-2,...]`.
+2. **Record `mergedFrom`.** The survivor's front-matter gains `mergedFrom: [absorbed-ID-1, absorbed-ID-2, ...]`.
 3. **Mark absorbed files.** Each absorbed idea's file gains `aliasOf: <survivor-ID>` and status `merged`.
 4. **Preserve in register.** Absorbed ideas remain in the Idea Register (with status `merged` + pointer to survivor). They are NEVER deleted — this preserves the audit trail and ensures any downstream reference to the absorbed ID can be resolved.
 
@@ -200,7 +200,7 @@ Each package's responsibility under this contract:
 
 | Version | Date | Change |
 |---------|------|--------|
-| 1.0.0 | 2026-06-13 | Initial contract — provenance stamp, merge identity rule, Project ID propagation formalization, package obligations. Phases A/C/D/F/G of OI-030 executed. |
+| 1.0.0 | 2026-06-13 | Initial contract — provenance stamp, merge identity rule, Project ID propagation formalization, package obligations. Phases A/C/D/F/G of executed. |
 | 1.0.1 | 2026-06-22 | Verified against the family-workspace prefix change (install-lock design). No edit required — this contract references markers by **filename** (`pilc-state.md`, `adlc-state.md`, `workspace-rules.md`) and IDs (`PRJ-{ABBREV}-{YYYY}-{NNN}`), not folder paths, so the `pdlc-ws/` prefix does not affect it. |
 
 ---

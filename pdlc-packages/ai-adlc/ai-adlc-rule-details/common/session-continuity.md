@@ -36,6 +36,14 @@ In the standard multi-project layout, `{output_root}` = `{project_root}/architec
 | Output Root | {path}  (= {project_root}/architecture/) |
 | Input Source | {PIP path / PRD path / "verbal" / "brownfield"} |
 | Input Mode | {Full PIP / Requirements Doc / Verbal / Brownfield} |
+| Program Profile | {single-team (default) / multi-team}  (shared intake — inherited from `pilc-state.md`/`polc-state.md` if declared upstream, else auto-derivable at Stage 5, Step 8d) |
+| Program Profile Source | {declared / derived / n/a} |
+| Discovery Method | {event-storming (default) / domain-storytelling / none + justification / n/a}  (Stage 5, Step 1b — asked only for a `multi-team` profile already declared before Stage 5, at Standard/Comprehensive depth; otherwise the pre-existing opt-in scan applies and this stays n/a) |
+| Context Registry Version | {n.n}  (Stage 5, Step 8a — `context-registry.md`; minted for every project) |
+| Gate Policy | {full (default) / risk-tiered}  (shared intake — mirrored from `pilc-state.md`/`polc-state.md`) |
+| Challenge Window Open Since | {ISO-date / n/a}  (set the moment the first digest gate under `gatePolicy: risk-tiered` opens; cleared once the challenge window closes at the next locked gate) |
+| Pending Digests | {list of `{stage, path}` / none}  (advisory-tier stages logged under `gatePolicy: risk-tiered` since the window opened; presented together at the next locked gate per `GATE_PROTOCOL.md` §21.11; always empty under `gatePolicy: full`) |
+| Handoff Mode | {manual (default) / autonomous}  (user direction; authority is the spine `Decision_Log` latest `handoffMode` row, mirrored here; inherited or asked once at Stage 1 Step 10a; read by AI-FLO after Stage 13 sets `adlc-state.md` complete) |
 | Current Phase | {phase_name} |
 | Current Stage | {stage_number} |
 | Status | {In Progress / Paused / Complete} |
@@ -272,3 +280,29 @@ If inconsistency detected:
 5. **Context-rich** — store enough architectural context in state that a session can resume without re-reading all documents
 6. **No secrets** — never store credentials or sensitive security details in state
 7. **Relative paths** — portable across machines
+
+---
+
+## Hand-off Mode Behavior
+
+Full mechanism: AI-FLO `route/handoff-execution.md` (Step 2a — elected hand-off) and the session orchestrator's Hand-off Intake; the parameter: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` (`handoffMode`). A **user direction** (Workflow-Discipline rule 3), never a package's or FLO's decision.
+
+**Elicitation.** Stage 1 Step 10a (`foundation/workspace-detection.md`) runs the ask-once resolve protocol: inherit from `pilc-state.md` / `polc-state.md` / `ilc-state.md` or the spine's latest row; present → continue; absent → check this project's PPM dispatch authorization (`dispatch-authorizations/{project-id}.md`, if AI-PPM registered this project) for a `Handoff Mode Default`; present and not `not set` → adopt it, record an `ADLC-{ABBREV}-D-{N}` row noting the portfolio origin, and mirror it here; absent (AI-ADLC ran first, no portfolio, or the portfolio default is `not set`) → ask once, record an `ADLC-{ABBREV}-D-{N}` row and mirror it here. Never re-asked. (§2a R-3 — full mechanism: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` `handoffMode` row, "Portfolio-level default" note.)
+
+**Under `Handoff Mode: manual` (the default):** nothing here changes. When Stage 13 (Package Assembly) sets `adlc-state.md` complete, AI-FLO presents the hand-off toward AI-DWG (a fan-in with the PBP and UXP feeds) for the user's confirmation.
+
+**Under `Handoff Mode: autonomous`:** nothing *inside* AI-ADLC changes — every gate runs exactly as under `Gate Policy`. The Stage 13 gate card ends with the hand-off line (`GATE_PROTOCOL.md` §21.12); after approval FLO validates the hop — and because AI-DWG is a **fan-in** target, starts it only once its readiness check is satisfied (AP mandatory; PBP/UXP present or toggled off). Until then the position is a hold, exactly as today. This session ends at Stage 13 either way; the successor never loads into it.
+
+**Change at any time:** `HND__ mode manual | autonomous` — one Decision Log row, effective at the next hand-off, reopening nothing.
+
+---
+
+## Gate Policy Behavior
+
+Full mechanism: `GATE_PROTOCOL.md` §21.11. This package's stage table (`core-workflow.md` WORKFLOW STAGE INDEX) declares each stage's `gateTier` (`locked` | `advisory` | `—`).
+
+**Under `Gate Policy: full` (the default):** nothing here changes. Every gate behaves exactly as the rest of this file describes, regardless of a stage's `gateTier`.
+
+**Under `Gate Policy: risk-tiered`:** at an `advisory`-tier stage, write the draft artifact exactly as always (Draft-First is never skipped), then instead of pausing for individual approval: write a digest file (`{output_root}/gates/digest-stage-{N}.md` — stage, artifact path, a 3–5 bullet summary), set `approvedBy: policy` in the artifact's front matter, log a `Decision_Log` row citing the digest, append the stage to `Pending Digests` (setting `Challenge Window Open Since` if this is the first pending digest), and continue to the next stage without waiting. At the next `locked`-tier gate, present every pending digest together, immediately before that gate's own ordinary approval step; once approved, clear `Pending Digests` and `Challenge Window Open Since`. A `locked`-tier stage is never digested — it behaves exactly as under `full`, regardless of policy.
+
+An extension activated for a specific project can flip a stage's tier from its static `advisory` default to `locked` for that run (when the extension makes the stage seed a genuinely governed element) — evaluate the tier per stage-instance, not blindly from the table.

@@ -1,6 +1,6 @@
 # When to Customize Generated Files vs. Update Steering
 
-**Decision:** I want to change something in a generated file — should I edit the file directly (custom block) or change the steering file that produces it?
+**Decision:** I want to change something in a generated file — should I edit the file directly (custom block) or change the rule file that produces it?
 
 **Derived from:** Pattern: Custom Preservation + Pattern: Two-Source Model + Pattern: Downstream Signaling
 
@@ -11,11 +11,11 @@
 | What You Want to Change | Where to Change It |
 |------------------------|-------------------|
 | Add team-specific info (schedules, agreements, processes) | ✅ Custom block in the generated file |
-| Change a governance rule's threshold or scope | ✅ Steering file (re-derive) |
-| Add a project-specific convention not in architecture | ✅ Steering file (re-derive) |
+| Change a governance rule's threshold or scope | ✅ Rule file (re-derive) |
+| Add a project-specific convention not in architecture | ✅ Rule file (re-derive) |
 | Add a one-off exception for a specific file/module | ✅ Custom block (or governance override) |
 | Change the format/structure of a generated file | ❌ Neither — file a package issue |
-| Disable a rule that doesn't apply to your project | ✅ Steering file (remove/modify the source) |
+| Disable a rule that doesn't apply to your project | ✅ Rule file (remove/modify the source) |
 
 ---
 
@@ -26,7 +26,7 @@
 | Mechanism | Survives Re-Derivation? | When to Use |
 |-----------|:-----------------------:|-------------|
 | Edit inside `<!-- custom -->` block | ✅ Always preserved | Team-specific additions (schedules, processes, notes) |
-| Edit steering file → re-derive | ✅ Becomes the new source of truth | Rule changes, threshold changes, convention changes |
+| Edit rule file → re-derive | ✅ Becomes the new source of truth | Rule changes, threshold changes, convention changes |
 | Edit generated section (outside custom block) | ❌ LOST on next re-derive | Never — this is the anti-pattern |
 | Override in `.compliance-state.json` | ✅ Logged as exception | Specific violation exemptions with rationale |
 
@@ -74,7 +74,7 @@
 
 ### Examples of steering-level changes:
 
-| What You Want | Change This Steering File |
+| What You Want | Change This Rule File |
 |--------------|--------------------------|
 | Different naming convention | `naming-conventions.md` |
 | Higher test coverage threshold | `testing-strategy.md` |
@@ -84,7 +84,7 @@
 | Change session governance rules | `session-governance.md` |
 
 ### What happens after steering change:
-1. Edit the steering file
+1. Edit the rule file
 2. AI-GCE (Governance & Compliance Engine) re-derives affected rules and hooks
 3. New governance reflects your change
 4. All generated files that source from that steering: updated on next re-derive
@@ -116,7 +116,7 @@
         │   └── YES → Add inside <!-- custom --> block
         │
         ├── Is it changing a RULE or THRESHOLD?
-        │   └── YES → Change the steering file → re-derive
+        │   └── YES → Change the rule file → re-derive
         │
         ├── Is it a one-time EXCEPTION for one file/module?
         │   └── YES → Add governance override (with rationale + expiry)
@@ -126,6 +126,20 @@
         │
         └── Is it fixing a MISTAKE in the generated content?
             └── YES → Fix the steering source → re-derive (or fix AP → reconcile full chain)
+```
+
+```mermaid
+flowchart TD
+    Start["I want to change something<br/>in a generated file"] --> Q1{"Adding NEW content,<br/>not modifying existing?"}
+    Q1 -->|"yes"| Custom["Add inside a<br/>custom block"]
+    Q1 -->|"no"| Q2{"Changing a RULE<br/>or THRESHOLD?"}
+    Q2 -->|"yes"| Steering["Change the rule file, re-derive"]
+    Q2 -->|"no"| Q3{"One-time EXCEPTION<br/>for one file/module?"}
+    Q3 -->|"yes"| Override["Add a governance override<br/>with rationale + expiry"]
+    Q3 -->|"no"| Q4{"Changing the<br/>STRUCTURE/FORMAT?"}
+    Q4 -->|"yes"| Issue["File an issue against the package<br/>structure is package-owned"]
+    Q4 -->|"no"| Q5{"Fixing a MISTAKE<br/>in generated content?"}
+    Q5 -->|"yes"| Fix["Fix the steering source, re-derive<br/>or fix AP, reconcile full chain"]
 ```
 
 ---
@@ -161,11 +175,11 @@ ownership: hybrid
 
 | Document | Location |
 |----------|----------|
-| Pattern: Custom Preservation | `knowledge_docs/PATTERN_CUSTOM_PRESERVATION.md` |
-| Pattern: Two-Source Model | `knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md` |
-| Pattern: Downstream Signaling | `knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md` |
-| How Provenance Tracking Works | `knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| When to Trigger Re-Derivation | `knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md` |
+| Pattern: Custom Preservation | [`knowledge_docs/PATTERN_CUSTOM_PRESERVATION.md`](PATTERN_CUSTOM_PRESERVATION.md) |
+| Pattern: Two-Source Model | [`knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md`](PATTERN_TWO_SOURCE_MODEL.md) |
+| Pattern: Downstream Signaling | [`knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md`](PATTERN_DOWNSTREAM_SIGNALING.md) |
+| How Provenance Tracking Works | [`knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md`](HOW_PROVENANCE_TRACKING_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| When to Trigger Re-Derivation | [`knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md`](WHEN_TO_TRIGGER_REDERIVATION.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

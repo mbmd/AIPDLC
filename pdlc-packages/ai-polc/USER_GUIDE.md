@@ -28,7 +28,7 @@ AI-POLC is an injectable workflow that turns business intent into a prioritized,
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Start a session** — Type the activation key `_POLC_`, or say: *"Using AI-POLC, establish product ownership for this project"*
 3. **Answer questions** — AI-POLC detects your context and asks targeted questions
 4. **Approve at gates** — Every phase requires your approval before moving forward

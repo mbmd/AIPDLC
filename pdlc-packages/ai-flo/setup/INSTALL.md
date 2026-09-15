@@ -123,10 +123,10 @@ Copy-Item "<src>\ai-flo-rule-details\templates\agents\flow-integrity-agent.md" "
 
 ```bash
 # macOS/Linux
-cp <src>/ai-flo-rule-details/templates/agents/flow-integrity-agent.md .kiro/agents/
+cp <src>/ai-flo-rule-details/templates/agents/flow-integrity-agent.md .governance/agents/
 ```
 
-Then add the shortcut block from `templates/agents/shortcut-rules-block.md` to your workspace steering rules. Invoke with `FIA__` in any prompt.
+Then add the shortcut block from `templates/agents/shortcut-rules-block.md` to your workspace rules. Invoke with `FIA__` in any prompt.
 
 ---
 

@@ -6,7 +6,7 @@
 
 ## What AI-DWG Does
 
-AI-DWG is a one-time generator that compiles architecture decisions into an operational development environment. It reads every artifact from AI-ADLC (Architecture Design Life Cycle)'s Architecture Package and produces steering files, project structure, configuration, and operational documents — all populated with project-specific rules derived from architecture decisions.
+AI-DWG is a one-time generator that compiles architecture decisions into an operational development environment. It reads every artifact from AI-ADLC (Architecture Design Life Cycle)'s Architecture Package and produces rule files, project structure, configuration, and operational documents — all populated with project-specific rules derived from architecture decisions.
 
 ```
 ARCHITECTURE PACKAGE (from AI-ADLC)
@@ -35,12 +35,19 @@ ARCHITECTURE PACKAGE (from AI-ADLC)
         │
         ▼
 DEVELOPMENT WORKSPACE (ready for AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle))
-├── .kiro/steering/ (19+ steering files)
+├── rules/ (19+ rule files)
 ├── Operational docs (7 files)
 ├── Planning templates (3 files)
 ├── Config files (.gitignore, .editorconfig, docker-compose)
 ├── Source structure (from C4 L3 modules)
 └── Management framework spine
+```
+
+```mermaid
+flowchart TD
+    AP["Architecture Package, from AI-ADLC<br/>vision, C4 L1/L2/L3, tech stack, security,<br/>data, API, integration, infra, extensions"] --> Engine["AI-DWG ENGINE<br/>READ -> MAP -> GENERATE -> VALIDATE -> OUTPUT"]
+    Engine --> Notes["23 mapping files transform AP into workspace,<br/>conditional logic decides include/exclude,<br/>extension detection enriches relevant files"]
+    Notes --> WS["Development workspace, ready for AI-DLC<br/>rules/, operational docs, planning templates,<br/>config files, source structure, management framework"]
 ```
 
 ---
@@ -82,27 +89,35 @@ Each AP artifact maps to specific workspace output via 23 mapping rule files:
 ### Step 3: GENERATE — Produce All Files
 
 Files are generated using templates from `ai-dwg-rule-details/templates/`:
-- **Steering files** (19 always + conditionals) → `.kiro/steering/`
+- **Rule files** (19 always + conditionals) → `rules/`
 - **Operational docs** (7 files) → project root
 - **Planning templates** (3 files) → `templates/`
 - **Config files** → project root
 - **Folder structure** → `{src-structure}/`
 
-**Critical rule:** Generated content is POPULATED — not placeholders. Steering files contain actual rules derived from AP decisions. The output is ready-to-use from day 1.
+**Critical rule:** Generated content is POPULATED — not placeholders. Rule files contain actual rules derived from AP decisions. The output is ready-to-use from day 1.
 
 ### Step 4: VALIDATE — Cross-Check Against AP
 
 Verification ensures nothing was lost in translation:
-- All AP principles encoded in at least one steering file
+- All AP principles encoded in at least one rule file
 - All AP constraints reflected as MUST/NEVER rules
 - Folder structure matches C4 L3 module decomposition
 - Technology labels consistent across all files
-- No contradictions between steering files
+- No contradictions between rule files
 - Conditional files generated ONLY when AP justifies them
 
 ### Step 5: OUTPUT — Present Summary
 
 Generation results are summarized: file counts, conditional files included/skipped, and next steps (run AI-GCE (Governance & Compliance Engine), begin AI-DLC).
+
+```mermaid
+flowchart LR
+    Read["1. READ<br/>load the Architecture Package"] --> Map["2. MAP<br/>AP artifacts -> workspace artifacts<br/>23 mapping rule files"]
+    Map --> Generate["3. GENERATE<br/>produce all files from templates"]
+    Generate --> Validate["4. VALIDATE<br/>cross-check against the AP"]
+    Validate --> Output["5. OUTPUT<br/>present the summary"]
+```
 
 ---
 
@@ -112,7 +127,15 @@ Generation results are summarized: file counts, conditional files included/skipp
 |------|------|-------------|
 | **1. Full Generation** | No workspace exists yet | Complete generation from AP → all files produced |
 | **2. Delta Reconciliation** | Architecture changed after initial generation | Diff → propose changes → user approves → merge preserving customizations → signal AI-GCE |
-| **3. Brownfield Overlay** | Existing codebase needs governance layered on | Generate steering files + non-conflicting docs; skip source folders; merge configs additively |
+| **3. Brownfield Overlay** | Existing codebase needs governance layered on | Generate rule files + non-conflicting docs; skip source folders; merge configs additively |
+
+```mermaid
+flowchart TD
+    Start["AI-DWG starts"] --> Check{"Workspace state?"}
+    Check -->|"nothing exists yet"| Mode1["Mode 1: Full Generation<br/>complete generation from the AP"]
+    Check -->|"architecture changed<br/>after initial generation"| Mode2["Mode 2: Delta Reconciliation<br/>diff, propose, user approves,<br/>merge preserving customizations, signal AI-GCE"]
+    Check -->|"existing codebase<br/>needs governance"| Mode3["Mode 3: Brownfield Overlay<br/>generate steering + non-conflicting docs,<br/>skip source folders, merge configs additively"]
+```
 
 ### Delta Reconciliation (Mode 2) — Key Mechanics
 
@@ -125,7 +148,7 @@ When architecture changes after initial generation:
 5. Merge preserving team customizations (`<!-- custom -->` markers)
 6. Signal AI-GCE to re-derive affected rules
 
-**Non-destructive guarantee:** Team-added content in steering files (marked `<!-- custom -->`) is always preserved during reconciliation.
+**Non-destructive guarantee:** Team-added content in rule files (marked `<!-- custom -->`) is always preserved during reconciliation.
 
 ### Brownfield Overlay (Mode 3) — Key Mechanics
 
@@ -133,7 +156,7 @@ For existing codebases that need governance:
 
 | Category | Behavior |
 |----------|----------|
-| Steering files | Generate ALL (doesn't conflict with code) |
+| Rule files | Generate ALL (doesn't conflict with code) |
 | Source folders | SKIP — code already exists |
 | Config files | MERGE — add missing entries, preserve existing |
 | Operational docs | Generate if missing; SKIP if exists (team's docs are sacrosanct) |
@@ -142,7 +165,7 @@ For existing codebases that need governance:
 
 ## Conditional Generation Logic
 
-Not every project needs every file. AI-DWG generates conditional steering files only when the AP justifies them:
+Not every project needs every file. AI-DWG generates conditional rule files only when the AP justifies them:
 
 | Conditional File | Generated When |
 |-----------------|----------------|
@@ -170,7 +193,7 @@ AI-DWG detects AI-ADLC v1.1 extensions from `adlc-state.md` and enriches generat
 | BFF Pattern | Forces `frontend-standards.md` generation; enriches `api-standards.md` |
 | Event Sourcing/CQRS | Generates `event-sourcing.md` steering; enriches `database-rules.md` |
 | Resilience Patterns | Forces `resilience-standards.md` with full detail |
-| Feature Flags | Generates `feature-flags.md` steering file |
+| Feature Flags | Generates `feature-flags.md` rule file |
 
 **Rule:** Extensions OVERRIDE normal conditional triggers. If an extension was active, its outputs are generated regardless of the normal "number of integrations" or "latency SLO" triggers.
 
@@ -186,8 +209,8 @@ After generation or reconciliation, AI-DWG signals AI-GCE:
    To: AI-GCE
    Event: {workspace-generated | steering-files-updated}
    Workspace root: {path}
-   Steering files: .kiro/steering/ ({n} files)
-   Action required: Derive compliance hooks from steering files
+   Rule files: rules/ ({n} files)
+   Action required: Derive compliance hooks from rule files
 ```
 
 ---
@@ -227,13 +250,13 @@ Works*.
 
 | Document | Location |
 |----------|----------|
-| Core generator | `ai-dwg/ai-dwg-rules/core-generator.md` |
-| AP reading guide | `ai-dwg/ai-dwg-rule-details/common/ap-reading-guide.md` |
-| Mapping files | `ai-dwg/ai-dwg-rule-details/mapping/` |
-| Reconciliation logic | `ai-dwg/ai-dwg-rule-details/reconciliation/` |
-| Templates | `ai-dwg/ai-dwg-rule-details/templates/` |
-| How AI-DLC v2 Support Works | `knowledge_docs/HOW_AIDLC_V2_SUPPORT_WORKS.md` |
-| How Team-Aligned Workspaces Work | `knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md` |
-| Family Structure | `FAMILY_STRUCTURE.md` |
+| Core generator | [`ai-dwg/ai-dwg-rules/core-generator.md`](../pdlc-packages/ai-dwg/ai-dwg-rules/core-generator.md) |
+| AP reading guide | [`ai-dwg/ai-dwg-rule-details/common/ap-reading-guide.md`](../pdlc-packages/ai-dwg/ai-dwg-rule-details/common/ap-reading-guide.md) |
+| Mapping files | [`ai-dwg/ai-dwg-rule-details/mapping/`](../pdlc-packages/ai-dwg/ai-dwg-rule-details/mapping/) |
+| Reconciliation logic | [`ai-dwg/ai-dwg-rule-details/reconciliation/`](../pdlc-packages/ai-dwg/ai-dwg-rule-details/reconciliation/) |
+| Templates | [`ai-dwg/ai-dwg-rule-details/templates/`](../pdlc-packages/ai-dwg/ai-dwg-rule-details/templates/) |
+| How AI-DLC v2 Support Works | [`knowledge_docs/HOW_AIDLC_V2_SUPPORT_WORKS.md`](HOW_AIDLC_V2_SUPPORT_WORKS.md) |
+| How Team-Aligned Workspaces Work | [`knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md`](HOW_TEAM_ALIGNED_WORKSPACES_WORK.md) |
+| Family Structure | [`FAMILY_STRUCTURE.md`](../pdlc-packages/FAMILY_STRUCTURE.md) |
 
 *Knowledge Document | Created: 2026-06-11 | Updated: 2026-09-05 (added `buildProfile` + AI-DLC v2 conditional surface) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

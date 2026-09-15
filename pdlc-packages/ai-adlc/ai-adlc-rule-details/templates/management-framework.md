@@ -65,12 +65,12 @@ The two records are complementary, not competing. ADRs are formal architecture a
    → CREATE management_framework/ at the project root ({project_root}/management_framework/).
    → Generate the index file (MANAGEMENT_FRAMEWORK.md) using the standard template.
    → Generate the 4 registers from the schemas below.
-   → This package operates exactly as standalone (/).
+   → This package operates exactly as standalone.
 ```
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `ADLC-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 
@@ -107,7 +107,7 @@ All schemas carry the **Phase** column per the contract. AI-ADLC uses prefix `AD
 
 **Governance rules:**
 1. Only sub-threshold decisions here (see ADR boundary above).
-2. Numbered sequentially per the ID Assignment Protocol above, project-qualified (`ADLC-{ABBREV}-D-1`, `ADLC-{ABBREV}-D-2`,...).
+2. Numbered sequentially per the ID Assignment Protocol above, project-qualified (`ADLC-{ABBREV}-D-1`, `ADLC-{ABBREV}-D-2`, ...).
 3. Entries never deleted — only status-updated.
 4. If a Decision_Log entry escalates to architectural significance → migrate to ADR (log a Change entry referencing the move).
 

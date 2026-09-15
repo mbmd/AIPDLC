@@ -37,7 +37,7 @@ description: "Idea → governed code: the full product development journey from 
 | **AI-PPM** | `portfolio-state@1` | `ppm-state.md` | `ai-ppm/ai-ppm-rules/core-engine.md § Gate Contract` |
 | **AI-PPM** | `delivery-feedback@1` | `ppm-state.md` | `ai-ppm/ai-ppm-rules/core-engine.md § Gate Contract` |
 
-> `delivery-feedback@1` seam-out added 2026-07-13 — closes gap G3 (SXLC AI-SPR declared this as an inbound loop-back but PDLC never declared the matching outbound seam).
+> `delivery-feedback@1` seam-out added 2026-07-13 — closes gap G3 (SXLC AI-SPR declared this as an inbound loop-back but PDLC never declared the matching outbound seam). **Extended 2026-09-08 (A5):** AI-POLC also contributes into this same capability — epic-level measured outcomes (`po.outcomes[].measuredOutcome`, recorded at `ai-polc-rule-details/operations/acceptance-feedback.md` §Step 15.1e / `operations/value-metrics.md` §Step 16.0a) flow out through it via AI-PPM's `ppm-state.md`, rather than opening a second channel.
 
 ---
 

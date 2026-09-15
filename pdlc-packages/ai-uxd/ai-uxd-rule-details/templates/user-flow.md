@@ -16,8 +16,8 @@ ownership: hybrid
 | Persona | {owning persona} |
 | Journey | {source journey + stage reference} |
 | Type | {Task Flow / User Flow / Wireflow} |
-| Owning Team | {TEAM-slug — optional; set when the AI-ADLC team-topologies feature is active; else derived (see Traceability) or "n/a"} |
-| Bounded Context | {BC-slug — optional; set when the topology feature is active; else derived or "n/a"} |
+| Bounded Context | {BC-slug — REQUIRED whenever `context-registry.md` exists (X9); fallback persona → epic → BC for artifacts predating the registry, flagged loud (INV-L2-021) if even that fails} |
+| Owning Team | {TEAM-slug — set from `context-registry.md` when team data exists (team-topologies active, or CODEOWNERS/MS-01 ownership); else "n/a — no team data recorded"} |
 | Entry Point | {where/how user enters this flow} |
 | Success Exit | {what "done" looks like} |
 | Failure Exit | {what failure leads to} |
@@ -118,9 +118,9 @@ flowchart TD
 | Screens touched | {Screen_01, Screen_02, ...} |
 | Components used | {Button, Form Field, Modal, Toast, ...} |
 | Tokens relevant | {any tokens specifically critical to this flow} |
-| Owning Team / Bounded Context | {TEAM-* / BC-* — see Metadata} |
+| Bounded Context / Owning Team | {BC-* / TEAM-* — see Metadata} |
 
-> **Team/context attribution (hybrid — Q-D9).** When the `team-topologies` feature is active, set the `Owning Team` (`TEAM-*`) / `Bounded Context` (`BC-*`) tag natively from the AI-ADLC `team-context-registry`. When untagged, AI-DWG **derives** it via **persona → epic → BC/TEAM**: bridge this flow's persona/journey to the AI-POLC epic that back-references the persona, and inherit that epic's `Owning Team` / `Bounded Context`. This lets AI-DWG route each team its `ux/` slice. **Design-system tokens and the accessibility baseline are SHARED across all teams — never team-scoped** (a team never owns half the design system).
+> **Context/team attribution — core whenever the registry exists (X9, 2026-09-07).** `Bounded Context` (`BC-*`) is tagged from `context-registry.md` for **every** flow, on any project that has one — the registry is minted for every project (X3), so this is no longer feature-gated. `Owning Team` (`TEAM-*`) is tagged alongside it when the registry carries team data (team-topologies active, or CODEOWNERS/MS-01 ownership) and stays "n/a" otherwise. **Fallback (pre-registry artifacts only):** when a flow predates `context-registry.md` (an older project reconciling forward) and carries no direct tag, AI-DWG **derives** it via **persona → epic → BC/TEAM**: bridge this flow's persona/journey to the AI-POLC epic that back-references the persona, and inherit that epic's `Bounded Context` / `Owning Team`. If even the fallback finds nothing, the tag is left "unattributed" and flagged loudly (INV-L2-021) rather than silently omitted. This lets AI-DWG route each team its `ux/` slice. **Design-system tokens and the accessibility baseline are SHARED across all teams — never team-scoped** (a team never owns half the design system).
 
 ---
 

@@ -33,6 +33,11 @@ Product owners, innovation leads, or anyone with an idea that MIGHT become a pro
 
 AI-ILC guides you through structured evaluation across multiple dimensions:
 
+```mermaid
+flowchart TD
+    S1["1. Idea Capture"] --> S2["2. Problem Validation"] --> S3["3. Solution Fit Assessment"] --> S4["4. Value & Effort Estimation"] --> S5["5. Portfolio Fit"] --> S6["6. Decision Gate"]
+```
+
 ### Stage 1: Idea Capture
 
 **What happens:** AI-ILC takes your raw idea and structures it.
@@ -107,7 +112,7 @@ AI-ILC guides you through structured evaluation across multiple dimensions:
 
 ### Stage 6: Decision Gate
 
-**What happens:** AI-ILC presents the evaluation summary for decision.
+**What happens:** AI-ILC presents the evaluation summary for decision, and asks one more question before the decision is finalized: **"What is the cheapest evidence that would change this decision, and did we obtain it?"** — a stakeholder interview, a smoke test, a technical spike, or a working prototype, cheapest first. Whatever evidence was obtained (or the deliberate choice to proceed on accepted risk, honestly recorded) is captured in an **Evidence Brief** alongside the decision.
 
 **Decision options:**
 | Decision | Meaning | Next Step |
@@ -116,6 +121,16 @@ AI-ILC guides you through structured evaluation across multiple dimensions:
 | **Defer** | Good idea, bad timing | Logged in register with re-evaluation date |
 | **Pivot** | Problem is real, solution needs rethinking | Return to Stage 3 with new approach |
 | **Reject** | Not worth pursuing | Documented with rationale (future reference) |
+
+```mermaid
+flowchart TD
+    Gate["Decision Gate:<br/>evidence check + evaluation summary"] --> Approve["Approve: proceeds to AI-PILC<br/>for full initiation"]
+    Gate --> Defer["Defer: logged with<br/>a re-evaluation date"]
+    Gate --> Pivot["Pivot: return to Stage 3<br/>with a new approach"]
+    Gate --> Reject["Reject: documented<br/>with rationale"]
+```
+
+**Why the Evidence Brief travels forward.** AI-PILC runs the identical evidence check at its own feasibility stage — every project passes through AI-PILC even when this stage was skipped entirely (for example, work that started from an RFP rather than an idea). Handing the Evidence Brief forward means AI-PILC treats "evidence still owed" as its first task rather than re-deriving the same question from nothing; a project that never went through AI-ILC still gets the same check, just run once instead of twice.
 
 ---
 
@@ -136,7 +151,8 @@ AI-ILC guides you through structured evaluation across multiple dimensions:
 │   ├── Risks Identified
 │   ├── Recommendation: {Approve/Defer/Pivot/Reject}
 │   └── Next Steps
-└── Evaluation_Evidence.md          ← Supporting analysis, alternatives considered
+├── Evaluation_Evidence.md          ← Supporting analysis, alternatives considered
+└── Evidence_Brief.md               ← Hypothesis, evidence obtained, evidence still owed, kill criteria — travels forward to AI-PILC
 ```
 
 ---
@@ -187,6 +203,14 @@ AI-ILC guides you through structured evaluation across multiple dimensions:
 | Deferred | Idea Register with re-evaluation trigger date |
 | Multiple approved | AI-PPM (Project Portfolio Management) for portfolio prioritization across initiatives |
 
+```mermaid
+flowchart TD
+    Decision["Idea Brief decision"] --> Approved["Approved -> AI-PILC<br/>(full project initiation)"]
+    Decision --> Feature["Approved, feature-level -> AI-POLC<br/>(backlog entry)"]
+    Decision --> Deferred["Deferred -> Idea Register<br/>(re-evaluation trigger date)"]
+    Decision --> Multiple["Multiple approved -> AI-PPM<br/>(portfolio prioritization)"]
+```
+
 The handoff is via `ilc-state.md` — AI-PILC auto-detects the approved Idea Brief and uses it as input context, skipping questions already answered during evaluation.
 
 ---
@@ -195,10 +219,10 @@ The handoff is via `ilc-state.md` — AI-PILC auto-detects the approved Idea Bri
 
 | Document | Location |
 |----------|----------|
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How to Initiate a Project | `knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| Why Project Initiation Matters | `knowledge_docs/WHY_PROJECT_INITIATION_MATTERS.md` |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How to Initiate a Project | [`knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md`](HOW_TO_INITIATE_A_PROJECT.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| Why Project Initiation Matters | [`knowledge_docs/WHY_PROJECT_INITIATION_MATTERS.md`](WHY_PROJECT_INITIATION_MATTERS.md) |
 
-*Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-08 (added the Evidence Brief evidence-based-commitment check at the Decision Gate) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

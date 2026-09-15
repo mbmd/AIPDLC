@@ -57,6 +57,7 @@ A good output at this stage sounds like:
 6. API architecture (Stage 10) — which modules expose API endpoints
 7. Functional domains (Stage 2) — business capability groupings
 8. Principles (Stage 3) — modularity principles
+9. `context-registry.md` (Stage 5, Step 8a) — `BC-*` identity every module maps to; when strategic design ran (Stage 5, Step 8c), also load its §3 Context Relationships (which ACL/pattern governs each cross-context call — DDD-07/DDD-08 in `decomposition/ddd-strategic.md`) and §4 Per-Context Glossary links (the ubiquitous language each module's naming must follow)
 
 ---
 

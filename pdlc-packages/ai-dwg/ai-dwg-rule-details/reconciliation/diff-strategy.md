@@ -16,7 +16,7 @@ During THIS activity, ALSO adopt the mindset of a **Workspace Architect**. This 
 - Classify changes by risk and reversibility — additions are safe, modifications need review, removals are potentially destructive
 - Only diff AP-sourced sections — team content is invisible to the diff process and preserved unconditionally
 - Trace every change back to its AP source — provenance markers are the boundary that defines what's diffable
-- Consider cascading impacts — a changed ADR may ripple through multiple steering files via different mapping rules
+- Consider cascading impacts — a changed ADR may ripple through multiple rule files via different mapping rules
 
 ### Anti-Patterns for This Activity
 - Do NOT diff or propose changes to team-added content (anything outside AP markers) — it's sacred
@@ -35,8 +35,8 @@ A good output from this activity sounds like:
 | Scenario | User Says | AI-DWG Response |
 |----------|-----------|-----------------|
 | Specific artifact changed | "I updated the API Architecture" / points to file | Read THAT file + compare against current steering |
-| Specific ADR added/changed | "New ADR-005 changes the auth model" | Read ADR + identify affected steering files |
-| Multiple changes | "Architecture changed — reconcile" / "Multiple updates" | Full AP re-read + diff against all steering files |
+| Specific ADR added/changed | "New ADR-005 changes the auth model" | Read ADR + identify affected rule files |
+| Multiple changes | "Architecture changed — reconcile" / "Multiple updates" | Full AP re-read + diff against all rule files |
 | Principle changed | "We added a new principle" / "P3 was updated" | Read Architecture Vision + diff workspace-rules + architecture-principles |
 | Module added/removed | "We split the incident module into two" | Read Component Design + diff module-structure + CODEOWNERS + folder structure |
 
@@ -64,8 +64,8 @@ Example:
 
 STEP 3: COMPARE AP CONTENT VS. CURRENT STEERING
 ────────────────────────────────────────────────
-For each affected steering file:
-  • Read current steering file
+For each affected rule file:
+  • Read current rule file
   • Identify AP-sourced sections (via provenance markers)
   • Extract new content from updated AP artifact (using extraction rules from mapping files)
   • DIFF: old AP-sourced content vs. new AP-derived content
@@ -106,7 +106,7 @@ When this AP artifact changes, check these workspace files:
 | Multi-Tenancy Architecture | `multi-tenancy.md`, `database-rules.md` (scoping), `security-rules.md` (TENANT rules) |
 | Integration Architecture | `resilience-standards.md` (if exists) |
 | Infrastructure & Deployment | `git-workflow.md`, `docker-compose.yml`, `observability-*.md` |
-| New ADR | Depends on ADR topic → relevant steering file(s) |
+| New ADR | Depends on ADR topic → relevant rule file(s) |
 | adlc-state.md (extensions changed) | Extension-enriched files per enrichment mapping |
 
 ---
@@ -171,4 +171,4 @@ This internal diff feeds into the merge-strategy.md process (Step 4: Propose Cha
 3. **If no provenance markers exist** (file was manually created or markers stripped) → treat entire file as team-owned; propose adding new AP content as addendum only
 4. **Removals require explicit user confirmation** — never auto-remove
 5. **Structural changes (new/removed files) flagged prominently** — higher visibility than content changes
-6. **ADR changes cascade** — a changed ADR may affect multiple steering files; trace all downstream
+6. **ADR changes cascade** — a changed ADR may affect multiple rule files; trace all downstream

@@ -28,9 +28,9 @@ Separation of duties means that the person who writes code cannot be the same pe
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Security breaches from unchecked code average $4.5M per incident (IBM Cost of a Data Breach). A 15-minute code review costs $50 in developer time. |
-| Timeline | Incidents from unchecked changes take 2-4x longer to detect and resolve because there's no reviewer who remembers what the change was supposed to do. |
-| Quality | Codebases without review accumulate 3-5x more defects per KLOC. Every unchecked merge is a roll of the dice. |
+| Cost | Security breaches from unchecked code average $4.5M per incident (IBM Cost of a Data Breach). A code review costs minutes of developer time. |
+| Timeline | Incidents from unchecked changes take longer to detect and longer to resolve, because there is no second person who remembers what the change was supposed to do. |
+| Quality | Codebases without review accumulate defects faster than reviewed ones. Every unchecked merge is a roll of the dice, and the dice are rolled on every commit. |
 | Team | When one person can do everything alone, knowledge silos form. When departure happens, the team loses capability proportional to that person's unchecked scope. |
 | Risk | Regulatory frameworks (SOC 2, ISO 27001, PCI-DSS, HIPAA) REQUIRE separation of duties. Non-compliance = certification failure = business impact. |
 
@@ -41,11 +41,19 @@ Separation of duties means that the person who writes code cannot be the same pe
 | Package | Feature | Prevention Mechanism |
 |---------|---------|---------------------|
 | **AI-GCE (Governance & Compliance Engine)** | GOV-01: Author ≠ Approver | Tier 1 (foundational) rule — active from day one. Hook blocks self-merge on any PR. |
-| **AI-GCE** | Role isolation rules | Derives role-based access rules from `role-isolation.md` steering file. Enforces who can approve what. |
+| **AI-GCE** | Role isolation rules | Derives role-based access rules from `role-isolation.md` rule file. Enforces who can approve what. |
 | **AI-DWG (Workspace Generator)** | CODEOWNERS generation | Generates code ownership mapping from architecture — ensures appropriate reviewers are assigned per module. |
-| **AI-DWG** | `role-isolation.md` steering | Creates steering file defining team topology, ownership boundaries, and review requirements per component. |
+| **AI-DWG** | `role-isolation.md` steering | Creates rule file defining team topology, ownership boundaries, and review requirements per component. |
 | **AI-GCE** | PR governance hooks | Enforces: minimum reviewer count, required reviewers for security-sensitive paths, description requirements. |
 | **AI-GCE** | Session governance | Prevents "vibe-coding" sessions where a developer implements without spec or review checkpoint. |
+
+```mermaid
+flowchart LR
+    Author["Author writes the change"] --> PR["Pull request opened"]
+    PR --> Check{"Approver == Author?"}
+    Check -->|"yes"| Block["GOV-01 hook blocks self-merge"]
+    Check -->|"no, different reviewer"| Merge["Merge allowed"]
+```
 
 ---
 
@@ -59,9 +67,9 @@ Separation of duties is not bureaucracy — it's the single cheapest control tha
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
-| Why Security Gates Matter | `knowledge_docs/WHY_SECURITY_GATES_MATTER.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
+| Why Security Gates Matter | [`knowledge_docs/WHY_SECURITY_GATES_MATTER.md`](WHY_SECURITY_GATES_MATTER.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -36,8 +36,8 @@ All contributors must agree to our [Contributor License Agreement](./CLA.md) bef
 ## What We Cannot Accept
 
 - Project-specific content (packages must remain generic)
-- Changes that remove or weaken the attribution requirement
-- Modifications to LICENSE or NOTICE files without maintainer approval
+- Changes that remove or alter the copyright or attribution notices in `NOTICE`
+- Modifications to `LICENSE`, `NOTICE`, or `TRADEMARK_POLICY.md` without maintainer approval
 - New packages (discuss in an issue first)
 
 ---
@@ -62,7 +62,7 @@ git checkout -b fix/your-description
 
 - Follow existing file structure and naming conventions
 - Keep templates generic (use `{placeholder}` syntax for project values)
-- Maintain MUST/NEVER prescriptive language in steering files
+- Maintain MUST/NEVER prescriptive language in rule files
 - Ensure cross-references between files remain valid
 
 ### 4. Submit a Pull Request

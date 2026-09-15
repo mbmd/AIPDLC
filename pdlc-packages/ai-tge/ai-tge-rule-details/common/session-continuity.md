@@ -29,6 +29,9 @@ The state file is always located at: `{workspace_root}/.governance/test/tge-stat
 | Engine Version | AI-TGE v1.0.0 |
 | Depth Level | {Minimal / Standard / Comprehensive} |
 | Depth Score | {5-25} |
+| Gate Policy | {full (default) / risk-tiered}  (shared intake — mirrored from `pilc-state.md`/`polc-state.md`) |
+| Challenge Window Open Since | {ISO-date / n/a}  (set the moment the first digest gate under `gatePolicy: risk-tiered` opens; cleared once the challenge window closes at the next locked gate) |
+| Pending Digests | {list of `{stage, path}` / none}  (advisory-tier stages logged under `gatePolicy: risk-tiered` since the window opened; presented together at the next locked gate per `GATE_PROTOCOL.md` §21.11; always empty under `gatePolicy: full`) |
 
 ## Input Sources
 
@@ -63,13 +66,24 @@ The state file is always located at: `{workspace_root}/.governance/test/tge-stat
 
 ## Register Stats
 
+> **Corrected 2026-09-12 (found by the INV-L2-028 checker, first run — and the first fix attempt was
+> itself wrong).** This table was missing `Tests Failing` and `Tests Overridden` against
+> `templates/tge-state.md` and the formal `tge-data.schema.json`, both of which carry all three of
+> `Tests Failing` / `Tests Deprecated` / `Tests Overridden` as distinct metrics. The first correction
+> pass *replaced* `Tests Deprecated` with `Tests Failing` instead of adding both missing rows — a
+> second check against `templates/tge-state.md`'s full table (not the truncated view a first grep
+> happened to return) caught that `Tests Deprecated` is real too, cited elsewhere in this same package
+> (`state-observation.md`, `coverage-report.md`). Fixed to match the template's actual eight rows.
+
 | Metric | Count |
 |--------|:-----:|
 | Total Commitments Tracked | {N} |
 | Tests Required | {N} |
 | Tests Existing | {N} |
 | Tests Missing | {N} |
+| Tests Failing | {N} |
 | Tests Deprecated | {N} |
+| Tests Overridden | {N} |
 | Coverage | {N}% |
 
 ## AP Version Tracking
@@ -328,3 +342,13 @@ Unlike Strategy (which has a clear end: all stages done), Observation runs as lo
 6. **Relative paths** — portable across machines (use relative to workspace root)
 7. **Observation log** — append-only; never delete entries (audit trail)
 8. **Register stats** — recalculated (not manually tracked) to prevent drift
+
+---
+
+## Gate Policy Behavior
+
+Full mechanism: `GATE_PROTOCOL.md` §21.11. This package's stage table (`core-engine.md` Phase & Stage Index) declares each Strategy-phase stage's `gateTier` (`locked` | `advisory`); Observation-phase stages are mostly gateless (`—`) and unaffected by `gatePolicy`.
+
+**Under `Gate Policy: full` (the default):** nothing here changes. Every gate behaves exactly as the rest of this file describes, regardless of a stage's `gateTier`.
+
+**Under `Gate Policy: risk-tiered`:** at an `advisory`-tier Strategy stage (Architecture Reading or Brownfield Assessment), write the draft artifact exactly as always, then instead of pausing for individual approval: write a digest file, set `approvedBy: policy` in the artifact's front matter, log a Decision Log row citing the digest, append the stage to `Pending Digests` (setting `Challenge Window Open Since` if this is the first pending digest), and continue. At the next `locked`-tier gate (Test Requirement Derivation, Test Strategy Generation, or Risk Scoring — the Strategy phase's own boundary), present every pending digest together immediately before that gate's own ordinary approval step; once approved, clear `Pending Digests` and `Challenge Window Open Since`. A `locked`-tier stage is never digested — it behaves exactly as under `full`, regardless of policy.

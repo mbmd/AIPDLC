@@ -128,7 +128,7 @@ This phase only runs if Phase 3 passes with at least one routable entity.
 
 ```
 ✅ PC-1: FLO steering loaded
-  Location: .kiro/steering/ai-flo-rules/core-engine.md
+  Location: .aiflc/{family}/ai-flo-rules/core-engine.md
   Version: 2.0.0
 
 ❌ DS-3: Entity ID resolvable — FAILED
@@ -180,7 +180,7 @@ _FLO_/
 
 ## Installation
 
-1. Copy `flo-health-check.md` to destination workspace `.kiro/agents/` (or equivalent for your IDE)
+1. Copy `flo-health-check.md` to destination workspace `.governance/agents/` (or equivalent for your IDE)
 2. Add shortcut `FHC__` to workspace rules:
 
 ```markdown

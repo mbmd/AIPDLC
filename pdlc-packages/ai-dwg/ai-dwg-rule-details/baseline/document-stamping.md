@@ -102,7 +102,7 @@ dispositionLedger:
     timestamp: {ISO}
 ```
 
-4. Emit the AI-blocking rule into workspace steering: *"Never read or act on files under any `obsolete/` subfolder or files containing the `DWG-OBSOLETE` marker."*
+4. Emit the AI-blocking rule into workspace rules: *"Never read or act on files under any `obsolete/` subfolder or files containing the `DWG-OBSOLETE` marker."*
 
 ### `retire` is a baseline-maintenance action, NOT a drift disposition
 
@@ -147,5 +147,5 @@ dispositionLedger:
 - [ ] Retired files moved to local `obsolete/` (not root), never hard-deleted
 - [ ] `DWG-OBSOLETE` marker prepended; original stamp frozen
 - [ ] `retire` ledger entry recorded
-- [ ] AI-blocking rule present in workspace steering
+- [ ] AI-blocking rule present in workspace rules
 - [ ] Context map pointer removed for retired files

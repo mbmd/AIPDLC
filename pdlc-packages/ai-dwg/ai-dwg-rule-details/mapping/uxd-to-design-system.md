@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Transforms the design system, design tokens, component inventory, and accessibility baseline produced by AI-UXD into a prescriptive steering file that governs all UI implementation in the destination workspace. This is the core UXD-cluster mapping — the design system steering file is the single source of truth for visual and interaction governance.
+Transforms the design system, design tokens, component inventory, and accessibility baseline produced by AI-UXD into a prescriptive rule file that governs all UI implementation in the destination workspace. This is the core UXD-cluster mapping — the design system rule file is the single source of truth for visual and interaction governance.
 
 **Output:** `rules/design-system.md`
 
@@ -128,7 +128,7 @@ OUTPUT (in design-system.md):
 
 ### Rule 4: Pattern Library Maps Behavioral Conventions
 
-Interaction patterns from UXP define HOW the UI behaves in standard situations. These become enforceable steering rules, not just suggestions.
+Interaction patterns from UXP define HOW the UI behaves in standard situations. These become enforceable rules, not just suggestions.
 
 ```
 INPUT  (from UXP Interaction Patterns):

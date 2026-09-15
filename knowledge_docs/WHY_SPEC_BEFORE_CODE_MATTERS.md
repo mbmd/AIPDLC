@@ -22,14 +22,26 @@ Spec-before-code means producing explicit, reviewed, human-approved specificatio
 
 5. **Rework masquerades as progress.** The team ships features fast — then rewrites them when stakeholders say "that's not what I meant." Velocity metrics look healthy while actual progress is circular.
 
+**How the drift cascades:**
+
+```mermaid
+flowchart TD
+    A["Skip the spec — start coding<br/>from a verbal description"] --> B["Implicit architecture decisions<br/>pile up unreviewed"]
+    B --> C["Scope ambiguity compounds daily<br/>('just one more thing')"]
+    C --> D["Teams build against<br/>different mental models"]
+    D --> E["Integration failures at the seams<br/>(data shapes, auth, error contracts don't match)"]
+    E --> F["Rework masquerades as progress"]
+    F --> G["Wrong product shipped — correctly"]
+```
+
 ---
 
 ## Real-World Impact
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | 10–100x cost multiplier for defects found in production vs. specification stage (Boehm's curve). A $500 spec conversation prevents a $50,000 production incident. |
-| Timeline | Projects without specs average 2.5x more calendar time due to rework cycles — not from slowness, but from building the wrong thing repeatedly. |
+| Cost | 10–100x cost multiplier for defects found in production vs. specification stage (Boehm's curve). A spec conversation costs a fraction of the production incident it prevents. |
+| Timeline | Projects without specs take more calendar time because of rework cycles — not from slowness, but from building the wrong thing repeatedly and correctly. |
 | Quality | Architecture debt accumulates invisibly. By the time it's visible (performance collapse, security breach, impossible feature), the cost of remediation exceeds original budget. |
 | Team | Developer burnout from "build it again, differently" cycles. Senior engineers leave teams where their design input is never captured or respected. |
 | Risk | Business risk of shipping a product that technically works but doesn't solve the stated problem. The code is correct; the product is wrong. |
@@ -45,6 +57,17 @@ Spec-before-code means producing explicit, reviewed, human-approved specificatio
 | **AI-POLC (Product Ownership Life Cycle)** | Backlog specification | Transforms vague ideas into structured stories with acceptance criteria, value scoring, and dependency mapping — specification at the feature level. |
 | **AI-DWG (Workspace Generator)** | Workspace generation from spec | Generates the development workspace FROM the specification — the spec literally becomes the workspace structure. Code can't start until spec exists. |
 | **AI-GCE (Governance & Compliance Engine)** | Session governance rules | Enforces "spec-first" as a blocking governance rule: GOV-SESSION rules prevent vibe-coding by requiring specification artifacts before implementation sessions. |
+
+**The prevention pipeline — spec at every stage, before code:**
+
+```mermaid
+flowchart LR
+    PILC["AI-PILC:<br/>structured initiation<br/>(requirements, scope, criteria)"] --> ADLC["AI-ADLC:<br/>progressive C4 decomposition<br/>+ ADRs"]
+    ADLC --> POLC["AI-POLC:<br/>backlog specification<br/>(stories + acceptance criteria)"]
+    POLC --> DWG["AI-DWG:<br/>generates the workspace<br/>FROM the specification"]
+    DWG --> GCE["AI-GCE:<br/>GOV-SESSION rules block<br/>implementation without a spec"]
+    GCE --> Code(["Implementation begins"])
+```
 
 ---
 
@@ -68,9 +91,9 @@ Skipping specification is the single most expensive process failure in software.
 
 | Document | Location |
 |----------|----------|
-| How PILC Workflow Engine Works | `knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md` |
-| How ADLC Progressive Decomposition Works | `knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
+| How PILC Workflow Engine Works | [`knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md`](HOW_PILC_WORKFLOW_ENGINE_WORKS.md) |
+| How ADLC Progressive Decomposition Works | [`knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md`](HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -29,6 +29,16 @@ ARCHITECTURE DECISIONS       TECH STACK         PROJECT RISK PROFILE
    (types/ratios) (per commitment) (what matters most)
 ```
 
+```mermaid
+flowchart TD
+    A["Architecture decisions<br/>AI-ADLC"] --> Strategy["TEST STRATEGY<br/>derived, not invented"]
+    B["Tech stack<br/>AI-DWG"] --> Strategy
+    C["Project risk profile<br/>complexity score"] --> Strategy
+    Strategy --> Pyramid["Test Pyramid<br/>types/ratios"]
+    Strategy --> Coverage["Coverage Goals<br/>per commitment"]
+    Strategy --> Priorities["Risk Priorities<br/>what matters most"]
+```
+
 ---
 
 ## Where Test Strategy Sits in the Chain
@@ -44,6 +54,15 @@ AI-DLC ──── builds software ◄── AI-TGE observes ───┘
                                     │
                                     ▼
                           Coverage tracked continuously
+```
+
+```mermaid
+flowchart LR
+    ADLC["AI-ADLC: designs architecture"] --> TGE["AI-TGE derives test strategy"]
+    DWG["AI-DWG: prepares workspace<br/>incl. test tools"] --> TGE
+    TGE --> Observe["AI-TGE observes"]
+    DLC["AI-DLC: builds software"] --> Observe
+    Observe --> Coverage["Coverage tracked continuously"]
 ```
 
 You don't need to run the full chain. AI-TGE adapts to whatever exists:
@@ -152,6 +171,15 @@ Not all test gaps are equal. AI-TGE scores each gap on four factors:
 | Medium | 50–149 | Schedule within 2 sprints |
 | Low | 1–49 | Write when convenient |
 
+```mermaid
+flowchart TD
+    Score["Risk Score = AR x BR x LC x CF<br/>range 1-625"] --> Band{"Which band?"}
+    Band -->|"400-625"| Critical["Critical: write these tests immediately"]
+    Band -->|"150-399"| High["High: include in current sprint"]
+    Band -->|"50-149"| Medium["Medium: schedule within 2 sprints"]
+    Band -->|"1-49"| Low["Low: write when convenient"]
+```
+
 This ensures your test-writing effort goes where it matters most — not alphabetically through a flat list.
 
 ---
@@ -217,6 +245,14 @@ EXISTING TEST SUITE
 ┌──────────────────┐
 │  PRIORITIZED GAPS │ ← Risk-scored list of what to write next
 └──────────────────┘
+```
+
+```mermaid
+flowchart TD
+    Existing["Existing test suite"] --> Scan["SCAN & MAP<br/>what tests exist, what do they cover?"]
+    Scan --> Gap["GAP ANALYSIS<br/>what requirements have no test?"]
+    Gap --> Excess["EXCESS DETECTION<br/>tests without a requirement (orphans)"]
+    Excess --> Prioritized["PRIORITIZED GAPS<br/>risk-scored list of what to write next"]
 ```
 
 Brownfield assessment is non-destructive: it maps and analyzes without modifying your existing tests.
@@ -289,12 +325,12 @@ The test strategy document (`.governance/test/test-strategy.md`) produced by AI-
 
 | Document | Location |
 |----------|----------|
-| How AI-TGE Test Governance Works | `knowledge_docs/HOW_TGE_TEST_GOVERNANCE_WORKS.md` |
-| Why Testing Strategy Matters | `knowledge_docs/WHY_TESTING_STRATEGY_MATTERS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| Pattern: Two-Source Model | `knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How AI-TGE Test Governance Works | [`knowledge_docs/HOW_TGE_TEST_GOVERNANCE_WORKS.md`](HOW_TGE_TEST_GOVERNANCE_WORKS.md) |
+| Why Testing Strategy Matters | [`knowledge_docs/WHY_TESTING_STRATEGY_MATTERS.md`](WHY_TESTING_STRATEGY_MATTERS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| Pattern: Two-Source Model | [`knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md`](PATTERN_TWO_SOURCE_MODEL.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 ---
 

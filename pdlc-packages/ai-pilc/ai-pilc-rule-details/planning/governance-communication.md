@@ -233,6 +233,36 @@ Level 4: Project Sponsor (CxO)
 
 ---
 
+### Step 5b: Point the Change Path at the Channel That Exists (X12 / H5)
+
+The RACI's **Change** row (Step 2) names who raises, assesses, approves and implements a change request. This step says **where those requests actually go**, because a RACI that assigns the roles without naming the channel produces four accountable people and an email thread.
+
+**Two different change paths exist, and conflating them is the failure this step prevents:**
+
+| Change to… | Goes through | Decided by |
+|------------|--------------|-----------|
+| **Project scope, schedule or budget** | the project's own change-control process defined here — the classic PMO change request against the baseline scope | the sponsor / steering group, per the Escalation Path (Step 5) |
+| **A governed design element** — an architecture decision, a contract another team publishes, a guardrail, a bounded-context boundary | the **drift-intake channel**, raised from the team's charter and recorded with `origin: request` (`ai-dwg/…/mapping/team-charter-generation.md`) | the domain's gate owner, or the architecture board on escalation (`GATE_PROTOCOL.md` §21.13) |
+
+**Record which is which in the governance plan.** A team asking to change an API contract it consumes is not raising a project change request, and routing it into the sponsor's change-control queue buries an architecture decision in a governance forum that cannot make it. Equally, a scope change dressed up as an architecture request bypasses the sponsor entirely.
+
+**What this step writes:**
+
+```markdown
+## Change Paths
+
+| Change type | Raised where | Assessed by | Approved by | Recorded in |
+|-------------|--------------|-------------|-------------|-------------|
+| Scope / schedule / budget | {the project change-request form} | {role} | {sponsor / steering} | {change register} |
+| Governed design element | the team charter's change-request section | {domain gate owner} | {gate owner, board on escalation} | the drift register, `origin: request` |
+```
+
+**Gate owners are named here or nowhere.** If the project records a `gateOwners` map (§21.13), this table cites it rather than restating it — one map, one place. If it does not, this table is where the domain approvers are first written down, and the entries feed the map.
+
+> **Portfolio-level change management** — cross-project change requests, a portfolio change board, and change impact across a programme — is **out of scope for project initiation** and is tracked separately as a portfolio capability. This step covers the two paths a single project needs; it deliberately does not scale itself into a programme change-control system.
+
+---
+
 ### Step 6: Define Operating Model Details
 
 #### Definition of Done (DoD)

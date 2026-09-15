@@ -135,7 +135,7 @@ The block is derived from the two lens tags and dissolves if either drops. `AIG_
 
 ## Step 5: No New Agent — Extend the Existing Four
 
-The two lens facets already seeded `AIG__`/`AIQ__` (into `.governance/` + `.tge/`) and `ATG__`/`ATQ__`. This facet seeds **nothing new**: those four agents carry agentic check-sets that fire when a feature's manifest entry contains the `agentic` block. DWG's only job here is to guarantee the block is present so the checks can run. No fifth agent, no new trigger, no new registry entry.
+The two lens facets already seeded `AIG__`/`AIQ__` (into `.governance/`) and `ATG__`/`ATQ__` (into `.governance/` — single home, INV-L2-023). This facet seeds **nothing new**: those four agents carry agentic check-sets that fire when a feature's manifest entry contains the `agentic` block. DWG's only job here is to guarantee the block is present so the checks can run. No fifth agent, no new trigger, no new registry entry.
 
 ---
 

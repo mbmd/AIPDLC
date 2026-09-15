@@ -8,6 +8,12 @@
 
 A testing strategy defines WHAT to test (critical paths, boundaries, integrations), HOW to test (unit, integration, e2e, contract), HOW MUCH to test (coverage thresholds per layer), and WHEN to test (pre-commit, PR, nightly, release). It's the architecture of quality assurance — not just "add tests."
 
+```mermaid
+flowchart TD
+    E2E["Few e2e tests<br/>(WHEN: nightly / release)"] --> Integration["More integration tests<br/>(WHEN: PR, incl. contract tests)"]
+    Integration --> Unit["Many unit tests<br/>(WHEN: pre-commit, fast feedback)"]
+```
+
 ---
 
 ## What Happens When You Skip It
@@ -28,9 +34,9 @@ A testing strategy defines WHAT to test (critical paths, boundaries, integration
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Bugs caught in production cost 10-100x more to fix than bugs caught by a well-structured test suite. The strategy determines WHERE bugs are caught. |
-| Timeline | Teams without test strategy experience 20-30% longer release cycles due to manual regression testing, integration debugging, and "fix the build" emergencies. |
-| Quality | Projects with intentional testing strategy achieve 60-80% fewer production defects than projects with ad-hoc "just write tests" approaches (at similar coverage levels). |
+| Cost | Bugs caught in production cost far more to fix than bugs caught by a well-structured test suite. The strategy determines WHERE bugs are caught — and that placement is the whole cost difference. |
+| Timeline | Teams without a test strategy have longer release cycles, spent on manual regression testing, integration debugging, and "fix the build" emergencies. |
+| Quality | Projects with an intentional testing strategy reach production with fewer defects than projects taking an ad-hoc "just write tests" approach — at similar coverage levels, which is the point: the coverage number is identical and the outcome is not. |
 | Team | Unclear testing expectations create friction: "should I write a unit test or an e2e test?" Arguments in PR review. Strategy eliminates the question — the answer is documented. |
 | Risk | Untested integration points are the #1 source of production incidents in microservice architectures. Contract testing — a strategy-level decision — prevents them entirely. |
 
@@ -40,12 +46,19 @@ A testing strategy defines WHAT to test (critical paths, boundaries, integration
 
 | Package | Feature | Prevention Mechanism |
 |---------|---------|---------------------|
-| **AI-DWG (Workspace Generator)** | `testing-strategy.md` steering | Generates testing strategy steering file from architecture decisions — test types, coverage thresholds, and patterns appropriate for the project's architecture. |
+| **AI-DWG (Workspace Generator)** | `testing-strategy.md` steering | Generates testing strategy rule file from architecture decisions — test types, coverage thresholds, and patterns appropriate for the project's architecture. |
 | **AI-GCE (Governance & Compliance Engine)** | TEST-* enforcement rules | Derives test governance: minimum coverage, required test types per component, regression test requirement on bug fixes. |
 | **AI-TGE (Test Governance Engine)** | Test governance engine | Dedicated package for test quality — enforces test-type distribution, prevents test suite degradation, tracks test effectiveness metrics. |
 | **AI-ADLC (Architecture Design Life Cycle)** | Quality requirements capture | Architecture stage captures non-functional requirements including testability. Untestable architectures are caught at design time. |
 | **AI-GCE** | Tier 2 coverage thresholds | Test coverage enforcement activates at Tier 2 — when the team has demonstrated ability to write meaningful tests consistently. |
 | **AI-GCE** | CI/CD gate rules | Ensures test suites run at appropriate stages: fast tests pre-commit, integration tests in PR, full suite at deployment. |
+
+```mermaid
+flowchart LR
+    ADLC["AI-ADLC: captures<br/>testability requirements"] --> DWG["AI-DWG: generates<br/>testing-strategy.md"]
+    DWG --> GCE["AI-GCE: TEST-* rules,<br/>Tier 2 coverage thresholds,<br/>CI/CD gate rules"]
+    DWG --> TGE["AI-TGE: enforces<br/>test-type distribution,<br/>tracks effectiveness"]
+```
 
 ---
 
@@ -59,9 +72,9 @@ Testing without strategy is like architecture without boundaries — it looks pr
 
 | Document | Location |
 |----------|----------|
-| How Test Strategy Works | `knowledge_docs/HOW_TEST_STRATEGY_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
+| How Test Strategy Works | [`knowledge_docs/HOW_TEST_STRATEGY_WORKS.md`](HOW_TEST_STRATEGY_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

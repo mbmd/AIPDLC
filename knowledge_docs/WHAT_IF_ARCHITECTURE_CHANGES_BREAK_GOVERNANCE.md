@@ -7,7 +7,7 @@
 ## Symptoms
 
 - Hooks fire on patterns that no longer exist in the architecture
-- Rules reference a steering file that was removed during reconciliation
+- Rules reference a rule file that was removed during reconciliation
 - Two rules contradict each other (old rule + new rule both active)
 - Compliance score dropped 20%+ immediately after re-derivation
 - Developers get errors like "rule ARCH-03 references module-structure.md §4 — section not found"
@@ -32,7 +32,7 @@
 ### Step 1: Identify Broken Rules
 
 Check `.governance/rules/` for rules that reference missing content:
-- Search for file references that point to deleted steering files
+- Search for file references that point to deleted rule files
 - Look for rules whose `source` field points to something that no longer exists
 - Check hook patterns against actual folder structure
 
@@ -42,7 +42,7 @@ For each broken rule:
 ```json
 {
   "status": "disabled",
-  "disabledReason": "Source steering file removed during architecture change — pending re-derivation",
+  "disabledReason": "Source rule file removed during architecture change — pending re-derivation",
   "disabledOn": "2026-06-12"
 }
 ```
@@ -61,8 +61,8 @@ When partial re-derivation caused the problem, run FULL re-derivation:
 
 ### Option A: Clean Re-Derivation (Recommended)
 
-1. **Back up current governance** — copy `.governance/` and `.kiro/hooks/` 
-2. **Run AI-GCE fresh** against the CURRENT steering files (post-reconciliation)
+1. **Back up current governance** — copy `.governance/` and `.governance/hooks/` 
+2. **Run AI-GCE fresh** against the CURRENT rule files (post-reconciliation)
 3. AI-GCE re-derives ALL rules from scratch against current state
 4. **Compare** new derivation against backup — what changed, what was removed?
 5. **Restore custom content** — check backup for `<!-- custom -->` blocks, reapply to new files
@@ -78,6 +78,16 @@ If the problem is limited to specific rule categories:
 4. New rules generated for current architecture
 5. Other categories unaffected
 
+```mermaid
+flowchart TD
+    Symptom["Governance broken after<br/>architecture reconciliation"] --> S1["Step 1: Identify broken rules"]
+    S1 --> S2["Step 2: Disable broken rules<br/>not delete"]
+    S2 --> S3["Step 3: Notify the team"]
+    S3 --> Scope{"How widespread?"}
+    Scope -->|"broad / partial re-derivation caused it"| OptA["Option A: Clean re-derivation<br/>backup, run fresh, compare, restore customs"]
+    Scope -->|"limited to one category"| OptB["Option B: Targeted fix<br/>delete stale rules in that category,<br/>focused re-derivation"]
+```
+
 ---
 
 ## Prevention: The Reconciliation Checklist
@@ -89,7 +99,7 @@ Before running AI-DWG → AI-GCE reconciliation, check:
 | 1 | AP change is finalized (not mid-revision) |
 | 2 | ADR for the change exists (rationale documented) |
 | 3 | AI-DWG ran in Mode 2 (Delta), not Mode 1 (Full — would overwrite customs) |
-| 4 | Steering file diff reviewed (what changed, what was removed) |
+| 4 | Rule file diff reviewed (what changed, what was removed) |
 | 5 | AI-GCE signal received with COMPLETE list of affected files |
 | 6 | Re-derivation scope matches the change scope (not too narrow, not full rebuild) |
 | 7 | Post-re-derivation audit run immediately (catch issues before team hits them) |
@@ -103,8 +113,8 @@ Before running AI-DWG → AI-GCE reconciliation, check:
 | Container removed | Module boundary rules reference dead module | Remove/update ARCH rules for that module |
 | Tech stack changed | tech-stack.md updated → naming/testing rules may change | Full re-derive for affected categories |
 | New container added | New module needs boundary rules | Re-derive ARCH rules (additive) |
-| Extension activated | New steering file generated | Re-derive for new category (additive) |
-| Extension deactivated | Steering file removed | Remove rules that reference that extension's steering |
+| Extension activated | New rule file generated | Re-derive for new category (additive) |
+| Extension deactivated | Rule file removed | Remove rules that reference that extension's steering |
 | Security model changed | security-rules.md updated | Re-derive SEC rules |
 | API versioning changed | api-standards.md updated | Re-derive API rules |
 
@@ -123,6 +133,16 @@ If score drops 20%+ after re-derivation:
 - Broken rules → disable them (see Step 2 above)
 - Baseline reset → restore baseline from `.compliance-state.json` backup or re-run baseline scan
 
+```mermaid
+flowchart TD
+    Drop["Compliance score dropped 20%+"] --> Q1{"New rules finding<br/>new violations?"}
+    Q1 -->|"yes"| Expected["Expected dip:<br/>use baseline pattern, enforce forward"]
+    Q1 -->|"no"| Q2{"Old rules broken?<br/>missing reference"}
+    Q2 -->|"yes"| Disable["Disable broken rules"]
+    Q2 -->|"no"| Q3{"Baseline reset<br/>accidentally?"}
+    Q3 -->|"yes"| Restore["Restore baseline from backup<br/>or re-run baseline scan"]
+```
+
 ---
 
 ## When to Start Over (Nuclear Option)
@@ -134,7 +154,7 @@ Consider full governance rebuild when:
 - Team trust in governance is damaged by repeated breakage
 
 **How:** 
-1. Archive current `.governance/` and `.kiro/hooks/`
+1. Archive current `.governance/` and `.governance/hooks/`
 2. Run AI-GCE fresh against current workspace
 3. Start at Tier 1 (rebuild trust)
 4. Graduate quickly (team already knows the rules)
@@ -145,10 +165,10 @@ Consider full governance rebuild when:
 
 | Document | Location |
 |----------|----------|
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| How Compliance Logging Works | `knowledge_docs/HOW_COMPLIANCE_LOGGING_WORKS.md` |
-| What If Team Rejects Governance | `knowledge_docs/WHAT_IF_TEAM_REJECTS_GOVERNANCE.md` |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| How Compliance Logging Works | [`knowledge_docs/HOW_COMPLIANCE_LOGGING_WORKS.md`](HOW_COMPLIANCE_LOGGING_WORKS.md) |
+| What If Team Rejects Governance | [`knowledge_docs/WHAT_IF_TEAM_REJECTS_GOVERNANCE.md`](WHAT_IF_TEAM_REJECTS_GOVERNANCE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

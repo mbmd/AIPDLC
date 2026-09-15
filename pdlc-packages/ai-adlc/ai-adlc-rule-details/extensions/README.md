@@ -54,7 +54,8 @@ AI scans `extensions/` directory. Finds `ddd-tactical/ddd-tactical.opt-in.md`. R
 The workflow presents the opt-in question:
 
 > "Would you like to apply DDD Tactical Patterns?
-> This adds: Aggregate design rules, Domain Events catalog, Anti-Corruption Layers, Value Objects.
+> This adds: Aggregate design rules, Domain Events catalog, Value Objects, Repository patterns.
+> (Context relationships and Anti-Corruption Layers are core whenever 2+ bounded contexts exist — see `decomposition/ddd-strategic.md` — and don't need this opt-in.)
 > (a) Yes (b) No"
 
 **Step 3a — User says Yes:**
@@ -87,21 +88,39 @@ The workflow presents the opt-in question:
 
 ## When Are Opt-In Questions Presented?
 
-Extensions are presented at the stage where their pattern becomes relevant:
+Extensions are presented at the stage where their pattern becomes relevant. **Activation (2026-09-07)** is now one of three states, not a flat opt-in/no:
 
-| Extension | Presented During | Why |
-|-----------|-----------------|-----|
-| Microservices | Stage 5 (Container Design) | Service decomposition is decided here |
-| BFF Pattern | Stage 5 (Container Design) | BFF is a container-level decision |
-| Resilience Patterns | Stage 5 or 11 (Integration/Infrastructure) | Resilience applies to distributed communication |
-| Event Storming | Stage 5 (Container Design / Decomposition) | Bounded contexts and behaviour are discovered from the event flow before structure |
-| DDD Tactical | Stage 12 (Component Design) | DDD patterns apply to internal module structure |
-| Event Sourcing / CQRS | Stage 9 (Data Architecture) | Fundamentally changes data model approach |
-| Feature Flags | Stage 6 (Technology Stack) or Stage 12 | Architectural decision about delivery mechanism |
-| Domain Storytelling | Stage 4/5 (System Context / Decomposition) | Narrative domain discovery; presented via a shared selector with Event Storming |
-| Wardley Mapping | Stage 6 (Technology Stack) | Build-vs-buy positioning is a technology-stack decision |
-| Threat Modeling (deep) | Stage 8 (Security & Identity) | Layers deep threat analysis on the always-run STRIDE baseline |
-| Team Topologies | Stage 5 (Container Design) | Team boundaries are decided against the decomposition — one team per context/service |
+- **ALWAYS** — not actually an extension; core, loads for every project (listed here only for contrast — see `decomposition/ddd-strategic.md`, which is not in `extensions/`).
+- **Profile-gated** — loads automatically, with zero question, once `programProfile: multi-team` is recorded. Falls back to the ordinary opt-in question for `single-team` projects (byte-identical to pre behavior).
+- **Opt-in** — unchanged: a question every project sees, answered independently of profile.
+
+| Extension | Activation | Presented During | Why |
+|-----------|:----------:|-----------------|-----|
+| Team Topologies | **Profile-gated** (`multi-team`) / opt-in (`single-team`) | Stage 5 (Container Design), Step 8c | Team boundaries are decided against the decomposition — one team per context/service. X2. |
+| Event Storming | **Profile-gated** (`multi-team`, Standard/Comprehensive) / opt-in otherwise | Stage 5, Step 1b (profile-gated) or the shared selector (opt-in) | Bounded contexts and behaviour are discovered from the event flow before structure. X5. |
+| Domain Storytelling | Opt-in (named alternative inside the Step 1b question for `multi-team`) | Stage 4/5 (System Context / Decomposition) | Narrative domain discovery; presented via a shared selector with Event Storming, or as the Step 1b alternative |
+| Microservices | Opt-in | Stage 5 (Container Design) | Service decomposition is decided here |
+| BFF Pattern | Opt-in | Stage 5 (Container Design) | BFF is a container-level decision |
+| Resilience Patterns | Opt-in | Stage 5 or 11 (Integration/Infrastructure) | Resilience applies to distributed communication |
+| DDD Tactical | Opt-in (strategic half — DDD-07/DDD-08 — moved to core; see `ddd-strategic.md`) | Stage 12 (Component Design) | DDD tactical patterns (aggregates, entities, repositories) apply to internal module structure |
+| Event Sourcing / CQRS | Opt-in | Stage 9 (Data Architecture) | Fundamentally changes data model approach |
+| Feature Flags | Opt-in | Stage 6 (Technology Stack) or Stage 12 | Architectural decision about delivery mechanism |
+| Wardley Mapping | Opt-in | Stage 6 (Technology Stack) | Build-vs-buy positioning is a technology-stack decision |
+| Threat Modeling (deep) | Opt-in | Stage 8 (Security & Identity) | Layers deep threat analysis on the always-run STRIDE baseline |
+
+### Harvested method memory as an advisory input (design items B4 / K2)
+
+**Set mode only, and advisory only.** When the project is a per-team set, the cross-team learnings roll-up (`{slug}-management/rollup/learnings-rollup.md`, AI-GCE Mode 5) is readable here as **one input among several** when deciding what to *offer*. If several members have independently recorded learnings about, say, retry and timeout behaviour, that is a reason to **surface** the Resilience Patterns opt-in more prominently at Stage 5 — with the evidence attached, so the user can see why they are being asked.
+
+Three limits, and each of them is the difference between an input and an authority:
+
+1. **It changes what is offered, never what is enabled.** No extension activates because a learning suggested it. Opt-in stays opt-in and profile-gated stays keyed to `programProfile`; the activation model above is untouched. An extension that switched itself on from a harvested observation would be exactly the conditional re-entry that belongs to a watchdog layer rather than a package.
+2. **It is read-only, and it is a copy of a copy.** These learnings were harvested from a surface PDLC does not own (v2's memory files), through a roll-up that says plainly what it could not read. A `format-unrecognised` member contributes **nothing** — never a zero that reads as “no signal here”.
+3. **The evidence is shown with the recommendation.** *“Three teams recorded learnings about retry behaviour”* is a reason a user can weigh and reject. A silently raised prominence is a recommendation with its justification stripped, and the user cannot disagree with something they cannot see.
+
+**No new artifact.** The roll-up's own table is the interface (K2's second half) — generating a separate export of the same rows would create a second serialisation to drift out of step with the first. In a single-workspace project this input simply does not exist, and extension recommendation behaves exactly as it did before.
+
+**Deliberately left opt-in (design §20.2 footer):** the thesis does not need these in core — Microservices, Event Sourcing/CQRS, Resilience Patterns, Feature Flags, BFF Pattern, Wardley Mapping (C8 stays a future item), and deep Threat Modeling (seam-level identity can become a core Stage 8 checklist later). Promoting any of these to profile-gated or core is a separate, explicit design decision — not a side effect of this build.
 
 ---
 
@@ -196,7 +215,7 @@ All eleven extensions are **complete and enforceable**:
 |-----------|-----------|:------:|
 | `event-storming/` | `event-storming.md` | ✅ Complete |
 | `domain-storytelling/` | `domain-storytelling.md` | ✅ Complete |
-| `ddd-tactical/` | `ddd-tactical.md` | ✅ Complete |
+| `ddd-tactical/` | `ddd-tactical.md` | ✅ Complete (tactical only — strategic half is core: `decomposition/ddd-strategic.md`) |
 | `microservices/` | `microservices.md` | ✅ Complete |
 | `bff-pattern/` | `bff-pattern.md` | ✅ Complete |
 | `event-sourcing-cqrs/` | `event-sourcing-cqrs.md` | ✅ Complete |

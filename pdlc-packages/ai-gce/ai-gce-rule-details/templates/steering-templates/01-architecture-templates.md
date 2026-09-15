@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Architecture Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate architecture-related steering files
+> **Purpose:** Used by the project-init-agent to generate architecture-related rule files
 > in the target project's `rules/` folder. Templates are parameterized with `{variables}`
 > that the init agent populates from project context (tech-stack, module-structure, architecture decisions).
 

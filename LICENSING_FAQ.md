@@ -1,6 +1,6 @@
 # Licensing FAQ — AIFLC (AI Full Life Cycle)
 
-> **DRAFT — Pending review before publication**
+> **DRAFT**
 
 ---
 
@@ -8,33 +8,33 @@
 
 ### Q: Is AIFLC open source?
 
-**A:** Yes. The **PDLC family** of AIFLC — the family published in this repository — is licensed under the **Apache License 2.0 with an Attribution Addendum**, an OSI-approved open source license. You are free to use, modify, and distribute the PDLC family for any purpose, including commercial use, at no cost. (AIFLC is licensed per family; this answer covers the PDLC family.)
+**A:** Yes. The **PDLC family** of AIFLC — the family published in this repository — is licensed under the **Apache License, Version 2.0**, an OSI-approved open source license, used unmodified. You are free to use, modify, and distribute the PDLC family for any purpose, including commercial use, at no cost. (AIFLC is licensed per family; this answer covers the PDLC family.)
 
 ---
 
 ### Q: Which packages are covered?
 
-**A:** AI-ILC, AI-PILC, AI-PPM, AI-FLO, AI-ADLC, AI-UXD, AI-POLC, AI-DWG, AI-GCE, AI-TGE, and AI-DFE. Together these eleven packages form the **PDLC family** of AIFLC — the family published in this repository. AI-DLC is **not** part of AIFLC — it is an AWS product (awslabs/aidlc-workflows) licensed separately under MIT-0.
+**A:** AI-ILC, AI-PILC, AI-PPM, AI-FLO, AI-ADLC, AI-UXD, AI-POLC, AI-DWG, AI-GCE, AI-TGE, and AI-DFE. Together these eleven packages form the **PDLC family** of AIFLC — the family published in this repository. The same list appears in the `NOTICE` file. AI-DLC is **not** part of AIFLC — it is an AWS product (awslabs/aidlc-workflows) licensed separately under MIT-0.
 
-This License governs the PDLC family only. AIFLC is licensed **per family**: other AIFLC families are published as separate repositories that may carry their own license terms.
+This license governs the PDLC family only. AIFLC is licensed **per family**: other AIFLC families are published as separate repositories that may carry their own license terms.
 
 ---
 
 ### Q: Are all AIFLC families free and open?
 
-**A:** Not necessarily. AIFLC is organised into families, and licensing is decided **per family**. The PDLC family published here is free and open under Apache 2.0 + Attribution. Other AIFLC families are separate repositories with their own terms — adopting this family grants no rights to any other family.
+**A:** Not necessarily. AIFLC is organised into families, and licensing is decided **per family**. The PDLC family published here is free and open under Apache 2.0. Other AIFLC families are separate repositories with their own terms — adopting this family grants no rights to any other family.
 
 ---
 
 ### Q: What license does AIFLC use?
 
-**A:** Apache License 2.0, with an Attribution Addendum. The Apache 2.0 base is the same license used by Kubernetes, Android, and the Apache Software Foundation projects. The Attribution Addendum adds one additional condition: any product or service built on AIFLC must include a visible notice crediting the original work.
+**A:** The PDLC family uses the Apache License 2.0, exactly as published by the Apache Software Foundation — the same license used by Kubernetes, Android, and the Apache projects. The `LICENSE` file is the full, unmodified text. There is no addendum and no extra condition.
 
 ---
 
 ### Q: Who owns AIFLC?
 
-**A:** AIFLC is created and owned by **Mohammad Maheri** (Copyright © 2026 Mohammad Maheri). The Apache 2.0 license grants you broad rights to use and build on it — ownership of the original work remains with the author.
+**A:** AIFLC is created and owned by **Mohammad Maheri** (Copyright © 2026 Mohammad Maheri). The Apache 2.0 license grants you broad rights to use and build on it — ownership of the original work, and of the AIFLC name, remains with the author.
 
 ---
 
@@ -42,7 +42,7 @@ This License governs the PDLC family only. AIFLC is licensed **per family**: oth
 
 ### Q: Can I download and use AIFLC for free?
 
-**A:** Yes — for any purpose, including commercial use. There are no license fees, no tiers, and no usage restrictions beyond the Attribution Addendum.
+**A:** Yes — for any purpose, including commercial use. There are no license fees, no tiers, and no usage restrictions beyond the conditions of Apache 2.0 itself.
 
 ---
 
@@ -60,53 +60,57 @@ This License governs the PDLC family only. AIFLC is licensed **per family**: oth
 
 ### Q: Can I embed AIFLC in a commercial product or SaaS platform?
 
-**A:** Yes. Apache 2.0 explicitly permits this. You must retain the license and copyright notices, and comply with the Attribution Addendum (see below).
+**A:** Yes. Apache 2.0 explicitly permits this. Keep the `LICENSE` and the attribution notices in `NOTICE` with your distribution (see below).
 
 ---
 
 ### Q: Can I sell a product or service built on AIFLC?
 
-**A:** Yes. Apache 2.0 permits commercial use and distribution without restriction, including selling modified versions. The Attribution Addendum applies — your product must credit the original work.
+**A:** Yes. Apache 2.0 permits commercial use and distribution without restriction, including selling modified versions. Keep the notices; nothing else is owed.
 
 ---
 
 ### Q: Can I use AIFLC as the core material in a paid training course?
 
-**A:** Yes. No license fee is required. The Attribution Addendum applies — course materials must include the attribution notice.
+**A:** Yes. No license fee is required and no credit line is required. If you distribute copies of the packages with the course, keep the `LICENSE` and `NOTICE` files with them.
 
 ---
 
-## The Attribution Addendum
+## Attribution and the NOTICE File
 
-### Q: What is the Attribution Addendum?
+### Q: What attribution is required?
 
-**A:** It is an additional condition on top of Apache 2.0. Any product, service, platform, or deliverable that substantially incorporates or is based on AIFLC must include the following notice in a prominent location (README, documentation, about page, or equivalent):
-
-> *Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+**A:** Only what Apache 2.0 Section 4(d) requires: if you redistribute the packages, or a work derived from them, you must include a readable copy of the attribution notices in the `NOTICE` file — in your own `NOTICE` file, in your source or documentation, or wherever third-party notices normally appear in your product. That is the whole obligation.
 
 ---
 
-### Q: Where exactly does the attribution notice need to appear?
+### Q: Do I have to show "Built with AIFLC" in my product, README, or About page?
 
-**A:** In at least one location that is reasonably visible to end users or downstream recipients. This includes README files, product documentation, user-facing about pages, application footers, or equivalent. It does not need to appear in every file — one prominent location per distributed product is sufficient.
-
----
-
-### Q: Does the attribution apply to internal use?
-
-**A:** If you are using AIFLC internally and not distributing a product or service to others, the Attribution Addendum does not apply. It is triggered by distribution — sharing, publishing, selling, or deploying a product to users outside your organisation.
+**A:** No. A visible credit is welcome and entirely voluntary. If you would like to give one, the line *Built with AIFLC* and a badge are available, and you can ask to be listed in the public showcase — see `TRADEMARK_POLICY.md`. Choosing not to show a credit is not a breach of anything.
 
 ---
 
-### Q: What happens if I don't include the attribution notice?
+### Q: Does the attribution requirement apply to internal use?
 
-**A:** Failure to include the required notice is a material breach of the license. Your rights under the license terminate automatically. You have a 30-day cure window to add the notice and reinstate your rights — but only for a first breach. See `NOTICE` for full attribution terms.
+**A:** No. Section 4(d) is triggered by redistribution. If you use AIFLC inside your organisation and do not distribute it or a derivative to others, nothing needs to be reproduced anywhere.
 
 ---
 
-### Q: Does the attribution notice imply that Mohammad Maheri endorses my product?
+### Q: What happens if I remove the notices from a redistribution?
 
-**A:** No. The notice is for attribution only. It does not imply endorsement, sponsorship, certification, or approval of your product by the author. See `NOTICE` for the no-endorsement clause.
+**A:** Removing the copyright or attribution notices from `NOTICE` breaks a condition of the Apache 2.0 license (Section 4). Distribution without meeting the license conditions is not licensed, so the author may ask you to restore the notices and may pursue the remedies copyright law provides. In practice the first step is always a friendly request to put the notices back.
+
+---
+
+### Q: Can I use the AIFLC name?
+
+**A:** You can say, truthfully, that your work is built with, based on, or derived from AIFLC. You may not use the name as your own product or company name, imply endorsement or certification by the author, or call a fork "AIFLC". The full rules, including the voluntary badge, are in `TRADEMARK_POLICY.md`. The Apache 2.0 license itself grants no trademark rights (Section 6).
+
+---
+
+### Q: Earlier versions of these documents mentioned an "Attribution Addendum". What changed?
+
+**A:** Earlier drafts described an extra condition asking for a visible "Built on AIFLC" notice in derivative products. That condition has been withdrawn. The PDLC family is plain Apache 2.0; attribution works through the `NOTICE` file exactly as it does for every other Apache-licensed project. Nothing you could do under the earlier wording is restricted now, and nothing new is required of you.
 
 ---
 
@@ -144,11 +148,11 @@ This License governs the PDLC family only. AIFLC is licensed **per family**: oth
 
 ---
 
-## Enforcement
+## Enforcement and Liability
 
-### Q: What happens if someone distributes AIFLC without the attribution notice?
+### Q: What happens if someone redistributes AIFLC without the notices?
 
-**A:** It is a breach of the license. The author may contact the party to request compliance (30-day cure period), and if unresolved, may pursue remedies under applicable copyright law.
+**A:** The author may contact the party and ask them to restore the `LICENSE` and `NOTICE` files, and if that is refused, may pursue remedies under applicable copyright law. Misuse of the AIFLC name is handled under `TRADEMARK_POLICY.md`.
 
 ---
 
@@ -184,12 +188,6 @@ The author recommends these precautions but cannot enforce them. Failure to take
 
 ---
 
-### Q: Does damaging my own project release me from the Attribution Addendum?
-
-**A:** No. The Attribution Addendum applies to any distributed product based on AIFLC regardless of whether the integration was successful, partial, or damaging. If you distribute a product or deliverable incorporating AIFLC content — even if it didn't work as you hoped — attribution remains required.
-
----
-
 ### Q: I lost source code or proprietary content because of an AIFLC package overwriting files. Do I have any claim?
 
 **A:** No. The disclaimer is explicit: the work is provided without warranty and the user assumes all risks. Source control (git), backups, and proper evaluation before deployment are the user's responsibility. The author has no obligation to assist in recovery, provide support, or compensate for lost data — regardless of the cause.
@@ -204,16 +202,14 @@ The author recommends these precautions but cannot enforce them. Failure to take
 
 ## Contact Changes
 
-### Q: What if the LinkedIn URL or email in the attribution notice becomes unreachable?
+### Q: What if a URL or email in the NOTICE file becomes unreachable?
 
-**A:** The attribution obligation remains regardless of whether specific URLs change over time. If the LinkedIn URL in the notice becomes unreachable, you are still required to include the attribution text as written. The current canonical contact details and source repository can always be found at:
+**A:** Keep the notices as they were when you received them; you are not in breach because a link you were given later stopped working. The current canonical source and contact details can always be found at:
 
 - **Repository:** https://github.com/mbmd/AIFLC
 - **Email:** mohammad.maheri.work@gmail.com
 
-If you become aware that the attribution link has changed, updating it in your next release is good practice — but you are not in breach for linking to the URL that was current when you adopted the license.
-
 ---
 
-*Document Status: DRAFT*  
-*Last Updated: 2026-06-13*
+*Document Status: DRAFT*
+*Last Updated: 2026-09-07*

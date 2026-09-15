@@ -3,9 +3,9 @@
 
 ## Purpose
 
-This mapping rule transforms **brownfield-specific architecture content** from the AP into a prescriptive steering file that governs how the development team interacts with legacy systems during the transition period.
+This mapping rule transforms **brownfield-specific architecture content** from the AP into a prescriptive rule file that governs how the development team interacts with legacy systems during the transition period.
 
-**Output:** `rules/brownfield-patterns.md` — conditional steering file
+**Output:** `rules/brownfield-patterns.md` — conditional rule file
 
 **Trigger:** AI-ADLC `adlc-state.md` shows `Input Mode: Brownfield` OR AI-DWG Mode 3 (Brownfield Overlay) is active with legacy integration context in the AP.
 
@@ -46,6 +46,7 @@ This mapping draws from MULTIPLE AP artifacts — it's a cross-cutting concern:
 | API Architecture | Backward compatibility requirements, versioning during transition | BF-API rules |
 | `adlc-state.md` | Input Mode (confirms brownfield), existing system reference | Context section |
 | Architecture Vision (Brownfield Constraints) | Transition constraints (zero downtime, backward compat, etc.) | Rule severity and scope |
+| `context-candidates.yaml` (`mapping/context-candidates.md`, R9 — when the overlay's Step 5b produced one) | Candidate bounded contexts + boundary questions, derived from code | Candidate Boundaries section (pointer, not rules — see below) |
 
 ---
 
@@ -111,8 +112,9 @@ See `templates/steering/brownfield-patterns.md` for the full template.
 4. **Phase rules reflect current state** — the file should indicate which transition phase is active NOW
 5. **Data rules match the chosen coexistence pattern** — shared DB rules differ from event-sync rules
 6. **API rules match the chosen routing mechanism** — feature-flag routing has different rules than reverse-proxy routing
-7. **Cross-reference other steering files** — brownfield rules must not contradict `api-standards.md`, `database-rules.md`, etc.
+7. **Cross-reference other rule files** — brownfield rules must not contradict `api-standards.md`, `database-rules.md`, etc.
 8. **Rules are enforceable by AI-GCE** — AI-GCE can derive hooks from these rules (especially BF-ACL and BF-CHAR)
+9. **Candidate Boundaries is a pointer, not a rule set** — when `context-candidates.yaml` exists, add a short section linking to it, marked **candidate — not yet confirmed**. Never turn a candidate into a BF-* rule; a candidate becomes real only once AI-ADLC Stage 5 confirms it into `context-registry.md`.
 
 ---
 
@@ -141,7 +143,7 @@ See `templates/steering/brownfield-patterns.md` for the full template.
 
 ## Lifecycle
 
-Unlike most steering files (which exist for the project's lifetime), `brownfield-patterns.md` has a **finite lifecycle**:
+Unlike most rule files (which exist for the project's lifetime), `brownfield-patterns.md` has a **finite lifecycle**:
 
 1. **Created:** When AI-DWG generates workspace for a brownfield project
 2. **Updated:** As transition phases advance and legacy is progressively retired

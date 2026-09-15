@@ -29,7 +29,7 @@ When you need the current date/time to stamp generated output (a dashboard's "La
 Run this one command to get both the ISO-8601 instant and the Unix epoch in milliseconds, then reuse both values for the whole pass:
 
 ```powershell
-$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds
+$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds()
 ```
 
 - First line → ISO-8601 UTC instant for `timestamp` / `Last Updated` / dashboard stamps.
@@ -114,10 +114,18 @@ This package's workflow is authoritative — do not improvise it. (Full rules:
 
 **Drift governance — load when detecting/installing drift detection:**
 - `drift/drift-detection-engine.md` — detect/classify/tag/verify algorithm (manifest-driven discovery)
-- `drift/element-comparators.md` — per-element-type detection strategies
-- `drift/drift-register.md` — register schema, waiver management, thrash guard
+- `drift/comparator-execution.md` — **the comparator contract**: scripted vs assessed, the envelope, the three statuses, determinism, coverage
+- `drift/element-comparators.md` — per-element-type detection strategies + `execution` class
+- `drift/drift-register.md` — register schema, waiver management, thrash guard, `ENF-001`
 - `drift/gate-integration.md` — gate Step 0 drift pre-check + platform enforcement
+- `templates/coverage-report.md` — the drift-coverage artifact emitted every scan
+- `templates/learnings-rollup.md` — the cross-team learnings artifact emitted every Mode 5 pass (R6/R7); carries the scope ladder and the human-decision promotion rule
+- `templates/scripts/` — the comparator script set (`gce-comparators.ps1` / `.sh`) + its `check:` declaration reference
 - `templates/agents/drift-detect-agent.md` — the `DFT__` agent installed into the destination workspace
+
+> **Comparator scripts are installed, on every build profile (F2).** During generation, copy the platform-appropriate sibling from `templates/scripts/` into `.governance/scripts/` and make it executable. This is **profile-independent** — `aidlc`, `spec-driven-*`, `freestyle` and `manual` workspaces all get it, because the comparators measure the governed surface rather than enforce a rule, and a workspace whose enforcement runs as v2 sensors still needs its drift scan to be deterministic. `freestyle` changes only what a finding *does* (advisory, never blocking — see the profile table in `drift/drift-detection-engine.md`), never whether the measurement happens.
+>
+> **Where the scan runs.** The `DFT__` agent runs it on demand; the CI gate runs it on every pull request (`generators/cicd-gates-generator.md` → the drift-scan stage). **No new hook is added** — per and the family's *fewer hooks, more sensors* motto, a scan this expensive belongs on a deliberate trigger and in CI, not on a file-change event. Under `buildProfile: aidlc`, expressing the scan additionally as a v2 sensor is a change to the **frozen** `aidlc-v2-output-contract.md` and goes through its deliberation path — it is deliberately **not** shipped here.
 
 **Governance rendering + index — load when writing GCE's output:**
 - `rendering/governance-rendering.md` — renders GCE's OWN governance (rules/hooks/agents/drift) per `manifest.platformTargets`: canonical `.governance/` + per-platform adapters (Kiro hooks/agents · Claude subagents+settings.json · Cursor/Codex advisory+CI · Generic CI). GCE output is AI-agnostic (principle P2).
@@ -173,7 +181,7 @@ This role applies to ALL work done while this engine is active. Do not revert to
 
 ## Adaptive Derivation Principle (Summary)
 
-AI-GCE has **zero manual configuration** — it reads the workspace and derives everything. It generates rules from **two sources that combine**: (1) **steering files** (project-specific, read from `rules/` + operational docs) and (2) **built-in baseline** (10 universal AI-DLC methodology rules, always applied). Resolution: steering enriches baseline → steering can override baseline → silent steering means baseline-only → no steering at all still yields the 10-rule floor.
+AI-GCE has **zero manual configuration** — it reads the workspace and derives everything. It generates rules from **two sources that combine**: (1) **rule files** (project-specific, read from `rules/` + operational docs) and (2) **built-in baseline** (10 universal AI-DLC methodology rules, always applied). Resolution: steering enriches baseline → steering can override baseline → silent steering means baseline-only → no steering at all still yields the 10-rule floor.
 
 **Graceful degradation (OR-input):** AI-GCE works on any workspace with `rules/` — not only AI-DWG-generated ones. If steering is absent or sparse, the built-in baseline provides universal governance; AI-GCE never blocks on missing steering.
 
@@ -199,10 +207,11 @@ AI-GCE is contract-aware — it knows its predecessor's output format precisely.
 | **READ-ONLY on DWG output (P1)** | GCE reads DWG's files to derive governance; it NEVER modifies/moves/deletes them. GCE writes only its own `.governance/` + platform-appropriate hooks/agents. |
 | **Reads canonical, not adapter** | GCE reads `manifest.paths.rules` (canonical `rules/`), NOT `.kiro/steering/` (the Kiro adapter). |
 | **Brownfield detection** | If `rules/brownfield-patterns.md` exists → Mode 3 (Incremental Adoption) is available |
+| **Wedge exception** | The ONE case with no AI-DWG predecessor at all: pointed directly at a raw repository, Mode 3 (Wedge Entry) bootstraps its own candidate baseline via AI-DWG's `mapping/context-candidates.md` + `baseline/baseline-generation.md` (candidate variant) rather than reading a DWG workspace — see `flows/brownfield-adoption.md` §Wedge Entry. Every other mode still requires a real AI-DWG workspace; this exception exists solely to make the CTO wedge (design L5) demonstrable without running the full chain first. |
 
 > **Multi-project context (`OUTPUT_AND_STATE_CONTRACT.md` §11–§12):** AI-GCE runs inside the AI-DWG-generated dev workspace, opened as its own Kiro IDE root, so it sees exactly one project incidentally (one folder), not via a lock. Read the immutable **Project ID** from the carried-forward `workspace-rules.md` and spine, and persist it in every `.governance/` compliance-log event. Drift-vs-baseline is DEFERRED.
 
-> The full list of steering files AI-GCE reads and what each derives, plus the operational-documents table (`PROJECT_INSTRUCTIONS.md`, `DEFINITION_OF_DONE.md`, `TEAM_AGREEMENTS.md`, `docker-compose.yml`, `CODEOWNERS`), lives in `common/process-overview.md` ("What AI-GCE Reads") + `common/workspace-reading-guide.md`.
+> The full list of rule files AI-GCE reads and what each derives, plus the operational-documents table (`PROJECT_INSTRUCTIONS.md`, `DEFINITION_OF_DONE.md`, `TEAM_AGREEMENTS.md`, `docker-compose.yml`, `CODEOWNERS`), lives in `common/process-overview.md` ("What AI-GCE Reads") + `common/workspace-reading-guide.md`.
 
 ### I Produce (Consumed by: AI-DLC — continuous companion)
 
@@ -282,7 +291,7 @@ AI-GCE runs as a **continuous compliance companion alongside AI-DLC** (the exter
 | **Detection by marker, not by path** | Look for `rules/workspace-rules.md`, not a specific folder name |
 | **User chooses WHERE the workspace is** | AI-GCE installs into whatever workspace root the user points to |
 | **Package defines WHAT gets produced** | Hook names, rule file names, and governance structure are fixed |
-| **No manual configuration** | Everything derived from steering files |
+| **No manual configuration** | Everything derived from rule files |
 | **Standalone capable** | Works on any workspace with `rules/` — even a minimal one gets the 10 built-in baseline rules |
 | **Technology-agnostic rules, technology-specific hooks** | Rules are abstract; hooks use actual file globs for THIS stack |
 
@@ -291,35 +300,61 @@ AI-GCE detects drift **only** against the DWG **baseline** (governed elements so
 
 ---
 
-## FOUR OPERATING MODES
+## FIVE OPERATING MODES
 
-AI-GCE operates in exactly four modes. Mode is detected automatically based on workspace state and user intent.
+AI-GCE operates in exactly five modes. Mode is detected automatically based on workspace state and user intent. Four modes (1–4) run **inside a single Layer-3 team workspace**; the fifth (Mode 5) runs from the **Layer-2 control plane** and observes a whole team set rather than enforcing inside any one workspace — see decision 3 below.
 
 ### Mode Detection Logic (Dispatcher)
 
+**Set-membership check runs FIRST, before Modes 1–4.** This is the one dispatch decision that is not about compliance state — it is about which root AI-GCE was invoked from:
+
 ```
-IF.governance/hooks/ does NOT exist
-   OR.governance/hooks/ is empty
+IF workspace-set-manifest.yaml EXISTS at the invocation root
+THEN → MODE 5: Set Governance (Layer 2) — invocation root IS the control plane
+   (`{slug}-management/`). Refuses to run if `.governance/workspace-manifest.yaml`
+   with `setMembership` is ALSO present at the same root (that would mean AI-GCE
+   was pointed at a member workspace, not the control plane — ask the user to
+   re-point it at `{slug}-management/`). See `common/workspace-reading-guide.md`
+   §Set-Membership Discovery.
+
+IF .governance/workspace-manifest.yaml EXISTS with `setMembership` present
+THEN → this IS a Layer-3 member workspace. Proceed to Modes 1–4 exactly as below
+   — set membership changes nothing about a member's own compliance derivation,
+   only where its drift register gets read from upstream (see
+   `generators/cross-workspace-rollup.md`).
+
+IF NEITHER of the above → single workspace (unchanged). Proceed to Modes 1–4.
+
+IF .governance/hooks/ does NOT exist
+   OR .governance/hooks/ is empty
    OR user explicitly says "generate compliance" / "install governance" / "derive rules"
    AND brownfield-patterns.md does NOT exist
 THEN → MODE 1: Full Generation (Tier 1 activation)
 
-IF.governance/hooks/ EXISTS with content
-   AND user says "workspace changed" / "steering updated" / "re-derive" / points to changed steering file
+IF .governance/hooks/ EXISTS with content
+   AND user says "workspace changed" / "steering updated" / "re-derive" / points to changed rule file
 THEN → MODE 2: Re-Derivation (Incremental Update)
 
 IF rules/brownfield-patterns.md EXISTS
-   AND.governance/brownfield-baseline.md does NOT exist
+   AND .governance/brownfield-baseline.md does NOT exist
    OR user says "baseline scan" / "brownfield adoption" / "incremental enforcement"
 THEN → MODE 3: Brownfield Incremental Adoption
 
-IF.compliance-state.json EXISTS in workspace root
+IF NO AI-DWG workspace exists at all (no rules/workspace-rules.md, no .governance/manifest, no
+   Architecture Package anywhere reachable)
+   AND user points AI-GCE directly at a repository ("scan this repo" / "what would governance
+   find here" / "show me drift with no design yet")
+THEN → MODE 3 (Wedge Entry): bootstrap a candidate baseline
+   first, then run Mode 3 against it. See `flows/brownfield-adoption.md` §Wedge Entry.
+   This is the ONLY AI-GCE entry point that does not require an AI-DWG workspace.
+
+IF .compliance-state.json EXISTS in workspace root
    AND user says "activate tier 2" / "activate next tier" / "upgrade compliance tier"
    OR nextTierReadiness criteria are all met
 THEN → MODE 4: Tier Activation (Compliance Tier Upgrade)
 ```
 
-**When in doubt:** Ask the user which mode they intend. Present a brief description of all four.
+**When in doubt:** Ask the user which mode they intend. Present a brief description of all five.
 
 ### Mode Index
 
@@ -328,9 +363,14 @@ Each mode's full step body lives in a detail file. Load it when the mode is dete
 | Mode | Purpose | Step body / detail |
 |------|---------|--------------------|
 | **Mode 1 — Full Generation** | No compliance layer exists yet: read workspace → generate rules, hooks, agents, state, logging → install at Tier 1 | `flows/full-generation.md` (orchestration: Step 4b steering-gen, Step 6 state-init, Step 12 output) + `generators/*` (per-category) + `templates/agents/`, `templates/compliance-log/` |
-| **Mode 2 — Re-Derivation** | Steering files changed: identify changes → map impact → regenerate only affected rules/hooks (preserve `<!-- custom -->`) → log | `re-derivation/change-detection.md`, `re-derivation/selective-regeneration.md`, `re-derivation/upstream-signaling.md` |
+| **Mode 2 — Re-Derivation** | Rule files changed: identify changes → map impact → regenerate only affected rules/hooks (preserve `<!-- custom -->`) → log | `re-derivation/change-detection.md`, `re-derivation/selective-regeneration.md`, `re-derivation/upstream-signaling.md` |
 | **Mode 3 — Brownfield Incremental Adoption** | `brownfield-patterns.md` present, no baseline yet: baseline scan → acknowledge debt → enforce NEW code only → adoption timeline | `flows/brownfield-adoption.md` + `templates/compliance-log/brownfield-baseline.md`, `incremental-adoption-plan.md` |
 | **Mode 4 — Tier Activation** | Team ready for the next tier: verify readiness → tier-specific questions → activate deferred rules/hooks → re-audit → update state + dashboard | `flows/tier-activation.md` + `templates/agents/compliance-audit-agent.md`, `common/scoring-model.md` |
+| **Mode 5 — Set Governance (Layer 2)** | `workspace-set-manifest.yaml` present at the invocation root: refresh member mirror → check mirror **and** guardrail freshness → read down each member (never write) → run GOV-TT-008/009/010/011 + L3 change detection (7 classes) + cross-workspace roll-up + learnings roll-up + seeded-memory presence check + spine-return **visibility** → write `rollup/` only → signal FLO | `flows/set-governance.md` (orchestration) + `generators/team-topology-generator.md` (008–011), `generators/l3-change-detection.md`, `generators/cross-workspace-rollup.md`, `templates/learnings-rollup.md` |
+
+> **The one-line difference between Mode 5 and Modes 1–4 (design §19.3 decision 3).** A Layer-3 GCE instance (Modes 1–4, running inside one team's own workspace) enforces that team's reality against **that team's own DWG baseline** and can block a developer. The single Layer-2 GCE instance (Mode 5, running from `{slug}-management/`) observes the **set** against the registry and topology and **informs** the architect and FLO — it never blocks anyone and never writes into a member. Members never push up (design §19.3 decision 4): Layer 2 always reads down through the mirror, never receives a write from Layer 3.
+>
+> **Downstream signal.** Mode 5's only write is `{slug}-management/rollup/drift-rollup.md` (plus the compliance/contract-conformance/learnings roll-ups). AI-FLO discovers this file instead of a single member's register when the project's `workspaceTopology` is `per-team` or `hybrid` — see `../../ai-flo/ai-flo-rule-details/route/drift-routing.md` §Discovery. AI-GCE itself never signals FLO directly; FLO's own discovery resolves to the roll-up path.
 
 ### Configuration Questions (Mode 1, asked once)
 
@@ -372,6 +412,16 @@ AI-GCE generates ONLY what the workspace justifies — enforcement is never gene
 
 ---
 
+## MANDATORY: Management Framework (Governance Spine)
+
+PDLC's governance spine is a **multi-writer, ID-prefix-partitioned** shared registry (shared contract: family-root `MANAGEMENT_FRAMEWORK_CONTRACT.md`) — every per-project producer contributes its own prefixed rows, and no package edits another's. AI-GCE appends its own rows to the spine that AI-DWG already carried forward into the generated `{slug}-workspace/` (see `FAMILY_STRUCTURE.md` § Governance Model), contributing per PDLC's Governance Model:
+
+- **LINK (single source of truth — no dual-write):** any compliance finding, remediation decision, or exception already tracked in AI-GCE's own native artifacts (`.governance/drift-register.md`, the compliance log, the tier-activation record) is cross-referenced from the spine index rather than duplicated into it.
+- **ADOPT:** `Lessons_Learned.md` is populated via `common/lessons-capture.md` + the family-wide `LRN__` trigger (registered in every `session-orchestrator*.md`).
+- IDs are scope-qualified `GCE-{ABBREV}-{TYPE}-{N}`; append-only; register AI-GCE in the spine index's Contributing Packages table on first write.
+
+---
+
 ## Gate Contract
 
 > Conforms to `GATE_PROTOCOL.md` protocolVersion 1.2.0 · interfaceVersion 1.0
@@ -391,8 +441,13 @@ guarantees:
   - driftDetection             # drift rules installed
   - enforcementSurface         # which mechanism is present: hooks | sensors | both | docs-only
   - hookDefinitions            # CONDITIONAL — present only when enforcementSurface includes hooks
+  - driftCoverage              # what the last drift scan measured + what it could not (INV-L2-025)
 ```
 
+> **`driftCoverage` (INV-L2-025, F3).** A consumer of the governance layer needs to know not only *what drifted* but *how much of the governed surface the scan could see*. `driftCoverage` carries the measured/unmeasured counts and the fidelity value (`✅ Full` / `⚠️ Degraded` / `❌ Unknown` — the same vocabulary AI-TGE uses for Observation Fidelity), so "no findings" can never be read as "fully checked" by a downstream reader. Detail: `.governance/drift-coverage.md`; contract: `../ai-gce-rule-details/drift/comparator-execution.md`.
+>
+> **`docs-only` is now also a finding (INV-L2-022 unchanged; F4).** When `enforcementSurface` resolves to `docs-only`, AI-GCE raises **`ENF-001`** as a HARD drift finding that blocks the gate until a named owner acknowledges it with a future expiry. The gate-out guarantee itself is untouched — `hookDefinitions` stays conditional exactly as declared below. What changed is that a workspace with derived rules and no mechanism to enforce them now says so out loud instead of relying on a consumer to inspect this field. Procedure: `../ai-gce-rule-details/common/build-method-resolution.md`.
+>
 > **`enforcementSurface` + conditional `hookDefinitions` (INV-L2-022).** `hookDefinitions` was previously an **unconditional** guarantee. Under `buildProfile: aidlc` most checks become externally-dispatched v2 sensors, so hooks may be absent — an unconditional promise would be false. The guarantee is therefore **conditional** on `enforcementSurface` (`hooks` / `sensors` / `both` / `docs-only`), which a consumer reads to learn what it can rely on rather than assuming. This mirrors AI-DWG, which already declares its own `hookDefinitions` conditionally (`# governance hooks (if platform supports)`). The capability type stays `governance-engine@1` — the `@1` is the capability-contract version, unchanged. Full contract: `../../ai-dwg/ai-dwg-rule-details/common/aidlc-v2-output-contract.md` §7a Clause 2.
 
 ### Gate-In — What AI-GCE REQUIRES to Start
@@ -417,11 +472,29 @@ strictness-default: warn
 
 ## Directory Structure — AI-GCE Output (Runtime)
 
+> **This diagram covers Modes 1–4 only** (a single Layer-3 team workspace, `{project-root}/`). **Mode 5's output lives at a different root** — the Layer-2 control plane, `{slug}-management/` — and is deliberately narrow:
+>
+> ```
+> {slug}-management/                      ← Layer-2 control plane (NOT a team workspace)
+> └── rollup/                             ← the ONLY thing Mode 5 writes
+>     ├── compliance-rollup.md            ← GENERATED by GOV-TT-008/009/010/011; also carries the
+>     │                                      per-member guardrail-freshness, seeded-memory presence
+> │ and spine-return-pending rows (Steps 2/6b/6c)
+> ├── drift-rollup.md ← GENERATED — envelope fields + `team`;
+> │ this is what AI-FLO discovers in set mode
+>     ├── contract-conformance.md         ← GENERATED
+>     └── learnings-rollup.md             ← GENERATED — cross-team method learnings with a proposed
+> scope + promotion state (R6/R7). NOT a drift view:
+>                                            no `driftId`, never promotes anything on its own
+> ```
+>
+> Mode 5 never writes into `members/` (that is DWG's mirror, read-only from GCE's side), never writes into any team's own `{project-root}/.governance/` or `aidlc/` tree (INV-L4-016, INV-L4-006 single-writer, INV-L3-041), and never writes the **planning-side governance spine** — the spine return is performed by AI-DWG (`reconciliation/spine-return.md`); Mode 5 only reports that one is pending.
+
 When AI-GCE completes, this structure exists in the user's workspace (conditional artifacts in `[brackets]`):
 
 ```
 {project-root}/
-├──.kiro/
+├── .kiro/
 │   ├── steering/                       ← Unchanged (AI-DWG output) + optional compliance-*.md (Step 4b, fileMatch)
 │   └── hooks/                          ← GENERATED: ENFORCEMENT-GUIDE.md + 10 installed hooks
 │       │                                 Tier 1 (5): pre-code-spec-check, api-contract-check,
@@ -435,14 +508,14 @@ When AI-GCE completes, this structure exists in the user's workspace (conditiona
 │       │                                   domain-layer-purity, coverage-check, naming-check
 │       └── [tenant-isolation-check / resilience-gate / tracing-check / event-sourcing-check]  ← conditional
 │
-├──.compliance-state.json              ← GENERATED: tier tracking, readiness criteria, score history
+├── .compliance-state.json              ← GENERATED: tier tracking, readiness criteria, score history
 │
 ├── management_framework/
 │   └── dashboards/
 │       ├── DASHBOARDS.md               ← GENERATED (hub marker + index)
 │       └── compliance-dashboard.md     ← GENERATED by audit agent (maintained ongoing)
 │
-└──.governance/                        ← GENERATED BY AI-GCE
+└── .governance/                        ← GENERATED BY AI-GCE
     ├── COMPLIANCE_README.md            ← How compliance works in THIS project
     ├── AGENT-GUIDE.md · AGENT_REGISTRY.md · PACKAGE_TERRITORIES.md
     ├── rules/                          ← always rules + [conditional rules per steering signal]

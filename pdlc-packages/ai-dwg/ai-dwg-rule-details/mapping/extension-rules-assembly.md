@@ -7,7 +7,7 @@ Assembles the **specialized governance constraints** the build agent applies dur
 
 > ⚠️ **Build-method note (AI-DLC v2 / `buildProfile`).** The "extension rules bundle" at `aidlc-rules/extensions/` was AI-DLC **v1's** delivery format and **no longer exists in v2**. The constraints this mapping extracts are the same; where they land depends on the build method:
 > - **`buildProfile = aidlc`** → the constraints become **`memory/project.md` behavioural rules + v2 deterministic sensors** (emitted by the AI-DLC v2 output surface — see the frozen output contract and the sensor-manifest emission).
-> - **`spec-driven` / `freestyle`** → the constraints render as steering rules in the workspace's rules directory.
+> - **`spec-driven` / `freestyle`** → the constraints render as rules in the workspace's rules directory.
 >
 > This file owns the **extraction** (what governance to pull from ADLC/UXD/TGE); the **output mechanism** for each build method is owned by the build-method subsystem and the sensor emission. Keep the extraction logic; read the output target from the build method.
 
@@ -30,7 +30,7 @@ During THIS activity, ALSO adopt the mindset of an **Automation Engineer**. This
 - Rules are actionable constraints, not documentation — the build agent uses them to PREVENT wrong code
 
 ### Anti-Patterns for This Activity
-- Do NOT duplicate full steering files into constraints — extract only the enforceable subset the build agent needs
+- Do NOT duplicate full rule files into constraints — extract only the enforceable subset the build agent needs
 - Do NOT include architecture decisions or rationale — just the enforceable rules
 - Do NOT package testing extensions from DWG if TGE is activated — TGE owns testing governance
 

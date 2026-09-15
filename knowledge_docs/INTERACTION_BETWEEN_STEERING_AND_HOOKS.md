@@ -1,19 +1,26 @@
-# Interaction Between Steering Files and Hooks
+# Interaction Between Rule Files and Hooks
 
-**Purpose:** Maps the precise relationship between steering files and governance hooks — which steering produces which hooks, how changes in one affect the other, and how they work together at runtime.
+**Purpose:** Maps the precise relationship between rule files and governance hooks — which steering produces which hooks, how changes in one affect the other, and how they work together at runtime.
 
 ---
 
 ## The Relationship
 
 ```
-STEERING FILE (the source of truth)
+RULE FILE (the source of truth)
     │
     ├── AI session READS it directly (advisory enforcement)
     │
     └── AI-GCE (Governance & Compliance Engine) DERIVES hooks from it (automated enforcement)
             │
             └── HOOK fires on IDE events (blocking/advisory enforcement)
+```
+
+```mermaid
+flowchart TD
+    S["Rule file (source of truth)"] --> R["AI session reads it directly<br/>(advisory enforcement)"]
+    S --> D["AI-GCE derives hooks from it<br/>(automated enforcement)"]
+    D --> H["Hook fires on IDE events<br/>(blocking/advisory enforcement)"]
 ```
 
 **Dual enforcement:** Steering works TWO ways simultaneously:
@@ -24,7 +31,7 @@ STEERING FILE (the source of truth)
 
 ## Steering-to-Hook Mapping
 
-| Steering File | Derived Hooks | Event Type |
+| Rule File | Derived Hooks | Event Type |
 |--------------|---------------|-----------|
 | `naming-conventions.md` | `naming-enforcement.json` | fileCreated, fileEdited |
 | `api-standards.md` | `api-contract-check.json`, `api-versioning-check.json` | fileEdited (routes/controllers) |
@@ -46,7 +53,7 @@ STEERING FILE (the source of truth)
 ### Steering Edited → Hooks Updated
 
 ```
-1. Developer edits .kiro/steering/api-standards.md
+1. Developer edits rules/api-standards.md
    (adds: "All responses MUST include request-id header")
 
 2. AI-GCE re-derivation triggered (manual or signal-based)
@@ -59,6 +66,20 @@ STEERING FILE (the source of truth)
 
 5. Next time a route file is edited:
    - Hook fires → AI checks for request-id header compliance
+```
+
+```mermaid
+sequenceDiagram
+    participant Dev as Developer
+    participant Steer as api-standards.md
+    participant GCE as AI-GCE
+    participant Hook as api-contract-check.json
+
+    Dev->>Steer: Edit: add "responses MUST include request-id header"
+    Dev->>GCE: Trigger re-derivation (manual or signal)
+    GCE->>Steer: Read updated content
+    GCE->>Hook: Regenerate (new rule in prompt, same events)
+    Note over Hook: Next route file edit: hook checks<br/>for request-id header compliance
 ```
 
 ### Steering Deleted → Hooks Orphaned
@@ -77,10 +98,18 @@ STEERING FILE (the source of truth)
 5. Human confirms removal → hook file deleted
 ```
 
+```mermaid
+flowchart TD
+    A["multi-tenancy.md deleted<br/>(architecture no longer includes tenancy)"] --> B["AI-GCE re-derivation runs"]
+    B --> C["Hooks derived from it flagged orphaned<br/>tenant-isolation-check.json -> deprecated"]
+    C --> D["Audit report: '1 orphaned hook (source removed)'"]
+    D --> E["Human confirms removal -> hook file deleted"]
+```
+
 ### New Steering Added → New Hooks Created
 
 ```
-1. Team creates .kiro/steering/performance-budgets.md (new file)
+1. Team creates rules/performance-budgets.md (new file)
 
 2. AI-GCE re-derivation triggered
 
@@ -92,6 +121,16 @@ STEERING FILE (the source of truth)
 
 5. If team is at Tier 3 → hooks active immediately
    If team is at Tier 1-2 → hooks dormant until tier graduation
+```
+
+```mermaid
+flowchart TD
+    A["Team creates performance-budgets.md (new file)"] --> B["AI-GCE re-derivation triggered"]
+    B --> C["New hooks derived:<br/>bundle-size-check.json, response-time-check.json"]
+    C --> D["Assigned to Tier 3<br/>(performance = advanced governance)"]
+    D --> E{"Team's current tier?"}
+    E -->|"Tier 3"| F["Hooks active immediately"]
+    E -->|"Tier 1-2"| G["Hooks dormant until tier graduation"]
 ```
 
 ---
@@ -109,6 +148,14 @@ Developer opens API route file
     └── Hook: api-contract-check.json fires (fileEdited event)
         └── Hook prompt: "Verify this endpoint has OpenAPI spec entry"
             └── AI checks → either passes silently or warns developer
+```
+
+```mermaid
+flowchart TD
+    Open["Developer opens an API route file"] --> Steer["Steering: AI reads api-standards.md<br/>follows API conventions by default"]
+    Open --> Hook["Hook: api-contract-check.json fires<br/>(fileEdited event)"]
+    Hook --> Prompt["Prompt: 'Verify this endpoint<br/>has an OpenAPI spec entry'"]
+    Prompt --> Result["AI checks: passes silently, or warns the developer"]
 ```
 
 **Both fire independently.** Steering shapes the AI's DEFAULT behavior. Hooks add EXPLICIT verification on top. A well-steered AI might never trigger a hook violation (steering prevented it). Hooks catch what steering missed.
@@ -130,10 +177,10 @@ Developer opens API route file
 
 | Document | Location |
 |----------|----------|
-| How Hook Generation Works | `knowledge_docs/HOW_HOOK_GENERATION_WORKS.md` |
-| How Steering File Loading Works | `knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md` |
-| Anatomy of a Hook | `knowledge_docs/ANATOMY_OF_A_HOOK.md` |
-| Anatomy of a Steering File | `knowledge_docs/ANATOMY_OF_A_STEERING_FILE.md` |
-| When to Trigger Re-Derivation | `knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md` |
+| How Hook Generation Works | [`knowledge_docs/HOW_HOOK_GENERATION_WORKS.md`](HOW_HOOK_GENERATION_WORKS.md) |
+| How Rule File Loading Works | [`knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md`](HOW_STEERING_FILE_LOADING_WORKS.md) |
+| Anatomy of a Hook | [`knowledge_docs/ANATOMY_OF_A_HOOK.md`](ANATOMY_OF_A_HOOK.md) |
+| Anatomy of a Rule File | [`knowledge_docs/ANATOMY_OF_A_STEERING_FILE.md`](ANATOMY_OF_A_STEERING_FILE.md) |
+| When to Trigger Re-Derivation | [`knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md`](WHEN_TO_TRIGGER_REDERIVATION.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

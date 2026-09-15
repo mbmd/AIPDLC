@@ -1,6 +1,8 @@
 <!-- Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE. -->
 # Extension Opt-In: Domain Storytelling
 
+**Activation (2026-09-07):** remains **opt-in** — Event Storming is the profile-gated default for `programProfile: multi-team` at Standard/Comprehensive depth (`decomposition/container-design.md` Step 1b). Domain Storytelling is that step's named **alternative**: select it there when domain experts explain by narrative rather than by event timeline. For `single-team` projects, or any project at Minimal depth, the selector below (shared with Event Storming) is unchanged.
+
 ## When This Extension Applies
 
 Your system likely benefits from Domain Storytelling if:

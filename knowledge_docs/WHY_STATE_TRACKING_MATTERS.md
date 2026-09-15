@@ -8,6 +8,19 @@
 
 State tracking means maintaining a persistent record of workflow progress, decisions made, and configuration choices in a dedicated state file that any session (any AI model, any day, any developer) can load and resume from exactly where the last session left off.
 
+```mermaid
+sequenceDiagram
+    participant S1 as Session 1 (Monday)
+    participant File as State file
+    participant S2 as Session 2 (Tuesday, different person)
+
+    S1->>File: Write decisions + completed stages
+    Note over File: Persists across sessions,<br/>models, and developers
+    S2->>File: Read state on start
+    File-->>S2: Current phase, decisions, depth level
+    Note over S2: Resumes exactly where<br/>Session 1 left off - no re-asking
+```
+
 ---
 
 ## What Happens When You Skip It
@@ -28,8 +41,8 @@ State tracking means maintaining a persistent record of workflow progress, decis
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Context re-establishment costs 10-20 minutes per session. Across 50 sessions in a project lifecycle, that's 8-16 hours of pure waste — repeating what was already known. |
-| Timeline | Contradicting decisions (discovered downstream) cause 1-3 day rework cycles per occurrence. State tracking prevents them entirely. |
+| Cost | Context re-establishment costs minutes at the start of every session. Across a project's full run of sessions it accumulates into hours of pure waste — spent repeating what was already known and already decided. |
+| Timeline | Contradicting decisions, discovered downstream, cause a rework cycle every time they surface. State tracking prevents them entirely, because the earlier decision is still on the record when the later one is made. |
 | Quality | Multi-session workflows without state produce internally inconsistent output. The architecture decisions in Stage 6 may contradict constraints captured in Stage 3 — because Stage 6 didn't know about Stage 3. |
 | Team | When multiple team members use the same workflow, state is the coordination mechanism. Without it, each person's session is an island with no shared truth. |
 | Risk | A workflow that can't resume reliably means any session crash loses all progress since the last completed gate. State files make crashes recoverable. |
@@ -47,6 +60,13 @@ State tracking means maintaining a persistent record of workflow progress, decis
 | **All packages** | State-before-transition rule | State file is updated BEFORE presenting the next stage. If session crashes between stages, state reflects last completed gate — enabling clean resume. |
 | **All packages** | Cold resume guarantee | State file contains EVERYTHING needed to resume. Zero prior context required. New session + new model = perfect continuation. |
 
+```mermaid
+flowchart LR
+    Stage["Stage N in progress"] --> Write["State file updated<br/>BEFORE next stage is presented"]
+    Write --> Present["Stage N+1 presented"]
+    Write -.->|"crash before this point"| Resume["Resume reflects last<br/>completed gate - nothing lost"]
+```
+
 ---
 
 ## Severity: High
@@ -59,9 +79,9 @@ State tracking is what makes multi-session workflows possible. Without it, every
 
 | Document | Location |
 |----------|----------|
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

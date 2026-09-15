@@ -8,7 +8,7 @@
 
 ## What a Hook Is
 
-A hook is a JSON file in `.kiro/hooks/` that automates governance enforcement. It maps an IDE event (file edit, tool use, prompt submit) to an action (ask the AI to check something, or run a command).
+A hook is a JSON file in `.governance/hooks/` that automates governance enforcement. It maps an IDE event (file edit, tool use, prompt submit) to an action (ask the AI to check something, or run a command).
 
 ```json
 {
@@ -24,6 +24,23 @@ A hook is a JSON file in `.kiro/hooks/` that automates governance enforcement. I
     "prompt": "Verify this endpoint change has a corresponding OpenAPI spec entry."
   }
 }
+```
+
+**The anatomy at a glance:**
+
+```mermaid
+flowchart TD
+    Hook["Hook file (.governance/hooks/*.json)"] --> Name["name, version, description"]
+    Hook --> When["when block: the trigger"]
+    Hook --> Then["then block: the action"]
+    Hook --> Meta["generated metadata (AI-GCE only):<br/>generatedBy, source, tier, category"]
+
+    When --> WType["when.type: IDE event<br/>(fileEdited, promptSubmit, preToolUse, ...)"]
+    When --> WPatterns["when.patterns: file globs<br/>(for file events)"]
+    When --> WTools["when.toolTypes: tool categories<br/>(for tool events)"]
+
+    Then --> TAsk["then.type = askAgent<br/>then.prompt sent to the AI"]
+    Then --> TRun["then.type = runCommand<br/>then.command executed in the shell"]
 ```
 
 ---
@@ -116,6 +133,23 @@ Executes a shell command. Useful for automated checks:
 }
 ```
 
+**How a hook fires:**
+
+```mermaid
+sequenceDiagram
+    participant IDE as IDE Event
+    participant Hook as Hook (when block)
+    participant Action as Action (then block)
+    participant Target as AI Agent / Shell
+
+    IDE->>Hook: Event fires (e.g. fileEdited)
+    Hook->>Hook: Match when.type + patterns/toolTypes?
+    Hook-->>IDE: No match: hook stays dormant
+    Hook->>Action: Match: then block runs
+    Action->>Target: askAgent: prompt sent to the AI
+    Action->>Target: runCommand: shell command executed
+```
+
 ---
 
 ## Complete Examples by Category
@@ -133,7 +167,7 @@ Executes a shell command. Useful for automated checks:
   },
   "then": {
     "type": "askAgent",
-    "prompt": "Check if this new file's name follows the naming conventions defined in .kiro/steering/naming-conventions.md. Files must use kebab-case. Classes must use PascalCase. If non-compliant, suggest the correct name."
+    "prompt": "Check if this new file's name follows the naming conventions defined in rules/naming-conventions.md. Files must use kebab-case. Classes must use PascalCase. If non-compliant, suggest the correct name."
   }
 }
 ```
@@ -186,7 +220,7 @@ Executes a shell command. Useful for automated checks:
   },
   "then": {
     "type": "askAgent",
-    "prompt": "Check imports in this file against module boundaries defined in .kiro/steering/module-structure.md. Flag any cross-boundary imports that violate the dependency direction rules."
+    "prompt": "Check imports in this file against module boundaries defined in rules/module-structure.md. Flag any cross-boundary imports that violate the dependency direction rules."
   }
 }
 ```
@@ -221,7 +255,7 @@ Generated hooks include extra fields for provenance:
   "version": "1.0.0",
   "generatedBy": "AI-GCE",
   "generatedVersion": "1.0.0",
-  "source": ".kiro/steering/api-standards.md",
+  "source": "rules/api-standards.md",
   "tier": 2,
   "category": "API",
   "when": { ... },
@@ -233,7 +267,7 @@ Generated hooks include extra fields for provenance:
 |---------------|---------|
 | `generatedBy` | Which package created this hook |
 | `generatedVersion` | Version of the generating package |
-| `source` | Which steering file this hook derives from |
+| `source` | Which rule file this hook derives from |
 | `tier` | Which governance tier this hook belongs to |
 | `category` | Rule category (ARCH, SEC, API, NAME, TEST, GOV, SESSION) |
 
@@ -248,7 +282,7 @@ Generated hooks include extra fields for provenance:
 | Hook fires on wrong files | Check glob patterns — `*.ts` ≠ `**/*.ts` |
 | askAgent prompt is unhelpful | Rewrite prompt with clearer rule + context + verification steps |
 | runCommand fails | Test command manually in terminal first |
-| Hook seems outdated | Check `source` field — is that steering file still current? |
+| Hook seems outdated | Check `source` field — is that rule file still current? |
 
 ---
 
@@ -256,10 +290,10 @@ Generated hooks include extra fields for provenance:
 
 | Document | Location |
 |----------|----------|
-| How Hook Generation Works | `knowledge_docs/HOW_HOOK_GENERATION_WORKS.md` |
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| Pattern: Conditional Generation | `knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md` |
-| Pattern: Progressive Activation | `knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md` |
+| How Hook Generation Works | [`knowledge_docs/HOW_HOOK_GENERATION_WORKS.md`](HOW_HOOK_GENERATION_WORKS.md) |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| Pattern: Conditional Generation | [`knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md`](PATTERN_CONDITIONAL_GENERATION.md) |
+| Pattern: Progressive Activation | [`knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md`](PATTERN_PROGRESSIVE_ACTIVATION.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

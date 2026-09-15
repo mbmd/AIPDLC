@@ -9,7 +9,7 @@ ownership: generated
 # Session & Context Management Steering Templates
 
 > **Purpose:** Used by the project-init-agent to generate session governance and context management
-> steering files in the target project's `rules/` folder. These templates encode AI-DLC
+> rule files in the target project's `rules/` folder. These templates encode AI-DLC
 > methodology rules, session discipline, context hygiene, and never-vibe-code enforcement
 > derived from `session-governance.md` and the built-in AI-DLC methodology baseline.
 
@@ -42,7 +42,7 @@ inclusion: always
 ## Context Management
 - Always front-load domain constraints in the initial prompt
 - Reference existing files explicitly — AI cannot infer what it cannot see
-- Keep steering files lean — they consume context in every session
+- Keep rule files lean — they consume context in every session
 - {context_budget_awareness}
 
 ## Question Answering

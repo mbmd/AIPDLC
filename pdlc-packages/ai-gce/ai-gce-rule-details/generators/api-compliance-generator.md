@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives API-first compliance rules (GOV-API-*) from `api-standards.md` and optionally `api-versioning.md`. 100% steering-derived — no built-in baseline for this category (API patterns are entirely project-specific).
+Derives API-first compliance rules (GOV-API-*) from `api-standards.md` and optionally `api-versioning.md`. 100% rules-derived — no built-in baseline for this category (API patterns are entirely project-specific).
 
 ---
 
@@ -19,7 +19,7 @@ During THIS activity, ALSO adopt the mindset of an **API Designer**. This does N
 - Ensure file patterns target controller/endpoint files specifically (where API behavior is defined)
 
 ### Anti-Patterns for This Activity
-- Do NOT generate API rules if api-standards.md is missing (this category is 100% steering-derived)
+- Do NOT generate API rules if api-standards.md is missing (this category is 100% rules-derived)
 - Do NOT conflate API style rules (URL format, error shape) with API security rules (auth, CORS)
 - Do NOT create versioning rules unless api-versioning.md explicitly exists
 
@@ -30,7 +30,7 @@ A good output from this activity sounds like:
 
 ---
 
-## Source Steering Files
+## Source Rule Files
 
 | File | What to Extract | Conditional? |
 |------|----------------|:------------:|

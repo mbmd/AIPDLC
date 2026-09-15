@@ -80,6 +80,17 @@ If you remember where you were:
 2. Start a session — the AI will accept the position and continue
 3. It may re-ask a few questions from the current stage (normal)
 
+```mermaid
+flowchart TD
+    Sym["No state found /<br/>successor can't detect the marker"] --> Assess{"How complex<br/>is the recovery?"}
+    Assess -->|"Artifacts intact, want full fidelity"| A["Option A: Reconstruct from artifacts<br/>inventory outputs, infer stage, write state file"]
+    Assess -->|"Reconstruction too complex"| B["Option B: Fresh start with context<br/>point the new session at existing artifacts"]
+    Assess -->|"You remember the last stage"| C["Option C: Resume from last known stage<br/>write a minimal state file with just the position"]
+    A --> Resume(["Resume: new session finds<br/>the reconstructed state and continues"])
+    B --> Resume
+    C --> Resume
+```
+
 ---
 
 ## Prevention
@@ -101,7 +112,14 @@ If your state file is gone and a SUCCESSOR package tries to detect your output:
 |-----------|------------------------|
 | AI-ADLC (Architecture Design Life Cycle) looking for `pilc-state.md` | Falls back to standalone mode — asks for requirements directly |
 | AI-DWG (Workspace Generator) looking for `adlc-state.md` | Falls back to standalone mode — asks for architecture docs |
-| AI-GCE (Governance & Compliance Engine) looking for workspace marker | Scans for `.kiro/steering/` directly (alternative detection) |
+| AI-GCE (Governance & Compliance Engine) looking for workspace marker | Scans for `rules/` directly (alternative detection) |
+
+```mermaid
+flowchart LR
+    Missing["State file / marker missing"] --> ADLC["AI-ADLC looking for pilc-state.md<br/>falls back to standalone,<br/>asks for requirements directly"]
+    Missing --> DWG["AI-DWG looking for adlc-state.md<br/>falls back to standalone,<br/>asks for architecture docs"]
+    Missing --> GCE["AI-GCE looking for a workspace marker<br/>scans rules/ directly"]
+```
 
 **Recovery:** Recreate the state file (even minimal) and place it in the output folder. Successor will find it on next scan.
 
@@ -111,8 +129,8 @@ If your state file is gone and a SUCCESSOR package tries to detect your output:
 
 | Document | Location |
 |----------|----------|
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

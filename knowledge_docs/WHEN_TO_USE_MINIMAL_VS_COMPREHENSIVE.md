@@ -36,7 +36,7 @@
 |---------|-----------------|
 | AI-PILC (Project Initiation Life Cycle) | Core artifacts only (requirements, charter, risk register). Skips deep feasibility, detailed stakeholder maps. |
 | AI-ADLC (Architecture Design Life Cycle) | L1-L2 architecture only. Skips detailed design stages (9-12). Fewer ADRs. |
-| AI-DWG (Workspace Generator) | Essential steering files only. Fewer conditional files generated. |
+| AI-DWG (Workspace Generator) | Essential rule files only. Fewer conditional files generated. |
 | AI-GCE (Governance & Compliance Engine) | Tier 1 governance only. Minimal hook set. |
 | AI-TGE (Test Governance Engine) | Baseline test requirements only. No architecture-derived register. |
 
@@ -67,7 +67,7 @@
 |---------|-------------------|
 | AI-PILC | Full 13-stage output. All registers, all assessments. |
 | AI-ADLC | Full L1-L3 decomposition. All ADRs. Extension evaluation. |
-| AI-DWG | All relevant steering files. Full template generation. |
+| AI-DWG | All relevant rule files. Full template generation. |
 | AI-GCE | Tier 1-2 governance available. Full hook coverage for active tier. |
 | AI-TGE | Architecture-derived + baseline requirements. Full register. |
 
@@ -131,6 +131,14 @@
 - 3-5: Standard
 - 6+: Comprehensive
 
+```mermaid
+flowchart TD
+    Score["Sum complexity signals:<br/>team size, integrations, regulatory,<br/>multi-tenancy, timeline, budget,<br/>security, channels, brownfield, cross-org"] --> Band{"Score range?"}
+    Band -->|"0-2"| Minimal["Minimal"]
+    Band -->|"3-5"| Standard["Standard"]
+    Band -->|"6+"| Comprehensive["Comprehensive"]
+```
+
 ---
 
 ## Can I Change Depth Mid-Workflow?
@@ -156,6 +164,11 @@ Depth chosen at entry cascades forward through the chain:
 AI-PILC (Standard) → AI-ADLC inherits Standard → AI-DWG inherits Standard → AI-GCE inherits Standard
 ```
 
+```mermaid
+flowchart LR
+    PILC["AI-PILC (Standard)"] --> ADLC["AI-ADLC inherits Standard"] --> DWG["AI-DWG inherits Standard"] --> GCE["AI-GCE inherits Standard"]
+```
+
 Each successor CAN override (choose different depth) but defaults to inheriting. This ensures proportional effort across the chain.
 
 ---
@@ -164,9 +177,9 @@ Each successor CAN override (choose different depth) but defaults to inheriting.
 
 | Document | Location |
 |----------|----------|
-| Pattern: Progressive Activation | `knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| Why Depth Calibration Matters | `knowledge_docs/WHY_DEPTH_CALIBRATION_MATTERS.md` |
-| What If Wrong Depth Was Chosen | `knowledge_docs/WHAT_IF_WRONG_DEPTH_WAS_CHOSEN.md` |
+| Pattern: Progressive Activation | [`knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md`](PATTERN_PROGRESSIVE_ACTIVATION.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| Why Depth Calibration Matters | [`knowledge_docs/WHY_DEPTH_CALIBRATION_MATTERS.md`](WHY_DEPTH_CALIBRATION_MATTERS.md) |
+| What If Wrong Depth Was Chosen | [`knowledge_docs/WHAT_IF_WRONG_DEPTH_WAS_CHOSEN.md`](WHAT_IF_WRONG_DEPTH_WAS_CHOSEN.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

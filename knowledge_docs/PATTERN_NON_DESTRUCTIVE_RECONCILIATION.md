@@ -27,6 +27,17 @@ CHANGE TRIGGER (architecture revised, steering updated, tier upgraded)
 UPDATED STATE (affected files updated + team content intact)
 ```
 
+```mermaid
+flowchart TD
+    Existing["Existing state:<br/>generated artifacts + team customizations"] --> Trigger["Change trigger:<br/>architecture revised, steering updated, tier upgraded"]
+    Trigger --> D["1. DETECT what changed"]
+    D --> M["2. MAP impact"]
+    M --> P["3. PROPOSE changes, show diff"]
+    P --> Pr["4. PRESERVE team edits"]
+    Pr --> A["5. APPLY only after human approval"]
+    A --> Updated["Updated state:<br/>affected files updated + team content intact"]
+```
+
 **One sentence:** Changes are proposed, not imposed — existing team work is sacred, and nothing is overwritten without explicit approval.
 
 ---
@@ -35,7 +46,7 @@ UPDATED STATE (affected files updated + team content intact)
 
 | Package | Mode | Reconciliation Context |
 |---------|------|----------------------|
-| **AI-DWG (Workspace Generator)** | Mode 2 (Delta Reconciliation) | Architecture changed → update affected steering files |
+| **AI-DWG (Workspace Generator)** | Mode 2 (Delta Reconciliation) | Architecture changed → update affected rule files |
 | **AI-DWG** | Mode 3 (Brownfield Overlay) | Add governance to existing codebase without touching it |
 | **AI-GCE (Governance & Compliance Engine)** | Re-derivation | Steering updated → re-derive affected rules/hooks |
 | **AI-TGE (Test Governance Engine)** | Architecture Reconciliation (Stage 10) | AP changed → update test register |
@@ -58,7 +69,7 @@ All three are unacceptable. Non-destructive reconciliation enables evolution wit
 
 | Guarantee | Meaning |
 |-----------|---------|
-| **No source code changes** | Reconciliation writes only to governance/steering folders, never to `src/` |
+| **No source code changes** | Reconciliation writes only to governance/rules directorys, never to `src/` |
 | **No custom content loss** | `<!-- custom -->` blocks preserved verbatim (see Pattern: Custom Preservation) |
 | **No silent overwrites** | Changes are shown to user before application |
 | **No surprise deletions** | Obsolete files are flagged for removal, not auto-deleted |
@@ -109,10 +120,17 @@ CHANGE: api-standards.md updated (versioning strategy)
         ├── Direct impact: api-standards.md (the file itself)
         │
         ├── Derived impact: .governance/rules/API-02_versioning.md (references this steering)
-        │                   .kiro/hooks/api-contract-check.json (enforces this steering)
+        │                   .governance/hooks/api-contract-check.json (enforces this steering)
         │
         └── No impact: security-rules.md, naming-conventions.md, module-structure.md
                        (unrelated to API versioning change)
+```
+
+```mermaid
+flowchart TD
+    Change["Change: api-standards.md updated<br/>versioning strategy"] --> Direct["Direct impact:<br/>api-standards.md itself"]
+    Change --> Derived["Derived impact:<br/>API-02_versioning.md, api-contract-check.json"]
+    Change -.-> NoImpact["No impact:<br/>security-rules.md, naming-conventions.md,<br/>module-structure.md"]
 ```
 
 Only directly and derivatively impacted files are touched. Everything else is guaranteed unchanged.
@@ -168,10 +186,10 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| Pattern: Custom Preservation | `knowledge_docs/PATTERN_CUSTOM_PRESERVATION.md` |
-| Pattern: Downstream Signaling | `knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
+| Pattern: Custom Preservation | [`knowledge_docs/PATTERN_CUSTOM_PRESERVATION.md`](PATTERN_CUSTOM_PRESERVATION.md) |
+| Pattern: Downstream Signaling | [`knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md`](PATTERN_DOWNSTREAM_SIGNALING.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

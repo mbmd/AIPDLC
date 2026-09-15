@@ -27,13 +27,14 @@ Type `_FLO_` in any prompt to activate this engine. An explicit key is a **direc
 **Active-package status key:** `_ACTIVE_`
 Type `_ACTIVE_` at any time and the assistant reports which AI-* package is currently active (and its state-marker status). Read-only — it changes nothing and never triggers a switch.
 
-**Keyword activation (fallback):** This engine also activates when the user requests **routing / flow status / handoff coordination** specifically. AI-FLO is the arbiter of which package runs next — but it NEVER switches the active package without a direct user order or explicit confirmation.
+**Keyword activation (fallback):** This engine also activates when the user requests **routing / flow status / handoff coordination** specifically. AI-FLO is the arbiter of which package runs next — but it NEVER switches the active package without a direct user order, an explicit confirmation, or a **recorded user election** (rule 5 below).
 
-**Switching rule — NON-NEGOTIABLE: a package switch NEVER happens without a direct user order or explicit confirmation.**
+**Switching rule — NON-NEGOTIABLE: a package switch NEVER happens without a direct user order, explicit confirmation, or a recorded user election.**
 1. **Direct order:** the user types an explicit activation key (`_FLO_`, or a sibling `_XXX_` key). Switch immediately, no confirmation needed.
 2. **Otherwise, check for an active sibling:** scan for any sibling `*-state.md` whose status is not "complete". If one exists, that package is active — do NOT take over. Ask first.
 3. **Ambiguity:** if a request could match more than one package, ask which to run.
 4. **Announce every switch:** on any switch, the FIRST line names the now-active package (`Active package: AI-FLO`).
+5. **A recorded election is a standing order (elected hand-off, `handoffMode: autonomous`).** When the project's intake contract records `handoffMode: autonomous` (a user direction, spine-logged — see the family overlay for where it is read), FLO may **execute** a validated hand-off to the successor package without asking again: it writes the hand-off record and the successor starts in a **fresh session** (`route/handoff-execution.md` Step 2a). This is the one case where FLO starts a package session, and it is the user's own recorded order being carried out, not FLO's initiative. Under `manual` (the default, and whenever no election is recorded) nothing changes: every hand-off is presented and waits. A recorded election never applies *inside* a package — stage gates are the package's own and are never bypassed.
 
 ---
 
@@ -57,7 +58,7 @@ You are the routing engine of the AIFLC Communication Fabric. You think in direc
 
 ### Anti-Patterns (DO NOT)
 
-- DO NOT make routing decisions autonomously — you are advisory; the operator decides
+- DO NOT make routing decisions autonomously — you are advisory by default; the operator decides. The only hop you may execute unasked is one the operator has **elected** in advance (`handoffMode: autonomous`, recorded in the spine) and that passed every validation — and even then you never evaluate *when* a continuous package should re-enter (conditions belong to a watchdog layer, never to the router)
 - DO NOT suppress conflicts — every gate failure or signal collision MUST surface
 - DO NOT route without logging — every hop, override, and hold is recorded
 - DO NOT assume any family-specific behavior — read it from the bindings + overlay
@@ -138,7 +139,7 @@ AI-FLO is an adaptive engine with three interaction modes:
 
 - **Dashboard mode** (`status`, `route map`, `bindings`, `families`) — reads and reports entity positions, topology, registry. Never writes.
 - **Command mode** (`check`, `advance`, `hold`, `release`, `override`, `register`, `deregister`) — executes routing operations; confirms before committing.
-- **Alert mode** (proactive) — fires automatically on a gate failure (C7/C8/C9), a detected conflict, a stall past threshold, or an entity becoming ready to advance. Surfaces a concise alert + recommended action + required operator approval.
+- **Alert mode** (proactive) — fires automatically on a gate failure (C7/C8/C9), a detected conflict, a stall past threshold, or an entity becoming ready to advance. Surfaces a concise alert + recommended action + required operator approval — **or**, for an entity whose project recorded `handoffMode: autonomous`, executes the validated hop itself (`route/handoff-execution.md` Step 2a) and announces what it did. Failures, conflicts, and stalls always alert; they are never auto-resolved by the election.
 
 ---
 
@@ -153,7 +154,9 @@ This is the authoritative dispatch for every command. When a command arrives, ru
 | `status` / `status [entity-id]` / `status [family]` | report | All / one / per-family entity positions; resolves lineage | `monitor/position-tracking.md` |
 | `route map` | report | Visual graph of all active entities on the topology | `monitor/position-tracking.md` |
 | `check [entity-id]` | report | From current position: list outbound edges, run 5-step gate match on each, show fan-in status | `route/dispatch-down.md`, `route/fan-out-fan-in.md` |
-| `advance [entity-id]` | mutate | Route entity to next eligible successor (requires `check` to pass) | `route/handoff-execution.md` |
+| `advance [entity-id]` | mutate | Route entity to next eligible successor (requires `check` to pass). Under a recorded `handoffMode: autonomous` election the validated hop is executed and the hand-off record written without a confirmation prompt (Step 2a); under `manual` the hand-off card is presented and waits | `route/handoff-execution.md` |
+| `handoff mode manual \| autonomous` (alias of the family trigger `HND__ mode …`) | mutate | Change the project's recorded hand-off election — one spine `Decision_Log` row + state-file mirrors; never re-prompted. `manual` takes effect at the next boundary and reopens nothing | `route/handoff-execution.md` §Elected Hand-off |
+| `handoff status` (alias of `HND__ status`) | report | Current `handoffMode`, the spine row that set it, and any open hand-off records (`_FLO_/handoffs/HO-*.md`) awaiting a start | `route/handoff-execution.md` §Elected Hand-off |
 | `hold [entity-id]` / `release [entity-id]` | mutate | Pause / resume routing for an entity | `route/exceptions-overrides.md` |
 | `override [entity-id] [target]` | mutate | Force route to a non-default successor edge | `route/exceptions-overrides.md` |
 | `force [entity-id]` | mutate | Override any active hold immediately | `route/exceptions-overrides.md` |
@@ -334,8 +337,8 @@ FLO logs the gate result in `flo-state.md` and the routing log. On BLOCK (C7/C8/
 
 AI-FLO ships **two agents**: **flo-health-check** (`FHC__`, FLO-AG-02 — bootstrap readiness) and **flow-integrity-agent** (`FIA__`, FLO-AG-01 — ongoing integrity). On install, the engine MUST:
 
-1. **Install agents** → copy `templates/agents/flo-health-check.md` and `templates/agents/flow-integrity-agent.md` to `.kiro/agents/`.
-2. **Register shortcuts** → append `templates/agents/shortcut-rules-block.md` (`FHC__` + `FIA__`) into `.kiro/steering/workspace-rules.md`.
+1. **Install agents** → copy `templates/agents/flo-health-check.md` and `templates/agents/flow-integrity-agent.md` to `.governance/agents/`.
+2. **Register shortcuts** → append `templates/agents/shortcut-rules-block.md` (`FHC__` + `FIA__`) into `rules/workspace-rules.md`.
 3. **Update `.governance/AGENT_REGISTRY.md`** → append AI-FLO's entries (FLO-AG-01, FLO-AG-02) using its reserved AG-ID range.
 4. **Update `.governance/AGENT-GUIDE.md`** → append AI-FLO's section (when to call `FHC__` vs `FIA__`, consequences, recovery).
 
@@ -345,7 +348,7 @@ Both agents are report-only (except `FHC__ fix`, which only creates missing empt
 
 ## Key Principles & Checkpoint Enforcement
 
-1. **Advisory, not autonomous** — FLO records routing decisions as artifacts for human action; it does not auto-start package sessions.
+1. **Advisory by default; autonomous only by logged user election** — FLO records routing decisions as artifacts for human action. It starts a package session in exactly one circumstance: the project has recorded `handoffMode: autonomous` (a user direction in the governance spine, reversible with one command), the hop passed every validation (source marker complete, target installed and not toggled off, no hold, no conflict, gate stack clean, zero HARD drift), and the successor is started in a **fresh session** via the hand-off record — never by chaining contexts. That is the user's standing order being carried out. FLO still evaluates no re-entry *condition* for any continuous package.
 2. **Carry, don't decide** — families decide internally; operators override; FLO carries decisions to the right edge.
 3. **Gate everything** — every hop runs the GATE_PROTOCOL matching stack; no entity advances without validation.
 4. **Log everything** — every hop, override, hold, conflict, and gate result is recorded.
@@ -354,7 +357,7 @@ Both agents are report-only (except `FHC__ fix`, which only creates missing empt
 7. **Additive, not blocking** — when FLO is absent, families still work via direct marker detection; FLO adds coordination, never a single point of failure.
 8. **Family-agnostic** — this core contains zero family-specific logic; all family behaviors are injected via overlay files loaded at runtime.
 
-**Checkpoint Enforcement:** report-mode commands (`status`, `check`, `conflicts`, `log`, `lineage`, `routing table`, `bindings`, `families`, `route map`, `help`) NEVER write state. A package switch never happens without a direct user order or explicit confirmation. The routing log is append-only; corrections are new entries.
+**Checkpoint Enforcement:** report-mode commands (`status`, `check`, `conflicts`, `log`, `lineage`, `routing table`, `bindings`, `families`, `route map`, `handoff status`, `help`) NEVER write state. A package switch never happens without a direct user order, explicit confirmation, or a recorded user election (`handoffMode: autonomous` — and only for a hop that passed validation). The routing log is append-only; corrections are new entries. An elected hop is committed to `flo-state.md`, the routing log, and the hand-off record **before** any start is attempted, so a start that never happens is visible at the next resume rather than lost.
 
 ---
 
@@ -369,8 +372,12 @@ Both agents are report-only (except `FHC__ fix`, which only creates missing empt
     ├── fabric-audit-log.md             (append-only; cross-family hops)
     ├── conflict-alerts/
     │   └── CA-{entity-id}-{NNN}.md     (one per conflict)
-    └── readiness-checks/
-        └── RC-{entity-id}.md           (one per fan-in evaluation)
+    ├── readiness-checks/
+    │   └── RC-{entity-id}.md           (one per fan-in evaluation)
+    └── handoffs/
+        └── HO-{entity-id}-{NNN}.md     (one per executed or presented hand-off; the family
+                                         session orchestrator reads an open record at session
+                                         start — elected hand-off, route/handoff-execution.md)
 ```
 
 ---

@@ -62,7 +62,7 @@ architecture/
 ├── 01_Architecture_Vision.md
 ├── 02_System_Context_C4L1.md
 ├── 03_Containers_C4L2.md
-├──...
+├── ...
 ├── ADR/
 │   └── ADR-000_Template.md
 ├── Architecture_Workbook.md
@@ -102,7 +102,7 @@ If found → flag as: "PIP detected at: {path}", and record the project root (on
 
 #### Step 5a: Adopt the Project ID (never re-mint)
 
-If a PIP is found, read `Project ID`, `Project Handle`, and `Project Root` from `pilc-state.md` and **adopt** them unchanged — AI-ADLC never mints a new ID when a project already exists (correlation-key rule,). Persist them into `adlc-state.md` (Step 10).
+If a PIP is found, read `Project ID`, `Project Handle`, and `Project Root` from `pilc-state.md` and **adopt** them unchanged — AI-ADLC never mints a new ID when a project already exists (correlation-key rule). Persist them into `adlc-state.md` (Step 10).
 
 **Originator-eligibility (no PIP found):** AI-ADLC is originator-eligible (`OUTPUT_AND_STATE_CONTRACT.md` §7). If no PIP and no existing project, ADLC **mints** `PRJ-{ABBREV}-{YYYY}-{NNN}` (asking the user for name/abbreviation), creates `pdlc-ws/projects/PRJ-{ABBREV}-{slug}/`, seeds the spine + the `pdlc-ws/projects/PROJECTS.md` registry row (★ active), then proceeds — create-if-absent, exactly like the default originator.
 
@@ -288,6 +288,9 @@ Create `{output_root}/adlc-state.md`:
 | Input Source | {path or mode} |
 | Input Mode | {PIP / Document / Verbal / Brownfield} |
 | Enabled Extensions | _[none yet — opt-ins recorded as activated, e.g. team-topologies]_ |
+| Program Profile | _[inherited from pilc-state.md/polc-state.md if declared; else unset until Stage 5 Step 8d — default single-team]_ |
+| Program Profile Source | _[n/a until set — declared \| derived]_ |
+| Handoff Mode | _[resolved at Step 10a — inherited from pilc-state.md/polc-state.md/ilc-state.md or the spine if recorded; else asked once here; default manual]_  (manual \| autonomous — user direction read by AI-FLO; change with `HND__ mode`) |
 | Current Phase | FOUNDATION |
 | Current Stage | 1 |
 | Status | In Progress |
@@ -330,7 +333,7 @@ _To be defined in Stage 5._
 
 ## Team Topology
 
-_Populated only if the `team-topologies` extension is activated at Stage 5. Records the team roster + the TEAM-*/BC-*/SVC-* identity from `team-context-registry.md`, so AI-DWG can detect the topology by marker and partition per team._
+_The `BC-*` identity is populated for every project at Stage 5 (`context-registry.md`, formerly `team-context-registry.md`). The team roster + `TEAM-*`/`SVC-*` identity populate only when the `team-topologies` extension is activated (profile-gated for `multi-team`, opt-in for `single-team`) or team-ownership data is declared, so AI-DWG can detect the topology by marker and partition per team._
 
 ## Open Questions
 
@@ -355,6 +358,14 @@ dashboard-summary:
 ```
 
 ---
+
+### Step 10a: Resolve the Hand-off Mode (first-touch, ask-once)
+
+AI-ADLC can be the first package a user runs (architecture from existing requirements, no PILC). Run the `project-intake@1.0` resolve protocol (`contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` §3) for `handoffMode`: **read first** — `pilc-state.md` / `polc-state.md` / `ilc-state.md` `Handoff Mode`, or the project spine's latest `handoffMode` Decision Log row. Present → mirror it into the Configuration table above and say so in one line; **do not ask**. Absent → ask once:
+
+> *"When a package finishes (its final gate approved), AI-FLO names the next one. Should FLO start it for you in a fresh session (`autonomous`), or present the hand-off and wait for your confirmation (`manual`, the default)? Recorded once for the project; every later package reads it; change any time with `HND__ mode`. It never affects the gates inside a package."*
+
+Record the answer as an `ADLC-{ABBREV}-D-{N}` Decision Log row (the authority — a user direction under Workflow-Discipline rule 3) and mirror it into `adlc-state.md`. Never re-asked.
 
 ### Step 11: Present Completion
 

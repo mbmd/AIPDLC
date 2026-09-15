@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Brownfield Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate brownfield-specific steering files
+> **Purpose:** Used by the project-init-agent to generate brownfield-specific rule files
 > in the target project's `rules/` folder. These templates encode reverse-engineered
 > business rules, characterization test requirements, legacy behavior preservation rules,
 > and incremental modernization patterns. Generated ONLY when `brownfield-patterns.md` exists.
@@ -22,7 +22,7 @@ ownership: generated
 ## brownfield-{component_name}.md (FileMatch `{component_path_pattern}`)
 
 **Generates**: `rules/brownfield-{component_name}.md` (one per legacy component)
-**Condition**: Generated only IF `brownfield-patterns.md` exists in workspace steering
+**Condition**: Generated only IF `brownfield-patterns.md` exists in workspace rules
 **Derived From**: brownfield-patterns.md + reverse-engineering sessions
 
 > The init agent generates one stub per component identified in `brownfield-patterns.md`.

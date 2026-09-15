@@ -59,7 +59,7 @@ Starter patterns demonstrating the correct implementation approach for this work
 - MUST follow these patterns — don't invent new approaches
 - MUST use the project's design tokens (see `design-system.md`) for UI components
 - MUST follow naming conventions (see `naming-conventions.md`)
-- Patterns are kept in sync with steering files during reconciliation
+- Patterns are kept in sync with rule files during reconciliation
 ```
 
 ## Template: examples/ui-component.{ext} (UXD-Seeded)

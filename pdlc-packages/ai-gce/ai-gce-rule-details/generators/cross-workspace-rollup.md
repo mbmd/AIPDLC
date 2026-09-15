@@ -5,7 +5,7 @@
 
 In a per-team set, read each Layer-3 team workspace *down* and aggregate its compliance, drift, and contract-conformance into the **Layer-2 control plane** so the architects/owners see and govern the whole set from one place — without entering any individual workspace. This is the "maximum management from Layer 2" surface (design §5, Half 1).
 
-**Output:** `{project_root}/{slug}-management/rollup/` — `compliance-rollup.md`, `drift-rollup.md`, `contract-conformance.md`.
+**Output:** `{project_root}/{slug}-management/rollup/` — `compliance-rollup.md`, `drift-rollup.md`, `contract-conformance.md`, `learnings-rollup.md`.
 
 **Condition:** Runs ONLY when a Layer-2 `workspace-set-manifest.yaml` is present (`workspaceTopology ∈ {per-team, hybrid}`). In a single workspace, GCE governs locally as today — no roll-up.
 
@@ -35,9 +35,11 @@ Team Topology Architect (`#persona-subrole-team-topology-architect` — the ENFO
 
 | File | What to Extract |
 |------|----------------|
-| `workspace-set-manifest.yaml` (L2) | Member list, per-member governance home (folder path or repo URL via `physicalLayout`), interactions, contract ownership |
-| Each member's `.governance/compliance-log/` (read-down) | Per-member compliance events + score |
-| Each member's `.governance/drift-register.md` (read-down) | Per-member drift entries |
+| `workspace-set-manifest.yaml` (L2) | Member list, per-member governance home resolved via `mirrorPath` (R1 — never the raw `physicalLayout` path/URL directly), interactions, contract ownership |
+| Each member's `.governance/compliance-log/` (read-down, via `mirrorPath`) | Per-member compliance events + score |
+| Each member's `.governance/drift-register.md` (read-down, via `mirrorPath`) | Per-member drift entries, already namespaced `DRF-{TEAM}-NNN` |
+| Each member's `aidlc/spaces/<space>/memory/{project,team}.md` (read-down, via `mirrorPath`) — **`aidlc` profile only** | New dated learning entries, recognised per the frozen contract §2a. **Read-only; never governed; never drift** (`INV-L3-041`) |
+| The **previous** `rollup/learnings-rollup.md` | Which learnings are already known — this is how “new” is determined without writing a marker into any member |
 | `contracts/registry.yaml` (L2) | Contract owners + versions + compatibility policy — for conformance |
 
 ---
@@ -56,7 +58,26 @@ Per-member compliance score + tier + open violations, aggregated to a set-level 
 ```
 
 ### `rollup/drift-rollup.md`
-Per-member drift entries aggregated; cross-workspace drift (a contract change in one member affecting consumers) highlighted.
+Per-member drift entries aggregated; cross-workspace drift (a contract change in one member affecting consumers) highlighted. **Schema (R2):** the envelope fields already read from each member's local register (`driftId`, `status`, `classification`, `domainTag`) plus **`team`** (the owning member's `TEAM-*` slug) and a **source register path** (the member's `mirrorPath` + `.governance/drift-register.md`, so a reader can drill down to the original evidence without the roll-up duplicating it — same "evidence stays local" discipline as `l3-change-detection.md` Rule 2):
+
+```markdown
+# Drift Roll-Up — {projectId}
+| Drift ID (namespaced) | Team | Status | Class | Domain | Source Register |
+|------------------------|------|--------|-------|--------|------------------|
+| DRF-{TEAM}-003 | TEAM-{slug} | OPEN | HARD | architecture | {mirrorPath}/.governance/drift-register.md |
+```
+
+Drift IDs arrive already namespaced `DRF-{TEAM}-NNN` from each member's own register (`drift/drift-register.md` §Drift ID Rule) — this roll-up aggregates them, it does not assign or rewrite the namespace.
+
+### `rollup/learnings-rollup.md` (R6/R7)
+
+Cross-team method learnings harvested from each member's v2 memory files, with a proposed scope and a promotion state. **Full schema, the scope ladder, and the promotion rule: `../templates/learnings-rollup.md`.** Three things about it differ from the other three artifacts and are easy to get wrong:
+
+1. **It is not a drift view.** No row carries a `driftId`. A learning is not a violation, and the tree it comes from is excluded from drift detection by rule.
+2. **Newness is derived from this file's own previous contents**, keyed by member + heading + date + content hash. AI-GCE writes nothing into a member — not even a “harvested” marker (`INV-L4-016`).
+3. **A `candidate` is a presentation state.** Two members recording the same learning surfaces it for a human decision in AI-ADLC's or AI-POLC's intake digest. Nothing here promotes anything.
+
+**Aggregate, don't recompute** (Rule 1) applies here too: this artifact aggregates what each member's memory files already say. It does not evaluate whether a learning is *correct* — that judgement belongs to the promotion decision, in Layer 2, with a person.
 
 ### `rollup/contract-conformance.md`
 For each contract in the L2 registry: producer version vs. each consumer's pinned version; flag GOV-TT-008 breaches (a producer published a breaking version without satisfying the compatibility policy) and version-skew (a consumer pinned to a retired version).
@@ -96,7 +117,9 @@ GOV-TT-008 breaches are visible only by comparing a producer's published version
 ## Output Validation
 
 - [ ] Runs only when a Layer-2 `workspace-set-manifest.yaml` is present
-- [ ] `rollup/compliance-rollup.md`, `drift-rollup.md`, `contract-conformance.md` written to `{slug}-management/rollup/` (L2)
+- [ ] `rollup/compliance-rollup.md`, `drift-rollup.md`, `contract-conformance.md`, `learnings-rollup.md` written to `{slug}-management/rollup/` (L2)
+- [ ] `learnings-rollup.md` carries every member in its coverage table (read / stale / `format-unrecognised` / `not-applicable`) — never silently absent
+- [ ] No learning row carries a `driftId` or appears in `drift-rollup.md`; nothing written into any member's `aidlc/` tree
 - [ ] Every member in the set-manifest has a row (or an explicit unreachable/not-governed note)
 - [ ] GOV-TT-008/009/010 set-level flags surfaced
 - [ ] No roll-up artifact written into any L3 workspace

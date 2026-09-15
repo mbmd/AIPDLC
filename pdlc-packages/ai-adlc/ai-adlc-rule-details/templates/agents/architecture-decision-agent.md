@@ -46,7 +46,7 @@ Call this agent **after completing the AI-ADLC workflow** — before handing the
 
 **Accumulated debt (skipped across multiple projects):**
 - Architecture packages become inconsistent across projects — no reliable quality bar
-- AI-DWG compensates by guessing missing context → steering files drift from actual architecture
+- AI-DWG compensates by guessing missing context → rule files drift from actual architecture
 - Development teams receive architecture docs with broken cross-references → trust in the process erodes
 - ADR trail becomes unreliable — decisions made but not recorded, or records contradict each other
 - Extension rules activated but not enforced → architectural integrity degrades silently
@@ -63,7 +63,7 @@ If you skipped `ADA__` and the AP is already in use:
    - **State file gap:** Update `adlc-state.md` with missing fields (extensions, containers, constraints)
    - **Extension non-compliance:** Review activated extension rules; add missing artifacts or constraints
 3. If AI-DWG has already generated:
-   - Communicate AP corrections that affect steering files
+   - Communicate AP corrections that affect rule files
    - Flag any container/technology changes that would require workspace regeneration
    - Consider targeted AI-DWG reconciliation for affected modules only
 4. Update `adlc-state.md` to reflect the quality review was performed post-completion

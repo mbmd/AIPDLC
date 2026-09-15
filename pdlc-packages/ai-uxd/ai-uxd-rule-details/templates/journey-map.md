@@ -16,8 +16,8 @@ ownership: hybrid
 | Persona | {name + link to persona doc} |
 | Goal | {what they're trying to achieve} |
 | Type | {Core / Onboarding / Recovery / Return} |
-| Owning Team | {TEAM-slug — optional; set when the AI-ADLC team-topologies feature is active; else derived via the AI-POLC handoff (see Traceability) or "n/a"} |
-| Bounded Context | {BC-slug — optional; set when the topology feature is active; else derived or "n/a"} |
+| Bounded Context | {BC-slug — REQUIRED whenever `context-registry.md` exists (X9); fallback via the AI-POLC handoff (see Traceability) for artifacts predating the registry, flagged loud (INV-L2-021) if even that fails} |
+| Owning Team | {TEAM-slug — set from `context-registry.md` when team data exists; else "n/a — no team data recorded"} |
 | Starting Trigger | {what initiates this journey} |
 | End State (Success) | {what "done" looks like} |
 | End State (Failure) | {what failure looks like} |
@@ -78,7 +78,7 @@ ownership: hybrid
 | AI-POLC handoff | {opportunity → epic/story mapping} |
 | Owning Team / Bounded Context | {TEAM-* / BC-* — see Metadata} |
 
-> **Team/context attribution (hybrid — Q-D9).** When the `team-topologies` feature is active, set the `Owning Team` (`TEAM-*`) / `Bounded Context` (`BC-*`) tag natively from the AI-ADLC `team-context-registry`. When untagged, derive it via the **AI-POLC handoff** above: the opportunity → epic mapping gives the epic, and the epic's `Owning Team` / `Bounded Context` is inherited (persona → epic → BC/TEAM). AI-DWG uses this to route each team its `ux/` slice. **Design-system tokens and the accessibility baseline stay SHARED across all teams — never team-scoped.**
+> **Context/team attribution — core whenever the registry exists (X9, 2026-09-07).** `Bounded Context` (`BC-*`) is tagged from `context-registry.md` for every journey, on any project that has one (minted for every project — X3). `Owning Team` (`TEAM-*`) is tagged alongside it when the registry carries team data, and stays "n/a" otherwise. **Fallback (pre-registry artifacts only):** derive via the **AI-POLC handoff** above: the opportunity → epic mapping gives the epic, and the epic's `Bounded Context` / `Owning Team` is inherited (persona → epic → BC/TEAM). If even the fallback finds nothing, flag it loudly (INV-L2-021) rather than silently omitting the tag. AI-DWG uses this to route each team its `ux/` slice. **Design-system tokens and the accessibility baseline stay SHARED across all teams — never team-scoped.**
 
 ---
 

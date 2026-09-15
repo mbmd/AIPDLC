@@ -29,7 +29,7 @@ FLO stays in its courier role: read envelope → resolve owner → hand over add
 
 | Artifact | Writer | FLO's access |
 |----------|--------|--------------|
-| `.governance/drift-register.md` | **GCE only** | **read-only, envelope fields only** (`driftId`, `domainTag`, `status`) |
+| `.governance/drift-register.md` (or, in set mode, `{slug}-management/rollup/drift-rollup.md` — R2) | **GCE only** | **read-only, envelope fields only** (`driftId`, `domainTag`, `status`; plus `team` in set mode) |
 | `.flo/routing-log.md` | **FLO** | read/write (its own audit trail) |
 | package design artifact | that package | none |
 | baseline `vN` + ledger | DWG | none |
@@ -41,6 +41,10 @@ FLO holds **no drift content**. It reads the envelope to know *which package own
 ## Discovery
 
 FLO resolves the drift register via the workspace manifest: `manifest.files.driftRegister` (typically `.governance/drift-register.md`). Same manifest-driven discovery the whole family uses. FLO opens it **read-only**.
+
+**Set-aware discovery (R2).** When the project's `workspaceTopology ∈ {per-team, hybrid}` (recorded on the project's DWG state / set-manifest), `manifest.files.driftRegister` resolves instead to the **Layer-2 roll-up**: `{slug}-management/rollup/drift-rollup.md`, written by AI-GCE's Mode 5 (`ai-gce/ai-gce-rule-details/flows/set-governance.md`). FLO's read is otherwise unchanged — same envelope fields (`driftId`, `domainTag`, `status`), same read-only access, plus one additional field the roll-up carries: `team` (which member the entry originated from). **No FLO logic branches on `workspaceTopology`** beyond this one path substitution — the routing table, the broker directions, and the ownership model below are all identical whether FLO is reading one workspace's register or the set roll-up. FLO still never writes either file (INV-L4-006 unchanged).
+
+**Single workspace is unaffected** — `workspaceTopology: single` (or its absence, for a pre-existing project) resolves `driftRegister` exactly as before, with no `team` field.
 
 ---
 
@@ -76,10 +80,10 @@ FLO:
        - skip entries whose status is not OPEN (or OPEN-ADVISORY if advisory requested)
        - resolve domainTag → package via driftRouting
   3. COLLECT driftIds where resolved package == AI-{PKG}
-  4. Record the brokering event in.flo/routing-log.md
+  4. Record the brokering event in .flo/routing-log.md
        (driftId, domainTag, → AI-{PKG}, timestamp)
   5. RETURN the ADDRESS list to the package:
-       [ { driftId: DRF-003, address: "<register>#DRF-003" },... ]
+       [ { driftId: DRF-003, address: "<register>#DRF-003" }, ... ]
      (NO body, NO evidence, NO elementDescription — pointer only)
 
 Package:
@@ -102,7 +106,7 @@ FLO:
   1. Poll each target package's "digest ready" signal (its own state/output) — read-only
   2. COLLECT the ready items: { driftId, package, dispositionType, address-of-package-output }
      (only items with a completed digest — no matter the disposition type)
-  3. Record the pickup event in.flo/routing-log.md
+  3. Record the pickup event in .flo/routing-log.md
   4. RETURN the ready list (addresses) to DWG
 
 DWG:

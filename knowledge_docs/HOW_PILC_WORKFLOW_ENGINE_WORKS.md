@@ -30,6 +30,12 @@ PROJECT INITIATION PACKAGE (PIP)
    • State file for chain handoff to AI-ADLC (Architecture Design Life Cycle)
 ```
 
+```mermaid
+flowchart LR
+    Req["Raw requirement, any format"] --> Inception["Inception<br/>WHAT is it?"] --> Assessment["Assessment<br/>SHOULD we?"] --> Justification["Justification<br/>WHY invest?"] --> Authorization["Authorization<br/>WHO empowers it?"] --> Planning["Planning<br/>HOW organize?"] --> Mobilization["Mobilization<br/>READY to start"]
+    Mobilization --> PIP["Project Initiation Package:<br/>12+ artifacts, 6 registers,<br/>state file for AI-ADLC"]
+```
+
 ---
 
 ## The Six-Phase Architecture
@@ -95,6 +101,15 @@ Options:
 (c) Reject — return to a previous stage with new direction
 ```
 
+```mermaid
+flowchart TD
+    Stage["Stage N complete"] --> Gate{{"Gate: summary + decisions + registers"}}
+    Gate -->|"(a) Approve"| Next["Proceed to Stage N+1"]
+    Gate -->|"(b) Revise"| Iterate["Provide feedback for iteration"]
+    Gate -->|"(c) Reject"| Back["Return to a previous stage<br/>with new direction"]
+    Iterate --> Gate
+```
+
 The engine NEVER auto-progresses past a gate. This is non-negotiable — it ensures human authority over every governance decision.
 
 ### 4. Multiple Input Modes (Adaptive Intake)
@@ -108,6 +123,15 @@ AI-PILC accepts input in five formats, adapting its behavior per mode:
 | C | Verbal description | Interview mode — ask structured questions to build requirements |
 | D | Brownfield extension | "What exists? What's changing? Extend-vs-replace decision?" |
 | E | AI-ILC (Idea Life Cycle) brief (from predecessor) | Load approved idea as pre-structured input |
+
+```mermaid
+flowchart LR
+    A["A: Structured document<br/>PRD, RFP, spec"] --> Engine["AI-PILC engine"]
+    B["B: Raw document<br/>email, brief, notes"] --> Engine
+    C["C: Verbal description"] --> Engine
+    D["D: Brownfield extension"] --> Engine
+    E["E: AI-ILC brief<br/>(predecessor)"] --> Engine
+```
 
 ### 5. Structured Question Format
 
@@ -195,9 +219,9 @@ AI-PILC is the **first required package** in the AI-* Family chain:
 
 | Document | Location |
 |----------|----------|
-| Core workflow | `ai-pilc/ai-pilc-rules/core-workflow.md` |
-| Process overview | `ai-pilc/ai-pilc-rule-details/common/process-overview.md` |
-| Session continuity | `ai-pilc/ai-pilc-rule-details/common/session-continuity.md` |
-| Family Structure | `FAMILY_STRUCTURE.md` |
+| Core workflow | [`ai-pilc/ai-pilc-rules/core-workflow.md`](../pdlc-packages/ai-pilc/ai-pilc-rules/core-workflow.md) |
+| Process overview | [`ai-pilc/ai-pilc-rule-details/common/process-overview.md`](../pdlc-packages/ai-pilc/ai-pilc-rule-details/common/process-overview.md) |
+| Session continuity | [`ai-pilc/ai-pilc-rule-details/common/session-continuity.md`](../pdlc-packages/ai-pilc/ai-pilc-rule-details/common/session-continuity.md) |
+| Family Structure | [`FAMILY_STRUCTURE.md`](../pdlc-packages/FAMILY_STRUCTURE.md) |
 
 *Knowledge Document | Created: 2026-06-11 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

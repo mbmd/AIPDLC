@@ -32,6 +32,13 @@ PORTFOLIO REGISTER + CROSS-PROJECT PRIORITIZATION
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+```mermaid
+flowchart TD
+    Input["Multiple PIPs, AI-PILC +<br/>Approved Idea Briefs, AI-ILC"] --> Engine["AI-PPM PORTFOLIO ENGINE, 5 phases / 10 stages<br/>INTAKE -> PRIORITIZATION -> AUTHORIZATION -><br/>MONITORING -> OPTIMIZATION"]
+    Engine --> Out["Portfolio register + cross-project prioritization<br/>+ governance decisions + dispatch authorizations"]
+    Out -->|"cross-layer, only via AI-FLO"| Project["Project layer<br/>AI-ADLC / AI-UXD / AI-POLC / AI-DWG / AI-DLC"]
+```
+
 **Hard boundary:** AI-PPM governs the portfolio — it never executes a project. It aggregates downstream data; it never recomputes it. And it never talks to Project-layer packages directly — everything crossing the layer boundary goes through AI-FLO.
 
 ---
@@ -107,6 +114,27 @@ AI-PPM organizes ten stages across five phases. Unlike lifecycle packages that r
 | 9 | Portfolio Rebalancing | When reality changes (new data, new project, crisis, breach), re-rank and produce a Rebalancing Proposal; route back to Stage 5 for any formal decisions |
 | 10 | Project Retirement & Closure | Formally remove a project (Completed / Cancelled / Superseded / Merged); capture actual-vs-planned, benefits status, and portfolio lessons; release capacity |
 
+```mermaid
+flowchart TD
+    subgraph P1["Phase 1: Intake"]
+        S1["1. Portfolio Detection & Init"] --> S2["2. Project Registration"]
+    end
+    subgraph P2["Phase 2: Prioritization & Alignment"]
+        S3["3. Strategic Alignment"] --> S4["4. Cross-Project Prioritization"]
+    end
+    subgraph P3["Phase 3: Authorization & Dispatch"]
+        S5["5. Portfolio Governance Gate"] --> S6["6. Dispatch Authorization"]
+    end
+    subgraph P4["Phase 4: Monitoring & Dashboards"]
+        S7["7. Roll-Up Ingestion"] --> S8["8. Portfolio Health & Dashboards"]
+    end
+    subgraph P5["Phase 5: Optimization"]
+        S9["9. Portfolio Rebalancing"] --> S10["10. Project Retirement & Closure"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5
+    S9 -.->|"routes back for formal decisions"| S5
+```
+
 ---
 
 ## The Continuous Engine Model
@@ -139,6 +167,14 @@ This is the rule that keeps the portfolio decoupled from project execution:
 | PPM reads ILC output | **Direct** | Both in the Portfolio layer — marker read of `ilc-state.md` |
 | PPM dispatches to ADLC / POLC / UXD | **Via FLO** | Portfolio → Project boundary — FLO carries the authorization down |
 | Project packages report to PPM | **Via FLO** | Project → Portfolio boundary — FLO carries roll-up telemetry up |
+
+```mermaid
+flowchart TD
+    PPM["AI-PPM"] -->|"direct marker read"| PILC["AI-PILC output<br/>(same Portfolio layer)"]
+    PPM -->|"direct marker read"| ILC["AI-ILC output<br/>(same Portfolio layer)"]
+    PPM -->|"via AI-FLO only"| Project["AI-ADLC / AI-POLC / AI-UXD<br/>(Project layer)"]
+    Project -->|"via AI-FLO only"| PPM
+```
 
 AI-PPM never reads a Project-layer state file (like `flo-state.md` or a downstream package marker) directly, and Project-layer packages never read `ppm-state.md` directly. The router is the only conduit across the boundary.
 
@@ -190,21 +226,23 @@ A project's internal records stay with that project; the portfolio's records sta
 
 ---
 
-## Seven Opt-In Extensions
+## Seven Extensions, in Three Activation States
 
-The core ten stages cover most portfolios. Seven extensions add depth, activated by user request, portfolio size, or context detection — each is additive (it adds sub-steps to an existing stage, never replacing core behavior):
+The core ten stages cover most portfolios. Seven extensions add depth — each is additive (it adds sub-steps to an existing stage, never replacing core behavior). They are **not all opt-in**: three now activate on their own, and the table says which.
 
-| ID | Extension | Typical Trigger |
-|:--:|-----------|-----------------|
-| E1 | Portfolio Balancing & Visualization | "balance" / portfolio mix / >10 projects |
-| E2 | What-If Scenario Modeling | "what-if" / capacity constraints |
-| E3 | Cross-Project Dependency Mapping | >5 projects / shared components |
-| E4 | Portfolio-Level Capacity & Demand | shared teams / resource contention |
-| E5 | Investment Themes / Strategic Buckets | formal investment categories |
-| E6 | Financial Governance | budget / funding / enterprise context |
-| E7 | Benefits Realization Aggregation | projects completing / ROI tracking |
+| ID | Extension | Activation |
+|:--:|-----------|------------|
+| E1 | Portfolio Balancing & Visualization | **opt-in** — "balance" / portfolio mix / >10 projects |
+| E2 | What-If Scenario Modeling | **opt-in** — "what-if" / capacity constraints |
+| E3 | Cross-Project Dependency Mapping | **automatic when `programProfile: multi-team`**; opt-in otherwise (>5 projects / shared components) |
+| E4 | Portfolio-Level Capacity & Demand | **automatic when `programProfile: multi-team`**; opt-in otherwise (shared teams / resource contention) |
+| E5 | Investment Themes / Strategic Buckets | **opt-in** — formal investment categories |
+| E6 | Financial Governance | **opt-in** — budget / funding / enterprise context |
+| E7 | Benefits Realization Aggregation | **always on** — reads the outcome each epic now carries |
 
-Active extensions are recorded in `ppm-state.md` so they persist across sessions.
+**Why these three changed.** A multi-team programme is, by definition, one whose work has cross-team dependencies and contended capacity — asking whether to track them would be asking whether the thing you already told us about your programme is true, so E3 and E4 simply switch on with the multi-team profile. E7 became core because every epic now carries a measurable outcome, so benefits aggregation always has something real to read; a portfolio with nothing measured yet reports **"not yet measured"**, never "zero benefits" — the two mean very different things and the distinction is kept deliberately.
+
+**A single-team portfolio is unaffected.** Its behaviour is identical to before this change: E3 and E4 stay opt-in on their original size triggers, and nothing new is asked. Active extensions are recorded in `ppm-state.md` so they persist across sessions.
 
 ---
 
@@ -248,10 +286,10 @@ AI-PPM ships a dedicated agent — the **portfolio-governance-agent**, triggered
 
 | Document | Location |
 |----------|----------|
-| How Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How POLC Product Ownership Works | `knowledge_docs/HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How POLC Product Ownership Works | [`knowledge_docs/HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md`](HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-13 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

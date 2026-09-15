@@ -119,4 +119,4 @@ Validates that the UX Design Package (UXP) maintains internal consistency, trace
 
 - **Design QA Framework** (`12_Design_QA_Framework.md`) — for implementation drift; this agent checks the *spec itself*
 - **AI-TGE** (`TGV__`) — for test coverage governance; complementary domain
-- **AI-GCE** (`SQC__`) — for steering quality; different scope (steering files vs. UXP artifacts)
+- **AI-GCE** (`SQC__`) — for steering quality; different scope (rule files vs. UXP artifacts)

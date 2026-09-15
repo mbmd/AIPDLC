@@ -101,7 +101,7 @@ No package auto-progresses. Every stage has a gate. The human makes decisions; t
 Each package works independently:
 - Have requirements but no charter? Start with AI-PILC.
 - Already have architecture docs from another process? Feed them to AI-DWG directly.
-- Already have a workspace with steering files? Run AI-GCE to add compliance.
+- Already have a workspace with rule files? Run AI-GCE to add compliance.
 
 The chain is the optimal path. But each link stands alone.
 
@@ -150,19 +150,11 @@ Reconciliation modes (AI-DWG, AI-GCE) detect and preserve team customizations. R
 
 ## The Economics
 
-Traditional approach:
-- 2-4 weeks: Project initiation and governance setup
-- 2-6 weeks: Architecture documentation
-- 1-2 weeks: Workspace setup, coding standards, CI/CD config
-- Ongoing: Manual compliance reviews, code review enforcement, wiki maintenance
+Traditional approach: project initiation and governance setup, then architecture documentation, then workspace setup, coding standards, and CI/CD configuration are each a manual drafting exercise — spreadsheet wrangling, multiple review rounds, hand-maintained wikis — repeated fresh on every project, followed by ongoing manual compliance reviews and code-review enforcement that depend on whoever happens to be paying attention that week.
 
-With the AI-* PDLC (Product Development Life Cycle) Family:
-- 1-3 days: AI-PILC produces a complete Project Initiation Package
-- 2-5 days: AI-ADLC produces a comprehensive Architecture Package
-- Minutes: AI-DWG generates the entire workspace
-- Minutes: AI-GCE derives the entire compliance layer
+With the AI-* PDLC (Product Development Life Cycle) Family: AI-PILC produces a complete Project Initiation Package and AI-ADLC a comprehensive Architecture Package through structured, gated sessions rather than blank-page drafting; AI-DWG then generates the entire workspace and AI-GCE derives the entire compliance layer directly from those same decisions, rather than as a second, separately authored pass.
 
-The saving isn't just time. It's consistency, traceability, and zero drift between what was decided and what gets enforced.
+No duration or cost figure is asserted here — see [What This Family Does Not Do](../README.md#what-this-family-does-not-do): "its economics are unmeasured" until an instrumented programme reports. What this family is designed to change is consistency, traceability, and zero drift between what was decided and what gets enforced — every governance artifact derives from the same recorded decision instead of being redrafted by hand each time.
 
 ---
 
@@ -189,12 +181,9 @@ Each package includes platform-specific installation instructions for Kiro, Amaz
 
 ## License
 
-**Apache License 2.0 with Attribution Addendum.** Free to use for personal, commercial, educational, and organizational purposes. Modify and distribute freely. One requirement:
+**Apache License 2.0.** Free to use for personal, commercial, educational, and organizational purposes. Modify and distribute freely. Redistributions keep the copyright and attribution notices in `NOTICE` (Apache 2.0 Section 4(d)); a visible *Built with AIFLC* credit is welcome and voluntary.
 
-> Any distributed product substantially based on this work must include:
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
-
-See [LICENSE](../LICENSE), [NOTICE](../NOTICE), and [LICENSING_FAQ](../LICENSING_FAQ.md) for full details.
+See [LICENSE](../LICENSE), [NOTICE](../NOTICE), [TRADEMARK_POLICY](../TRADEMARK_POLICY.md), and [LICENSING_FAQ](../LICENSING_FAQ.md) for full details.
 
 **Copyright:** © 2026 Mohammad Maheri
 

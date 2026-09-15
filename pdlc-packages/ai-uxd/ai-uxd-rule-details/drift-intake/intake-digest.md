@@ -66,13 +66,16 @@ Write the disposition to AI-UXD's OWN artifacts, then signal readiness:
 | Disposition | UXD writes (own artifacts) | Then |
 |-------------|-----------------------------|------|
 | Conform | Note the restore expectation against the token/component/baseline (element unchanged) | emit `digest-ready` (type: conform) |
-| Amend | Update the design system / design tokens / component inventory / IA / theming spec + note the change in `uxd-state.md` | emit `digest-ready` (type: amend, `changedElement` + rationale) |
+| Amend | Update the design system / design tokens / component inventory / IA / theming spec + note the change in `uxd-state.md` | emit `digest-ready` (type: amend, `changedElement` + rationale + `cause`) |
 | Waive | Record the waiver (owner + future expiry + scope [+ a11y risk note]) in `uxd-state.md` | emit `digest-ready` (type: waive, owner+expiry+scope) |
+
+**Every Amend disposition classifies its `cause`** (§21.3, A6) — required, one of: `design-wrong` \| `world-moved` \| `requirement-changed`. DWG carries it into the baseline's `dispositionLedger`; GCE copies it into the register's closed entry. Only `design-wrong` counts against the upfront design in the Amend-rate metric.
 
 ```yaml
 digest-ready:                 # in uxd-state.md (UXD's own state)
   - driftId: DRF-021
     dispositionType: amend
+    cause: design-wrong        # design-wrong | world-moved | requirement-changed — required on every amend
     outputAddress: "uxd-state.md#DRF-021"   # where DWG reads the disposition payload
     readyAt: {ISO}
 ```

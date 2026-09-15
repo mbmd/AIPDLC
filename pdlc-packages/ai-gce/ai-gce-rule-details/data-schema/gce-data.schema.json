@@ -26,6 +26,52 @@
         "agents":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"agent":{"type":"string"},"type":{"type":["string","null"]},"trigger":{"type":["string","null"]},"tier":{"type":["integer","null"]},"status":{"type":["string","null"]}}}},
         "lastAuditScore":{"type":["number","null"]},
         "lastAuditRating":{"type":["string","null"]},
+        "driftDispositions":{"type":["object","null"],"description":"Amend/Conform/Waive counts by domain, from.governance/drift-register.md CLOSED + WAIVED entries (A6, §21.3). null if the register has no closed/waived entries yet.","properties":{
+          "byDomain":{"type":"array","items":{"type":"object","properties":{
+            "domainTag":{"type":"string","description":"architecture | data | infrastructure | ux | product"},
+            "conform":{"type":"integer","minimum":0},
+            "amend":{"type":"integer","minimum":0},
+            "waive":{"type":"integer","minimum":0},
+            "retire":{"type":"integer","minimum":0},
+            "amendByCause":{"type":"object","properties":{"designWrong":{"type":"integer","minimum":0},"worldMoved":{"type":"integer","minimum":0},"requirementChanged":{"type":"integer","minimum":0}}},
+            "medianTimeToAmendDays":{"type":["number","null"],"description":"Median of timeToAmend across this domain's amend entries; null if no amend entries"}
+          }}},
+          "totals":{"type":["object","null"],"properties":{"conform":{"type":"integer"},"amend":{"type":"integer"},"waive":{"type":"integer"},"retire":{"type":"integer"}}}
+        }},
+        "setHealth":{"type":["object","null"],"description":"Set-level health counted at Gather from this engine's own Mode 5 rollup/ artifacts (design mechanisms R4/R6/R8, §21.3). null in a single-workspace project AND null when Mode 5 has never run — never a zeroed object, so 'not a set' stays distinguishable from '0% fresh'. Every ratio excludes unmeasurable members from BOTH halves and reports the exclusion in its companion 'unmeasured' count (INV-L2-021 loud degradation, INV-L2-025 coverage).","properties":{
+          "guardrailFreshness":{"type":["object","null"],"description":"Members carrying the current canonical guardrailVersion. Target 100% at every Mode 5 pass.","properties":{
+            "current":{"type":"integer","minimum":0,"description":"Members whose stamp equals the canonical version"},
+            "measured":{"type":"integer","minimum":0,"description":"Members that produced a readable guardrail stamp — the denominator"},
+            "unmeasured":{"type":"integer","minimum":0,"description":"Members reporting unmeasurable: no-stamp (the sync never ran there). Excluded from BOTH halves — a control-plane setup omission is not a staleness figure"}
+          }},
+          "seededSectionsPresentActive":{"type":["object","null"],"description":"Seeded memory headings still present AND status: active. Target 100%. A deprecated heading counts as NOT present-active — it reads as covered while binding nobody.","properties":{
+            "presentActive":{"type":"integer","minimum":0},
+            "measured":{"type":"integer","minimum":0,"description":"Seeded headings across members that produced an emission record — the denominator"},
+            "missing":{"type":"integer","minimum":0},
+            "deprecated":{"type":"integer","minimum":0},
+            "unmeasured":{"type":"integer","minimum":0,"description":"Headings on members reporting no-emission-record. Excluded from both halves"}
+          }},
+          "lessonsPromotedOverHarvested":{"type":["object","null"],"description":"Harvested learnings that became something the system enforces. DELIBERATELY HAS NO TARGET: promotion is a human decision requiring a durable home (R8), and a ratio to hit turns it into quota-filling — the fastest way to raise it is to promote learnings that should have stayed team-local, growing the canonical guardrail set, which is the cognitive-load failure the scope ladder prevents (TT-04). A trend to read, not a number to move.","properties":{
+            "promoted":{"type":"integer","minimum":0},
+            "harvested":{"type":"integer","minimum":0,"description":"The denominator — learnings read from members that produced recognisable dated entries"},
+            "declined":{"type":"integer","minimum":0},
+            "candidate":{"type":"integer","minimum":0,"description":"Flagged by the >=2-member rule and awaiting a human decision — never an approval"},
+            "unmeasured":{"type":"integer","minimum":0,"description":"Members reporting format-unrecognised (zero dated entries recognised where some were expected). Excluded from both halves — 'could not read' is never counted as 'nothing to read'"}
+          }}
+        }},
+        "coverageSummary":{"type":["object","null"],"description":"What the last drift scan actually MEASURED — not what it found. Read from `.governance/drift-coverage.md`'s Scan Summary table (the artifact itself is `templates/coverage-report.md`). null when no scan has ever run — never a zeroed object, so 'never scanned' stays distinguishable from 'scanned and measured nothing' (INV-L2-021 loud degradation, INV-L2-025 coverage). Counts only, never a pre-divided percentage: the renderer divides so the denominator stays visible and re-derivable, the same rule driftDispositions follows.","properties":{
+          "governedElements":{"type":"integer","minimum":0,"description":"Governed elements in the baseline — the denominator"},
+          "measured":{"type":"integer","minimum":0,"description":"Elements the scan returned a pass or a fail for"},
+          "unmeasured":{"type":"integer","minimum":0,"description":"Elements returning `unmeasurable`. Reported beside the denominator, never folded into it — for these elements an absent finding is an absence of MEASUREMENT, not an absence of drift"},
+          "scripted":{"type":"integer","minimum":0,"description":"Elements computed by the shipped comparator scripts (F1) — reproducible without a model"},
+          "llmAssessed":{"type":"integer","minimum":0,"description":"Elements assessed rather than computed ON PURPOSE: acceptance-criteria, security-pattern, nfr-threshold, outcome. A low number here is not a coverage gap"},
+          "fidelity":{"type":"string","enum":["full","degraded","unknown"],"description":"Mirrors the report's Coverage fidelity banner. 'unknown' means coverage itself was not assessed for this scan, which is reported AS degraded rather than passed over silently"},
+          "findingsHard":{"type":"integer","minimum":0},
+          "findingsAdvisory":{"type":"integer","minimum":0},
+          "scanMode":{"type":["string","null"],"enum":["quick","standard","deep",null],"description":"The DFT__ scan depth these figures came from. A quick scan measuring less than a deep one is expected, not drift — so the mode travels with the numbers"},
+          "baselineVersion":{"type":["string","null"],"description":"Baseline the scan ran against, so a coverage figure can be tied to what it covered"},
+          "scannedOn":{"type":["string","null"],"format":"date-time","description":"When the scan ran. A stale date is precisely why every scorecard number carries its source date"}
+        }},
         "aiLens":{"type":["object","null"],"description":"AI-LENS fields (AI_LENS_PROTOCOL §6.2 — AI-GCE contract). Present when AIG__ agent has produced governance results.","properties":{
           "aiFeatures":{"type":"array","description":"Per-feature AI governance results from the AIG__ agent.","items":{"type":"object","properties":{
             "aiFeatureId":{"type":"string","description":"Stable thread identifier (AIF-{NNN})"},

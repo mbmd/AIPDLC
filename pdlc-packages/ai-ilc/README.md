@@ -226,11 +226,11 @@ An AI assistant can install AI-ILC by parsing and executing the block below. All
 ```yaml
 # AIFLC INSTALL MANIFEST — AI-ILC
 package: AI-ILC
-family: pdlc                       # package home:.aiflc/pdlc/
+family: pdlc                       # package home: .aiflc/pdlc/
 version: 1.0.0
 runtime: none                      # pure Markdown; no deps, no build
 source_root: pdlc-packages/        # clone root of the AIPDLC repo
-activation_phrase: "Using AI-ILC, evaluate this idea:..."
+activation_phrase: "Using AI-ILC, evaluate this idea: ..."
 trigger_key: "_ILC_"               # universal explicit key (recognized by the orchestrator on any platform); or use activation_phrase
 status_key: "_ACTIVE_"             # reports which package is currently active
 depends_on: []                     # standalone-capable; it is the chain's front door
@@ -241,26 +241,26 @@ output_marker: ilc-state.md
 output_dir: pdlc-ws/ideas/         # created under the workspace-root pdlc-ws/
 copy:
   - from: ai-ilc/ai-ilc-rules
-    to:.aiflc/pdlc/ai-ilc-rules
+    to: .aiflc/pdlc/ai-ilc-rules
   - from: ai-ilc/ai-ilc-rule-details
-    to:.aiflc/pdlc/ai-ilc-rule-details
+    to: .aiflc/pdlc/ai-ilc-rule-details
 orchestrator:
   source: session-orchestrator.md            # the ONLY always-loaded file
   source_claude: session-orchestrator.claude.md   # use this source for claude-code
   slot:
-    kiro:.kiro/steering/session-orchestrator-pdlc.md
-    amazonq:.amazonq/rules/pdlc/session-orchestrator.md
-    cursor:.cursor/rules/pdlc-session-orchestrator.mdc   # + frontmatter alwaysApply: true
-    cline:.clinerules/pdlc-session-orchestrator.md
+    kiro: .kiro/steering/session-orchestrator-pdlc.md
+    amazonq: .amazonq/rules/pdlc/session-orchestrator.md
+    cursor: .cursor/rules/pdlc-session-orchestrator.mdc   # + frontmatter alwaysApply: true
+    cline: .clinerules/pdlc-session-orchestrator.md
     claude-code: CLAUDE_PDLC_ORCHESTRATOR.md              # import from root CLAUDE.md
-    copilot:.github/copilot-instructions-pdlc-orchestrator.md
+    copilot: .github/copilot-instructions-pdlc-orchestrator.md
     codex: AGENTS.md
     vscode: AGENTS.md
-core_entry:.aiflc/pdlc/ai-ilc-rules/core-workflow.md     # orchestrator Reads this on activation
-rule_details_home:.aiflc/pdlc/ai-ilc-rule-details/       # core resolves these on demand
+core_entry: .aiflc/pdlc/ai-ilc-rules/core-workflow.md     # orchestrator Reads this on activation
+rule_details_home: .aiflc/pdlc/ai-ilc-rule-details/       # core resolves these on demand
 verify:
-  - path_exists:.aiflc/pdlc/ai-ilc-rules/core-workflow.md
-  - path_exists:.aiflc/pdlc/ai-ilc-rule-details/
+  - path_exists: .aiflc/pdlc/ai-ilc-rules/core-workflow.md
+  - path_exists: .aiflc/pdlc/ai-ilc-rule-details/
   - orchestrator_present_in_platform_slot: true
   - action: 'say "Using AI-ILC, evaluate this idea" and expect the AI-ILC welcome message'
 ```
@@ -292,7 +292,7 @@ For the full per-platform walkthrough (including limitations and workarounds), s
 ```
 ai-ilc/
 ├── README.md                           ← This file
-├── LICENSE                             ← Apache 2.0 with Attribution
+├── LICENSE                             ← Apache 2.0
 ├── PLAN.md                             ← Design rationale + build summary
 ├── ai-ilc-rules/
 │   └── core-workflow.md                ← Master dispatcher — the heart (read on demand by the orchestrator)
@@ -409,17 +409,14 @@ Deep-dive knowledge documents for this package (in the family repo under `knowle
 
 ## License
 
-**Apache License 2.0 with Attribution Addendum**
+**Apache License 2.0**
 
 - **Free to use:** Personal, commercial, educational, and organizational use — all permitted
 - **Modify and distribute:** Create derivative works, redistribute, sublicense — all permitted
-- **Attribution required:** Any distributed product substantially based on this work must include:
-
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
-
+- **Keep the notices:** Redistributions retain the copyright and attribution notices in `NOTICE` (Apache 2.0 Section 4(d))
 - **No warranty:** Provided "AS IS" without warranties of any kind
 
-See `LICENSE` and `NOTICE` in this directory for full terms.
+A visible *Built with AIFLC* credit is welcome and voluntary — see `TRADEMARK_POLICY.md` at the family root. See `LICENSE` and `NOTICE` in this directory for full terms.
 
 **Copyright:** © 2026 Mohammad Maheri
 

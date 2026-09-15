@@ -22,7 +22,7 @@ This guide explains WHEN to call each governance agent, WHAT happens if you don'
 | `SDC__` | Session Discipline | Start of every AI session | Vibe coding, no spec-before-code |
 | `SGV__` | Sprint Governance | Sprint boundary (start/end) | Sprint goals untracked, retro actions lost |
 | `CRV__` | Code Review | Before approving any PR | Review quality unverified, role isolation bypassed |
-| `SQC__` | Steering Quality | After editing any steering file | Stale/contradictory steering, wrong hook patterns |
+| `SQC__` | Steering Quality | After editing any rule file | Stale/contradictory steering, wrong hook patterns |
 | `CMG__` | Change Management | Before any release/deployment | Untested changes reach production |
 | `DOD__` | Definition of Done | Before marking any task "complete" | Incomplete work passes as done |
 

@@ -17,13 +17,13 @@ This stage produces the **state file** (`tge-state.md`) and determines the opera
 
 **Step 0 — read the discovery contract:**
 ```
-1. Locate.governance/workspace-manifest.yaml (primary marker)
+1. Locate .governance/workspace-manifest.yaml (primary marker)
 2. Resolve by semantic role:
-   - manifest.paths.rules      → canonical rules/ (NOT the.kiro/steering/ adapter)
+   - manifest.paths.rules      → canonical rules/ (NOT the .kiro/steering/ adapter)
    - manifest.paths.backlog    → stories/ACs (honor manifest.storyStyle: ears/invest/…)
    - manifest.paths.architecture → AP-derived reference
    - manifest.platformTargets  → how TGE renders its OWN agents (P2)
-   - manifest.governance.*     → where TGE writes (.governance/test/,.governance/agents/, engine)
+   - manifest.governance.*     → where TGE writes (.governance/test/, .governance/agents/, engine)
    - manifest.clusters         → skip absent inputs
 3. No manifest → legacy fallback: scan rules/ + adlc-state.md/aidlc-docs + warn "legacy workspace"
 ```

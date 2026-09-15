@@ -57,6 +57,9 @@ storyStyle: {ears | invest | job-story | freestyle | hybrid}
 platformTargets: [kiro, claude-code]
 generatedOn: {ISO-timestamp}
 buildProfile: {spec-driven | aidlc | freestyle}   # ACTIVE — build discipline (self-describing); OMITTED for manual/AI-assisted → GCE uses its Standard mode. NOT the timing multiplier (that stays on the POLC planning surface)
+programProfile: {single-team | multi-team}        # ACTIVE, always explicit — projected from the peer state file (pilc-state.md/polc-state.md/adlc-state.md), never derived by DWG itself
+programType: {build | cots | brownfield | regulated | data-ml | saas-platform | migration}   # ACTIVE — projected from the peer state file; default build
+gatePolicy: {full | risk-tiered}                  # ACTIVE — projected from the peer state file / spine mirror; default full
 
 # ─── Workspace-Set Membership (present ONLY in a multi-workspace / per-team generation) ───
 # Back-pointer to the Layer-2 control plane. Omitted entirely for a single workspace.
@@ -126,7 +129,7 @@ governance:
   # ─── Provisioned Companions (populated by mapping/companion-bootstrap.md) ───
   # Present only when Config Gate Q3 ≠ No. Records which companion engines
   # DWG placed into .governance/engine/ and for which platform targets.
-  # Consumed by UPG__ (version staleness detection) and uninstall. [OI-204]
+  # Consumed by UPG__ (version staleness detection) and uninstall.
   provisioned:                         # omit entirely if Q3 = No
     - package: ai-gce                  # omit row if GCE not placed
       version: "{from core front-matter}"
@@ -171,15 +174,21 @@ The `adapters:` block lists ONLY the platforms selected at Config Gate Q2. Multi
 ### Rule 7: Set Membership Only in Multi-Workspace Generation
 Include the `setMembership:` block ONLY when `workspaceTopology ∈ {per-team, hybrid}` (Config Gate Q4). It back-points each L3 per-team workspace to its team (`TEAM-*`) and to the Layer-2 `workspace-set-manifest.yaml`. **Omit entirely for a single workspace** (backward-compatible — today's manifest is unchanged). The set-manifest itself is a Layer-2 artifact (`baseline/workspace-set-manifest-generation.md`), never written inside an L3 workspace.
 
+### Rule 8: `programProfile` / `programType` / `gatePolicy` — Always Explicit, Never Derived Here
+Project all three fields **verbatim** from the peer state file (`pilc-state.md` or `polc-state.md`, and `adlc-state.md` when ADLC ran — read whichever is present and authoritative per `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`). DWG is a **reader**, not the originator or the derivation authority for any of the three — it never asks the user and never runs the Stage-5 derivation itself (that is AI-ADLC's job, Step 8d). Unlike `buildProfile` (omitted when inapplicable), **always write `programProfile` explicitly** — including `single-team` — so Layer-3 consumers (AI-GCE Mode 5, AI-PPM, AI-TGE) never have to infer absence-means-default; `programType` and `gatePolicy` follow the same explicit-write rule. On reconciliation (Mode 2), re-read the peer state file each time — a profile that moved from `single-team` to `multi-team` upstream must be re-projected on the next generation, not frozen at first-generation values.
+
+**`handoffMode` is deliberately NOT projected here.** The fifth shared parameter (`OUTPUT_AND_STATE_CONTRACT.md` §10.1) governs whether AI-FLO executes the hand-off between Layer-2 lifecycle packages; the Layer-3 engines this manifest serves (AI-GCE, AI-TGE) activate inside the generated workspace and never hand off through FLO, so a `handoffMode` field here would have no reader. Writing it would be a field that exists only to be ignored — the opposite of Rule 4 (conditional generation, no bloat). If a future Layer-3 consumer needs it, add it to this rule with that consumer named.
+
 ---
 
 ## Consumer Contract (How Downstream Reads It)
 
 | Consumer | Reads | For |
 |----------|-------|-----|
-| **AI-GCE** | `paths.rules`, `files.*`, `clusters`, `platformTargets`, `storyStyle`, `buildProfile` | Discover rules to derive compliance; select enforcement mechanism per platform; select drift-detection depth + gate cadence per `buildProfile` (omitted → Standard mode) |
-| **AI-TGE** | `paths.backlog`, `files.userStories`, `storyStyle` | Find stories/ACs to derive tests; know the AC format |
+| **AI-GCE** | `paths.rules`, `files.*`, `clusters`, `platformTargets`, `storyStyle`, `buildProfile`, `programProfile`, `programType`, `gatePolicy` | Discover rules to derive compliance; select enforcement mechanism per platform; select drift-detection depth + gate cadence per `buildProfile` (omitted → Standard mode); select Set Governance Mode 5 vs standard L3 enforcement per `programProfile`; apply the recorded `gatePolicy` at its own gate steps |
+| **AI-TGE** | `paths.backlog`, `files.userStories`, `storyStyle`, `programProfile` | Find stories/ACs to derive tests; know the AC format; scope seam tests when `programProfile: multi-team` |
 | **AI-FLO** | `files.driftRegister`, `paths.*` | Track position, route drift |
+| **AI-PPM** | `programProfile`, `programType` | Cross-project portfolio rollup, program-type-aware capacity views |
 | **Future pkg** | any semantic key | Discover without coordination |
 
 **Backward compatibility:** if a consumer finds NO manifest (legacy pre-manifest workspace), it falls back to a legacy hardcoded scan + warns "legacy workspace — no manifest found." (Implemented consumer-side in GCE P5.5 / TGE P5.6.)
@@ -203,6 +212,7 @@ Include the `setMembership:` block ONLY when `workspaceTopology ∈ {per-team, h
 - [ ] `DO NOT EDIT MANUALLY` header present
 - [ ] Only existing clusters/files listed (absent ones omitted)
 - [ ] `storyStyle` + `platformTargets` populated; `buildProfile` set when a build discipline applies (`spec-driven`/`aidlc`/`freestyle`), omitted otherwise (→ GCE Standard mode)
+- `programProfile` + `programType` + `gatePolicy` present and explicit (never omitted, including `programProfile: single-team`), projected verbatim from the peer state file — not asked, not derived by DWG (Rule 8)
 - [ ] `adapters:` lists only selected platforms
 - [ ] `clusters:` flags accurate
 - [ ] Regenerated on re-baseline with bumped `baselineVersion`

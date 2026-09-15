@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Defines HOW AI-GCE detects which steering files changed and maps those changes to affected rules and hooks. This is the entry point for Mode 2 (Re-Derivation).
+Defines HOW AI-GCE detects which rule files changed and maps those changes to affected rules and hooks. This is the entry point for Mode 2 (Re-Derivation).
 
 ---
 
@@ -12,14 +12,14 @@ Defines HOW AI-GCE detects which steering files changed and maps those changes t
 During THIS activity, ALSO adopt the mindset of an **Automation Engineer**. This does NOT replace your primary role (Compliance Officer + Platform Engineer + AI-DLC Engineer) — it ADDS a thinking dimension.
 
 ### Behavioral Shifts
-- Think in change propagation: one steering file change can cascade to multiple rules, hooks, and supporting artifacts
+- Think in change propagation: one rule file change can cascade to multiple rules, hooks, and supporting artifacts
 - Use the most reliable detection method available: AI-DWG signal > user specification > timestamp fallback
-- Map impact precisely: every changed steering file has a known set of affected artifacts (use the mapping table)
+- Map impact precisely: every changed rule file has a known set of affected artifacts (use the mapping table)
 - Consider special cases: tech-stack changes affect ALL hooks (pattern update), new conditional files trigger generation
 - Always present impact analysis to user before executing — re-derivation is a controlled change, not an automatic reaction
 
 ### Anti-Patterns for This Activity
-- Do NOT re-derive ALL rules when only one steering file changed (selective, not full regeneration)
+- Do NOT re-derive ALL rules when only one rule file changed (selective, not full regeneration)
 - Do NOT skip the impact report — users must understand what will change before it changes
 - Do NOT treat a framework switch (NestJS → Django) as a simple re-derivation — recommend Mode 1 full regeneration
 
@@ -86,7 +86,7 @@ If no signal and user doesn't specify:
 
 ### Full Mapping Table
 
-| Steering File Changed | Affected Rule Files | Affected Hooks | Rationale |
+| Rule File Changed | Affected Rule Files | Affected Hooks | Rationale |
 |----------------------|--------------------:|----------------|-----------|
 | `workspace-rules.md` | architecture-compliance.md | post-task-governance.json | Golden rules changed |
 | `architecture-principles.md` | architecture-compliance.md | post-task-governance.json | Principles changed |
@@ -134,7 +134,7 @@ tech-stack.md changed (e.g., NestJS → Django)
 
 ## Special Case: New Conditional File Appears
 
-When a conditional steering file is CREATED (didn't exist before):
+When a conditional rule file is CREATED (didn't exist before):
 
 ```
 NEW: multi-tenancy.md created
@@ -150,7 +150,7 @@ NEW: multi-tenancy.md created
 
 ## Special Case: Conditional File Removed
 
-When a conditional steering file is DELETED:
+When a conditional rule file is DELETED:
 
 ```
 REMOVED: multi-tenancy.md deleted
@@ -172,7 +172,7 @@ Before re-generating, present the impact analysis to the user:
 ```
 🔄 RE-DERIVATION IMPACT ANALYSIS
 
-Changed steering files detected: {n}
+Changed rule files detected: {n}
   • {file 1} (modified {date})
   • {file 2} (modified {date})
 

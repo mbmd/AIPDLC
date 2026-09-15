@@ -137,37 +137,9 @@ A good output with this extension sounds like:
 
 ---
 
-### Rule DDD-07: Anti-Corruption Layer (ACL) at Context Boundaries
+### Rules DDD-07 and DDD-08 — moved to core (2026-09-07)
 
-**Statement:** Every integration point between bounded contexts (or with external systems) must have an Anti-Corruption Layer that translates external models into the local domain model. No foreign model concepts leak into the core domain.
-
-**Verification:**
-- [ ] ACL is defined at every bounded context boundary
-- [ ] External models are translated to internal ubiquitous language at the boundary
-- [ ] No external system's data structures appear in the core domain layer
-- [ ] ACL failures are handled gracefully (circuit breaker, fallback)
-- [ ] Translation logic is co-located with the boundary, not scattered
-
-**Anti-Pattern:** Importing external system DTOs directly into the domain layer, coupling the domain model to external contracts and breaking it when external systems change.
-
-**ADR Trigger:** Yes — When deciding on the relationship type between contexts (conformist, ACL, shared kernel, open host).
-
----
-
-### Rule DDD-08: Bounded Context Relationship Map
-
-**Statement:** All bounded context relationships must be documented with their integration pattern: Shared Kernel, Customer-Supplier, Conformist, Anti-Corruption Layer, Open Host Service, or Published Language.
-
-**Verification:**
-- [ ] A context map exists showing all bounded contexts and their relationships
-- [ ] Each relationship has a named pattern (from DDD strategic patterns)
-- [ ] Data flow direction is documented (upstream/downstream)
-- [ ] Team ownership per context is identified
-- [ ] Integration contracts (APIs, events) are documented per relationship
-
-**Anti-Pattern:** Treating all context relationships the same way, or having undocumented implicit coupling between contexts that surfaces only at runtime.
-
-**ADR Trigger:** Yes — When the relationship type between two specific contexts is decided (especially Shared Kernel, which couples release cycles).
+**DDD-07 (Anti-Corruption Layer at Context Boundaries)** and **DDD-08 (Bounded Context Relationship Map)** moved to `decomposition/ddd-strategic.md`, content unchanged, IDs unchanged. Context relationships are core to any project with 2+ bounded contexts — they no longer require opting into tactical DDD (aggregates, value objects, repositories). Any existing ADR or drift reference to DDD-07/DDD-08 still resolves; only the source file changed. See `ddd-strategic.md` for the current rule text, verification, and ADR trigger, and for the new sibling rule **DDD-13** (Per-Context Glossary).
 
 ---
 
@@ -207,10 +179,9 @@ A good output with this extension sounds like:
 
 ### Rule DDD-11: Ubiquitous Language Enforcement
 
-**Statement:** All code artifacts (classes, methods, events, commands) within a bounded context must use the ubiquitous language of that context. No technical jargon or external system terminology in the domain layer.
+**Statement:** All code artifacts (classes, methods, events, commands) within a bounded context must use the ubiquitous language of that context. No technical jargon or external system terminology in the domain layer. (The glossary document itself — that one must exist per context — is Rule DDD-13 in `decomposition/ddd-strategic.md`, a core obligation independent of this extension; this rule is about code *conforming* to it.)
 
 **Verification:**
-- [ ] A glossary/ubiquitous language dictionary exists per bounded context
 - [ ] Class names, method names, and event names match the language of domain experts
 - [ ] No database terminology (rows, tables) or infrastructure terminology in domain code
 - [ ] Language is consistent across code, documentation, and conversation
@@ -246,11 +217,10 @@ Before completing a stage with DDD rules active, verify:
 - [ ] All aggregates have defined boundaries and documented invariants
 - [ ] Domain event catalog is complete and follows naming conventions
 - [ ] Value objects vs. entities are explicitly classified
-- [ ] Anti-Corruption Layers exist at all context boundaries
-- [ ] Context map with relationship patterns is documented
-- [ ] Ubiquitous language glossary is current
+- [ ] Ubiquitous language is enforced in code artifacts (naming, no leaked infrastructure terms — DDD-11; the glossary document itself is DDD-13 in `ddd-strategic.md`)
 - [ ] Domain events vs. integration events are separated
 - [ ] Repository interfaces align with aggregate boundaries
+- [ ] **If 2+ bounded contexts exist:** `ddd-strategic.md`'s own checklist (context relationships named, ACLs cited, glossaries linked) is also satisfied — that file's activation does not depend on this extension being opted in
 
 ---
 
@@ -260,9 +230,9 @@ Before completing a stage with DDD rules active, verify:
 |------|-------------------|
 | DDD-01 | Aggregate boundary is non-obvious or contested |
 | DDD-03 | Choosing eventual consistency over immediate consistency |
-| DDD-07 | Deciding relationship type between bounded contexts |
-| DDD-08 | Selecting context relationship pattern (especially Shared Kernel) |
 | DDD-12 | Deciding on domain vs. integration event separation model |
+
+> DDD-07 and DDD-08's ADR triggers moved with them to `decomposition/ddd-strategic.md` — see that file's own summary table.
 
 ---
 
@@ -294,14 +264,4 @@ Before completing a stage with DDD rules active, verify:
 **Concurrency Strategy:** {Optimistic / Pessimistic / Event-sourced}
 ```
 
-### Context Map Entry
-
-```
-## {Context A} ←→ {Context B}
-
-**Relationship Type:** {ACL / Shared Kernel / Customer-Supplier / Conformist / Open Host / Published Language}
-**Upstream:** {Context}
-**Downstream:** {Context}
-**Integration Mechanism:** {Sync API / Async Events / Shared DB}
-**Translation Required:** {Yes/No — describe if yes}
-```
+> The **Context Map Entry** template moved to `decomposition/ddd-strategic.md` with DDD-08.

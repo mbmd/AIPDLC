@@ -15,7 +15,7 @@ EXTENSION ACTIVATED (AI-ADLC Stage X)
     │       │
     │       └── AI-DWG reads enabled extensions
     │               │
-    │               ├── CONDITIONAL GENERATION triggered (new steering files)
+    │               ├── CONDITIONAL GENERATION triggered (new rule files)
     │               │
     │               └── EXISTING steering ENRICHED (rules added to existing files)
     │                       │
@@ -24,6 +24,18 @@ EXTENSION ACTIVATED (AI-ADLC Stage X)
     │                               └── ENFORCEMENT includes extension constraints
     │
     └── NET EFFECT: Extension adds steering → steering adds rules → rules add enforcement
+```
+
+```mermaid
+flowchart TD
+    Ext["Extension activated<br/>AI-ADLC Stage X"] --> State["adlc-state.md updated:<br/>Enabled Extensions: DDD Tactical"]
+    State --> AP["AP enriched with<br/>extension-specific artifacts"]
+    AP --> DWG["AI-DWG reads enabled extensions"]
+    DWG --> Cond["Conditional generation triggered<br/>new rule files"]
+    DWG --> Enrich["Existing steering enriched<br/>rules added to existing files"]
+    Cond --> GCE["AI-GCE derives additional<br/>rules + hooks"]
+    Enrich --> GCE
+    GCE --> Enforce["Enforcement includes<br/>extension constraints"]
 ```
 
 ---
@@ -43,7 +55,7 @@ EXTENSION ACTIVATED (AI-ADLC Stage X)
 
 ## Conditional Generation Overrides
 
-Extensions can FORCE generation of steering files that would otherwise be conditional:
+Extensions can FORCE generation of rule files that would otherwise be conditional:
 
 | Normal Trigger | Extension Override |
 |---------------|-------------------|
@@ -76,8 +88,8 @@ If an extension is activated AFTER AI-DWG already generated the workspace:
 
 2. AI-DWG Mode 4 (Extension Enrichment):
    ├── Reads updated adlc-state.md → sees new extension
-   ├── Generates new conditional steering files
-   ├── Enriches existing steering files (adds extension rules)
+   ├── Generates new conditional rule files
+   ├── Enriches existing rule files (adds extension rules)
    └── Signals AI-GCE: steering-files-updated
 
 3. AI-GCE re-derivation:
@@ -90,6 +102,13 @@ If an extension is activated AFTER AI-DWG already generated the workspace:
    (grace period recommended for new extension rules)
 ```
 
+```mermaid
+flowchart TD
+    S1["1. AI-ADLC: extension activated,<br/>adlc-state.md updated"] --> S2["2. AI-DWG Mode 4:<br/>generates new files, enriches existing,<br/>signals AI-GCE"]
+    S2 --> S3["3. AI-GCE re-derivation:<br/>derives new rules, new hooks,<br/>activates at appropriate tier"]
+    S3 --> S4["4. Team experiences new enforcement<br/>grace period recommended"]
+```
+
 ---
 
 ## Deactivating an Extension
@@ -100,7 +119,7 @@ If an extension is removed after being active:
 1. AI-ADLC: extension deactivated, moved to "Declined Extensions"
 
 2. AI-DWG reconciliation:
-   ├── Conditional steering files for that extension → flagged obsolete
+   ├── Conditional rule files for that extension → flagged obsolete
    ├── Enrichment content in shared steering → proposed for removal
    └── Signal to AI-GCE
 
@@ -110,6 +129,13 @@ If an extension is removed after being active:
    └── Score recalculated (fewer rules = different denominator)
 
 4. Human confirms removal of obsolete steering/rules
+```
+
+```mermaid
+flowchart TD
+    S1["1. AI-ADLC: extension deactivated,<br/>moved to Declined Extensions"] --> S2["2. AI-DWG reconciliation:<br/>flags rule files obsolete,<br/>proposes enrichment removal"]
+    S2 --> S3["3. AI-GCE re-derivation:<br/>deprecates rules, stops hooks,<br/>recalculates score"]
+    S3 --> S4["4. Human confirms removal<br/>of obsolete steering/rules"]
 ```
 
 ---
@@ -133,11 +159,11 @@ When multiple extensions are active simultaneously:
 
 | Document | Location |
 |----------|----------|
-| How ADLC Extensions Work | `knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md` |
-| How to Choose Architecture Extensions | `knowledge_docs/HOW_TO_CHOOSE_ARCHITECTURE_EXTENSIONS.md` |
-| How Hook Generation Works | `knowledge_docs/HOW_HOOK_GENERATION_WORKS.md` |
-| Pattern: Conditional Generation | `knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md` |
-| Pattern: Downstream Signaling | `knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
+| How ADLC Extensions Work | [`knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md`](HOW_ADLC_EXTENSIONS_WORK.md) |
+| How to Choose Architecture Extensions | [`knowledge_docs/HOW_TO_CHOOSE_ARCHITECTURE_EXTENSIONS.md`](HOW_TO_CHOOSE_ARCHITECTURE_EXTENSIONS.md) |
+| How Hook Generation Works | [`knowledge_docs/HOW_HOOK_GENERATION_WORKS.md`](HOW_HOOK_GENERATION_WORKS.md) |
+| Pattern: Conditional Generation | [`knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md`](PATTERN_CONDITIONAL_GENERATION.md) |
+| Pattern: Downstream Signaling | [`knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md`](PATTERN_DOWNSTREAM_SIGNALING.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

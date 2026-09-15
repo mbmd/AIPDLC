@@ -20,13 +20,21 @@ ARCHITECTURE DECISION CHANGED
     ├── AI-ADLC artifacts need updating (ADRs, diagrams, contracts)
     │       │
     │       ▼
-    ├── AI-DWG workspace needs reconciling (steering files, structure)
+    ├── AI-DWG workspace needs reconciling (rule files, structure)
     │       │
     │       ▼
     └── AI-GCE rules need re-deriving (enforcement matches new architecture)
             │
             ▼
         AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle) development continues (with updated governance)
+```
+
+```mermaid
+flowchart TD
+    Change["Architecture decision changed"] --> ADLC["AI-ADLC artifacts need updating<br/>ADRs, diagrams, contracts"]
+    ADLC --> DWG["AI-DWG workspace needs reconciling<br/>rule files, structure"]
+    DWG --> GCE["AI-GCE rules need re-deriving<br/>enforcement matches new architecture"]
+    GCE --> DLC["AI-DLC development continues<br/>with updated governance"]
 ```
 
 A code change affects one file. An architecture change affects the entire enforcement chain. The AI-* Family handles this through coordinated reconciliation — not manual file-by-file updates.
@@ -71,15 +79,15 @@ A code change affects one file. An architecture change affects the entire enforc
 2. Point it at the updated AP
 3. AI-DWG:
    - Compares new AP against existing workspace
-   - Identifies which steering files need updating
+   - Identifies which rule files need updating
    - Proposes changes (shows diff, not just overwrites)
-   - Preserves `<!-- custom -->` blocks in existing steering files
+   - Preserves `<!-- custom -->` blocks in existing rule files
 4. Review and approve workspace changes
 
 **What Mode 2 does:**
-- Updates affected steering files (e.g., `tech-stack.md` if DB changed)
-- Adds new steering files if needed (e.g., new container → new module rules)
-- Removes obsolete steering files (e.g., container removed → its rules are gone)
+- Updates affected rule files (e.g., `tech-stack.md` if DB changed)
+- Adds new rule files if needed (e.g., new container → new module rules)
+- Removes obsolete rule files (e.g., container removed → its rules are gone)
 - PRESERVES team customizations in hybrid files
 
 **What Mode 2 does NOT do:**
@@ -109,10 +117,17 @@ AI-GCE then:
 ### Step 4: Communicate to the Team
 
 After the pipeline completes:
-- Updated steering files are in place (team sees them next session)
+- Updated rule files are in place (team sees them next session)
 - Updated hooks fire automatically (no team action needed)
 - New rules appear in `.governance/rules/` (visible in COMPLIANCE_README.md)
 - ADR documenting the change is part of the record
+
+```mermaid
+flowchart TD
+    S1["Step 1: Update AI-ADLC<br/>revise architecture, new ADR,<br/>gate approval"] --> S2["Step 2: Reconcile AI-DWG, Mode 2<br/>diff against AP, propose changes,<br/>preserve custom blocks"]
+    S2 --> S3["Step 3: Re-derive AI-GCE governance<br/>signal, impact map, regenerate<br/>affected rules only"]
+    S3 --> S4["Step 4: Communicate to the team<br/>updated rules + hooks visible,<br/>ADR is part of the record"]
+```
 
 ---
 
@@ -153,7 +168,7 @@ Migrate from {old} to {new} over {timeline}.
 - Phase 3: Old approach removed/deprecated by {date}
 
 ## Governance Implications
-- Steering file {X} updated to reflect new standard
+- Rule file {X} updated to reflect new standard
 - Rule {ARCH-NN} now enforces {new pattern} on new code
 - Existing violations baselined at Phase 1 start
 - Phase 2 deadline tracked in Issue Register
@@ -208,10 +223,10 @@ Migrate from {old} to {new} over {timeline}.
 
 | Document | Location |
 |----------|----------|
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

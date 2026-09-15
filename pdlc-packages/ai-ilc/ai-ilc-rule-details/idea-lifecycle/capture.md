@@ -72,7 +72,7 @@ Based on signals:
 
 The output location is **fixed** — `pdlc-ws/ideas/` relative to the workspace root. There is no user choice for path. This aligns with `OUTPUT_AND_STATE_CONTRACT.md` §4.
 
-The only configuration question at this stage is the depth level:
+Two configuration questions at most: the depth level (Q-01, always), and — **only if nothing is recorded yet** — the hand-off mode (Q-02, the `project-intake@1.0` ask-once protocol; see below Q-01). The depth question comes first:
 
 ```markdown
 ### Q-01: Depth Level
@@ -89,6 +89,26 @@ The only configuration question at this stage is the depth level:
 
 **Your Decision:** _[awaiting input]_
 ```
+
+### Q-02: Hand-off Mode (first-touch, ask-once)
+
+Run the `project-intake@1.0` resolve protocol (`contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` §3) for `handoffMode`: **read first** — an existing `ilc-state.md` `Handoff Mode` value, or a `handoffMode` row in the ideas spine `Decision_Log`. If present → use it, say so in one line, and **do not ask**. If absent — this idea is the first thing the user has run — ask once:
+
+```markdown
+### Q-02: Hand-off Mode
+
+**Context:** When a package finishes (its final gate approved), AI-FLO names the next package in the chain. Should FLO start that next package for you in a fresh session, or present the hand-off and wait for your confirmation? This is recorded once and read by every package after this one; you can change it at any time with `HND__ mode manual | autonomous`. It never affects the gates inside a package.
+
+**Options:**
+- (a) **manual** — every hand-off waits for you. (The default.)
+- (b) **autonomous** — once a hand-off passes every check (no hold, no conflict, no unresolved HARD drift), FLO starts the next package in a fresh session without asking again.
+
+**Recommended:** (a) unless you already run this chain routinely and want it to keep moving between sessions.
+
+**Your Decision:** _[awaiting input]_
+```
+
+Record the answer as `Handoff Mode` in `ilc-state.md` (Step 6) and as a Decision Log row in the ideas spine (`D-{nn} | Hand-off mode: {manual|autonomous}. {rationale}.`). When this idea is routed to a new project, AI-PILC **adopts** the value at its Step 1b — the user is not asked again.
 
 ### Step 6: Create State File
 

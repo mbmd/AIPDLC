@@ -56,6 +56,24 @@ The **detection path** adds one read: the package reads the drift body from GCE 
 
 A package **never** writes the register, writes the baseline, reads the router's private routing log, or pushes to another package. A package **only** reads its drift from the register (read-only), writes its own artifact, and emits its own "digest ready" signal.
 
+```mermaid
+sequenceDiagram
+    participant Pkg as Owning package
+    participant FLO as AI-FLO (router)
+    participant GCE as AI-GCE (register)
+    participant DWG as AI-DWG
+
+    Pkg->>FLO: 1. "Any drift for me?"
+    FLO-->>Pkg: 2. Address only: driftId, register#DRF-NNN
+    Pkg->>GCE: 3. Reads the full drift record directly (read-only)
+    Pkg->>Pkg: 4. Digests, decides Conform / Amend / Waive
+    Pkg->>Pkg: 5. Writes disposition to its own artifact,<br/>emits "digest ready"
+    DWG->>FLO: 6. "Any digested drift ready?"
+    FLO-->>DWG: Ready addresses
+    DWG->>DWG: 7. Reads each disposition,<br/>bakes it into baseline vN+1
+    GCE->>GCE: 8. Reads vN+1, verifies,<br/>CLOSES the register entry
+```
+
 ---
 
 ## Step 1 — Detect (AI-GCE)
@@ -67,7 +85,23 @@ GCE is the sole detector. It reads the workspace manifest to locate the baseline
 3. **Tags a domain** — `architecture` · `data` · `infrastructure` · `ux` · `product` — the tag that decides routing.
 4. **Logs** a register entry pinned to the current baseline version.
 
-Detection is deliberately **not** continuous — it runs on demand, at session end, and as a gate pre-check. Constant re-measuring would fight the delivery flow, so drift is checked at natural checkpoints. GCE detects and logs; it never fixes.
+Detection is deliberately **not** continuous — it runs on demand, at session end, as a gate pre-check, and as a stage in your pipeline on every pull request. Constant re-measuring would fight the delivery flow, so drift is checked at natural checkpoints. AI-GCE detects and logs; it never fixes.
+
+### Most of the measuring is done by scripts, not by judgment
+
+Seven of the governed-element types — component boundaries, technology choices, API contracts, data models, design tokens, naming conventions and infrastructure — plus the two cross-team rules are measured by small, readable scripts that AI-GCE installs into your workspace at `.governance/scripts/`. The scripts emit structured facts; the engine reads those facts and decides what kind of finding they are. It does not re-measure and it does not overrule them.
+
+**Why this matters to you:** it makes the register *reproducible*. Two scans of an unchanged workspace produce the same entries, so a finding that appears means something in your project changed — not that the check was run twice. The scripts are read-only, never touch the network, need nothing installed, and read only the files your governed elements name.
+
+The remaining four types — acceptance criteria, security patterns, non-functional thresholds and business outcomes — stay judgment-based, deliberately. Each asks a question no file can answer on its own: whether an implementation satisfies criteria written in prose, whether code realises a security strategy, what the system actually does under load, whether the expected business result arrived. Scripting a stand-in for those questions and reporting the stand-in's answer as the real one would be worse than assessing them openly.
+
+### The scan tells you what it could *not* measure
+
+A passing element produces no finding — that silence is intentional and unchanged. But every scan also writes a **coverage report** (`.governance/drift-coverage.md`) listing every governed element and whether it was actually measured.
+
+This closes a gap that used to be invisible. Previously, a scan that found nothing and a scan that *could* measure nothing looked identical: both were quiet. Now an element the engine could not check is reported as **unmeasured, with a reason** — the element declares nothing machine-checkable, the file could not be parsed, the language is one the scanner has no rules for — and it is never counted as compliant. The summary says so directly: *"no hard drift found, but 4 elements were not measured — this is not a clean scan."*
+
+One distinction is worth internalising, because the two situations need opposite responses: an artifact your baseline **declares but that is missing** is a genuine finding (the design said it must exist), while an artifact that **exists but could not be read** is unmeasured. The first is drift in your project; the second is a gap in the checking.
 
 ---
 
@@ -85,6 +119,8 @@ The reference mapping (the router's overlay is the canonical source):
 
 Crucially, the router carries **only the pointer**, never the drift body. It reads just enough of the register envelope (id, domain tag, status) to resolve the owner, then hands back an address. The package fetches the body itself. There is no `governance` domain — governance can't drift, so GCE never appears as a routing target.
 
+**In a multi-team program, the register the router reads is the cross-team roll-up.** For a single team's workspace, the register lives where AI-GCE always writes it. When the project is built as a team-aligned set, AI-FLO instead reads the one cross-team roll-up written by AI-GCE's Set Governance mode from the control plane — the routing map, the pull model, and the "pointer only" discipline are all unchanged; only the register's location shifts, and each entry additionally carries which team it came from.
+
 ---
 
 ## Step 3 — Digest into a Disposition (the owning package)
@@ -100,6 +136,18 @@ Having read the drift body, the owning package maps the drifted element to its d
 The ceremony scales with risk: Conform restores the approved truth (safest), Amend moves the truth (needs a decision), Waive tolerates a known gap (must be time-boxed and owned). A waiver missing an owner or a future expiry is **invalid** — the detector rejects it and the entry stays open.
 
 **Example (architecture domain):** an API element is declared with path-based versioning, but the code uses header-based versioning and the team confirms header-based is now intended → **Amend**: update the API design artifact, record a decision (an architectural change is a decision, not an edit), and signal ready. Had there been no decision to change it → **Conform**: the design stands, restore the code. Were migration simply out of scope this sprint → **Waive**: named owner, expiry at sprint end, scoped to that module.
+
+**Every Amend also records *why*:** the design was mistaken, the world moved since the design was set, or a stakeholder deliberately changed the requirement. Recording this distinction is what turns "how often do we Amend?" into a meaningful signal instead of an ambiguous one — only the first cause is evidence the upfront design itself was wrong; the other two are the design correctly adapting to new information.
+
+```mermaid
+flowchart TD
+    Drift["Owning package reads the drift"] --> Decide{"What does<br/>this divergence mean?"}
+    Decide -->|"design still correct,<br/>reality is wrong"| Conform["Conform: bring reality back<br/>low ceremony, may auto-resolve"]
+    Decide -->|"design intent<br/>genuinely changed"| Amend["Amend: move the baseline truth<br/>high ceremony, gate + sign-off"]
+    Decide -->|"tolerate for now<br/>as acknowledged debt"| Waive["Waive: named owner + mandatory expiry<br/>highest ceremony, auto-reopens on expiry"]
+```
+
+**Example (product domain — the `outcome` element):** an epic states the outcome it expects and how that outcome will be checked. Once the release ships and the result is measured, if the measured result misses what was expected, that's a drift entry like any other — tagged to the product domain, routed to product ownership, and resolved the same way. Because nobody could have confirmed this in advance (the outcome was, by definition, a bet on the future), this element type is always advisory: a miss informs the product owner and opens a decision, it never blocks a developer's gate the way a broken architectural boundary would.
 
 ---
 
@@ -144,6 +192,20 @@ The register entry then moves to its final state. GCE is the last actor and lear
 
 The full reconciliation chain is a macro loop: **GCE (detect) → FLO → package → FLO → DWG → GCE (close via baseline)**.
 
+```mermaid
+stateDiagram-v2
+    [*] --> Open: GCE detects and logs
+    Open --> Routed: FLO resolves the owning package
+    Routed --> InDigest: package is deciding
+    InDigest --> Closed: Conform or Amend,<br/>re-measured and matched
+    InDigest --> Waived: Waive accepted,<br/>owner + expiry recorded
+    Waived --> Expired: expiry passes
+    Expired --> Open: auto-reopens
+    InDigest --> SelfResolved: package auto-resolved (Conform)
+    Closed --> [*]
+    SelfResolved --> [*]
+```
+
 ---
 
 ## Why It Works This Way
@@ -163,15 +225,16 @@ The full reconciliation chain is a macro loop: **GCE (detect) → FLO → packag
 
 | Document | Location |
 |----------|----------|
-| How the Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| How GCE Compliance Audit Works | `knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md` |
-| How GCE Re-Derivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| Pattern: Non-Destructive Reconciliation | `knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md` |
-| Pattern: Downstream Signaling | `knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md` |
-| When to Trigger Re-Derivation | `knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md` |
-| What If Architecture Changes Break Governance | `knowledge_docs/WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
+| How the Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| How GCE Compliance Audit Works | [`knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md`](HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) |
+| How GCE Re-Derivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| Pattern: Non-Destructive Reconciliation | [`knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md`](PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md) |
+| Pattern: Downstream Signaling | [`knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md`](PATTERN_DOWNSTREAM_SIGNALING.md) |
+| When to Trigger Re-Derivation | [`knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md`](WHEN_TO_TRIGGER_REDERIVATION.md) |
+| What If Architecture Changes Break Governance | [`knowledge_docs/WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md`](WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
+| How Team-Aligned Workspaces Work | [`knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md`](HOW_TEAM_ALIGNED_WORKSPACES_WORK.md) |
 
 ---
 
-*Knowledge Document | Created: 2026-07-05 | Updated: 2026-07-05 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-07-05 | Updated: 2026-09-08 (multi-team programs: the router reads the cross-team roll-up instead of a single register; added the Amend cause tag and the `outcome` element) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

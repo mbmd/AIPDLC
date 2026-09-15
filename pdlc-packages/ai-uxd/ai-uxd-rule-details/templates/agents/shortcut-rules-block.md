@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE. -->
 # AI-UXD — Shortcut Rules Block
 
-> This content is appended to the target workspace's `.kiro/steering/workspace-rules.md`
+> This content is appended to the target workspace's `rules/workspace-rules.md`
 > between package-specific markers. AI-UXD's installation step inserts this block.
 
 ---
@@ -42,8 +42,8 @@
 
 When AI-UXD completes package assembly (Stage 16), the installation step:
 
-1. **Installs agent:** Copy `ux-consistency-agent.md` → `.kiro/agents/ux-consistency-agent.md`
-2. **Registers shortcut:** Append the above block into `.kiro/steering/workspace-rules.md` (between `<!-- BEGIN AI-UXD -->` / `<!-- END AI-UXD -->` markers — create if absent, append if markers don't exist)
+1. **Installs agent:** Copy `ux-consistency-agent.md` → `.governance/agents/ux-consistency-agent.md`
+2. **Registers shortcut:** Append the above block into `rules/workspace-rules.md` (between `<!-- BEGIN AI-UXD -->` / `<!-- END AI-UXD -->` markers — create if absent, append if markers don't exist)
 3. **Updates AGENT_REGISTRY.md:** Create `.governance/AGENT_REGISTRY.md` if absent; append AI-UXD entries using `UXD-AG-{NN}` IDs
 4. **Updates AGENT-GUIDE.md:** Create `.governance/AGENT-GUIDE.md` if absent; append AI-UXD section (when to call, consequences, recovery)
 

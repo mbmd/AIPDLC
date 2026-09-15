@@ -164,7 +164,7 @@ It **assesses and reports** — it never produces or mutates data. (`DAT__` chan
 ## Installation
 
 Per `AGENT_GOVERNANCE_CONTRACT.md` §5, this agent is installed post-build:
-1. Copy `data-fabric-agent.md` to workspace `.kiro/agents/`
+1. Copy `data-fabric-agent.md` to workspace `.governance/agents/`
 2. Add shortcut `DFA__` to workspace rules (see `shortcut-rules-block.md`)
 3. Invoke with `DFA__` in any prompt
 

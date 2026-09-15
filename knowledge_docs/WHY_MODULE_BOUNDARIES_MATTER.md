@@ -28,8 +28,8 @@ Module boundaries mean that each code module (service, package, bounded context,
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Coupling-related bugs average 4x the fix time of boundary-respecting bugs because the blast radius spans multiple modules. |
-| Timeline | Teams with undefined boundaries spend 30-40% of sprint time on unplanned coordination (merge conflicts, integration debugging, dependency untangling). |
+| Cost | Coupling-related bugs take substantially longer to fix than boundary-respecting ones, because the blast radius spans multiple modules and every fix has to be verified in all of them. |
+| Timeline | Teams with undefined boundaries lose sprint time to unplanned coordination — merge conflicts, integration debugging, dependency untangling — none of which appears on the plan. |
 | Quality | Systems without boundaries accumulate coupling at compound rates. Complexity grows exponentially with module count instead of linearly. |
 | Team | Unclear ownership (who owns the boundary between A and B?) creates friction, blame, and blocked PRs. Clear boundaries = clear ownership. |
 | Risk | Unbounded systems cannot be partially deployed, partially tested, or partially understood. Every change carries full-system risk. |
@@ -42,10 +42,16 @@ Module boundaries mean that each code module (service, package, bounded context,
 |---------|---------|---------------------|
 | **AI-ADLC (Architecture Design Life Cycle)** | C4 decomposition (L2 → L3) | Forces explicit container and component boundaries with defined responsibilities and interfaces before any code is written. |
 | **AI-ADLC** | DDD Tactical extension | When activated, adds bounded context rules — aggregate boundaries, anti-corruption layers, context mapping. |
-| **AI-DWG (Workspace Generator)** | `module-structure.md` steering | Generates steering file defining which modules exist, what each owns, and what dependencies are allowed. |
+| **AI-DWG (Workspace Generator)** | `module-structure.md` steering | Generates rule file defining which modules exist, what each owns, and what dependencies are allowed. |
 | **AI-DWG** | Folder structure from architecture | Generates physical folder boundaries that mirror logical architecture boundaries. Structure enforces separation. |
 | **AI-GCE (Governance & Compliance Engine)** | ARCH-01: Module boundary rules | Enforces import restrictions — hooks block cross-boundary imports that violate the defined dependency direction. |
 | **AI-GCE** | Domain layer purity hooks | Prevents infrastructure code from leaking into domain layers and vice versa. |
+
+```mermaid
+flowchart LR
+    ADLC["AI-ADLC: C4 decomposition<br/>defines container/component boundaries"] --> DWG["AI-DWG: module-structure.md<br/>+ folder structure mirrors boundaries"]
+    DWG --> GCE["AI-GCE: ARCH-01 hooks<br/>block cross-boundary imports"]
+```
 
 ---
 
@@ -59,9 +65,9 @@ Module boundaries are what allow systems to scale — in code size, team size, a
 
 | Document | Location |
 |----------|----------|
-| How ADLC Progressive Decomposition Works | `knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md` |
-| How ADLC Extensions Work | `knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| Why Architecture Before Code Matters | `knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md` |
+| How ADLC Progressive Decomposition Works | [`knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md`](HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md) |
+| How ADLC Extensions Work | [`knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md`](HOW_ADLC_EXTENSIONS_WORK.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| Why Architecture Before Code Matters | [`knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md`](WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

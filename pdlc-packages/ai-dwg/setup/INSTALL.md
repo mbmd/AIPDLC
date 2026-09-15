@@ -67,7 +67,7 @@ The core (`core-generator.md`) and `ai-dwg-rule-details/` are plain copies under
 
 - The session orchestrator is always-loaded; the package core and rule-details load on demand.
 - AI-DWG coexists with other AI-* packages — each is family-scoped under `.aiflc/pdlc/`. Run AI-ADLC first for architecture, then AI-DWG to generate the workspace.
-- AI-DWG generates new steering files but never modifies manually-created ones.
+- AI-DWG generates new rule files but never modifies manually-created ones.
 - Runtime output is written under `pdlc-ws/`, never at the workspace root.
 
 ---
@@ -103,7 +103,7 @@ AI-DWG will detect what changed, propose workspace updates, and apply approved c
 Using AI-DWG, add governance to this existing workspace.
 ```
 
-AI-DWG will detect existing files and conventions, generate steering files (safe — new), merge configs additively (never overwrite), and skip existing operational docs.
+AI-DWG will detect existing files and conventions, generate rule files (safe — new), merge configs additively (never overwrite), and skip existing operational docs.
 
 ---
 

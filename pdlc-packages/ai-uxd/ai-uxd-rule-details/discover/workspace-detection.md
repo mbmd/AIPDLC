@@ -86,13 +86,13 @@ Based on welcome message selection OR automatic scanning. Scan the **default mul
 
 AI-ADLC runs **after** AI-UXD in the sequential chain (POLC → UXD → ADLC). In rare cases (e.g., a team running packages in parallel, or a resumed project), an Architecture Package may already exist. If `adlc-state.md` is present at UXD start, read it for platform constraints (web/mobile/native, BFF presence, UI containers, frontend technology, performance requirements) and extract technical constraints that affect UX (platform, responsive needs, offline requirements). If absent (the normal case), UX proceeds freely — the constraint loop below handles late-arriving AP.
 
-**Architecture-constraint re-entry (Architecture→UX loop, same-layer — OI-099):**
+**Architecture-constraint re-entry (Architecture→UX loop, same-layer):**
 
 AI-ADLC constraints are consumed once at intake (Mode A). But ADLC runs concurrently and may finalize feasibility *after* UX flows already exist — a late latency/data/platform ceiling can force a simpler interaction. To make this a real loop (not a one-shot read):
 
 1. **Track what was seen.** In `uxd-state.md`, record an `Upstream Signals` entry: `lastApStateSeen: {adlc-state.md last-updated timestamp or hash, or "none"}`.
 2. **Detect change on start/resume.** When UXD starts or resumes, compare the current `adlc-state.md` (if present) against `lastApStateSeen`. If it newly appeared or changed after UX flows/screens were produced → trigger a re-entry review.
-3. **Non-destructive review.** Surface which flows/screens are affected by the new/changed constraint (e.g., a real-time expectation now capped by a data-refresh limit) and **propose** targeted adjustments. Never auto-edit flows — the designer decides (mirrors the reconciliation pattern,).
+3. **Non-destructive review.** Surface which flows/screens are affected by the new/changed constraint (e.g., a real-time expectation now capped by a data-refresh limit) and **propose** targeted adjustments. Never auto-edit flows — the designer decides (mirrors the reconciliation pattern).
 4. **Re-record** `lastApStateSeen` after the review.
 
 **Standalone-safe:** absent `adlc-state.md` → no constraint loop; UX proceeds as today.
@@ -132,6 +132,14 @@ Present recommendation to user with rationale. Accept override.
 **Contribute to the shared spine** at `{project_root}/management_framework/` (append-if-exists, create-if-absent) per `MANAGEMENT_FRAMEWORK_CONTRACT.md` v1.2.0 — project-qualified IDs `UXD-{ABBREV}-{TYPE}-{N}` (UX-design governance decisions, e.g. accessibility-baseline decisions). Update `pdlc-ws/projects/PROJECTS.md`: set this project's `UXD` column to `wip`.
 
 > **Brownfield:** if UXD output already exists in an older flat layout (`./ux-design/`, `./uxd/`), do NOT force-relocate — offer a one-time non-destructive restructure into `pdlc-ws/projects/PRJ-{ABBREV}-{slug}/ux/`, or operate in the standard location alongside the legacy output (never force-move existing files). This is distinct from Mode D (existing *design artifacts* to govern).
+
+### Step 5a: Resolve the Hand-off Mode (first-touch, ask-once)
+
+AI-UXD can be the first package a user runs (UX design from a brief, no PILC). Run the `project-intake@1.0` resolve protocol (`contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` §3) for `handoffMode`: **read first** — `pilc-state.md` / `polc-state.md` / `adlc-state.md` / `ilc-state.md` `Handoff Mode`, or the project spine's latest `handoffMode` Decision Log row. Present → mirror it into `uxd-state.md` (Step 5) and say so in one line; **do not ask**. Absent → ask once, in the same confirmation pass as Step 6:
+
+> *"When a package finishes (its final gate approved), AI-FLO names the next one. Should FLO start it for you in a fresh session (`autonomous`), or present the hand-off and wait for your confirmation (`manual`, the default)? Recorded once for the project; every later package reads it; change any time with `HND__ mode`. It never affects the gates inside a package."*
+
+Record the answer as a `UXD-{ABBREV}-D-{N}` Decision Log row (the authority — a user direction under Workflow-Discipline rule 3) and mirror it into `uxd-state.md`. Never re-asked.
 
 ### Step 6: Confirm with User
 

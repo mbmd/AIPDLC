@@ -41,7 +41,7 @@ projectId: {project_id}
 | Dimension | Score | Status | Details |
 |-----------|:-----:|:------:|---------|
 | **Overall Readiness** | **{score}/100** | **{🟢🟡🔴}** | **{summary}** |
-| Steering Files | {score}/100 | {🟢🟡🔴} | {n}/{total} generated |
+| Rule Files | {score}/100 | {🟢🟡🔴} | {n}/{total} generated |
 | Hooks | {score}/100 | {🟢🟡🔴} | {n}/{total} installed |
 | Project Structure | {score}/100 | {🟢🟡🔴} | {n}/{total} folders created |
 | Configuration | {score}/100 | {🟢🟡🔴} | {n}/{total} config files |
@@ -52,7 +52,7 @@ projectId: {project_id}
 
 ---
 
-## Steering Files Generated
+## Rule Files Generated
 
 | Category | File | Source AP Document | Generated | Conditional |
 |----------|------|-------------------|:---------:|:-----------:|
@@ -94,7 +94,7 @@ projectId: {project_id}
 | Config | `{config_path}/` | {✅/❌} | Configuration files |
 | Management | `management_framework/` | {✅/❌} | Governance spine |
 | Governance | `.governance/` | {✅/❌} | GCE compliance artifacts |
-| TGE | `.tge/` | {✅/❌} | Test governance artifacts |
+| TGE | `.governance/test/` | {✅/❌} | Test governance artifacts |
 
 **Total:** {created}/{planned} ({pct}%)
 
@@ -155,7 +155,7 @@ Based on the generated workspace, a developer joining today needs:
 |---|------|:------:|-------|
 | 1 | Clone repository | ☐ | Standard git clone |
 | 2 | Install dependencies | {✅ Auto / ☐ Manual} | {command or "See README"} |
-| 3 | Read steering files | ✅ Generated | `rules/` |
+| 3 | Read rule files | ✅ Generated | `rules/` |
 | 4 | Run first build | {✅ Config ready / ☐ Setup needed} | {command} |
 | 5 | Run first test | {✅ Config ready / ☐ Setup needed} | {command} |
 | 6 | Understand architecture | ✅ Generated | `docs/architecture.md` |
@@ -188,7 +188,7 @@ When AI-DWG generates this dashboard:
 | Field | Source |
 |-------|--------|
 | Steering inventory | Scan `rules/` after generation |
-| Hook inventory | Scan `.kiro/hooks/` after generation |
+| Hook inventory | Scan `.governance/hooks/` after generation |
 | Structure | File system scan post-generation |
 | Extensions | `adlc-state.md` / AP extension markers |
 | Config files | Tech-stack-specific generation manifest |

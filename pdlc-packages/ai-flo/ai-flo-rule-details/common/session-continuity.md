@@ -18,6 +18,7 @@ AI-FLO's state is persisted in files (not in session memory):
 | `dispatch-records/DR-*.md` | Dispatch history | Create (immutable) |
 | `roll-up-reports/RU-*.md` | Roll-up snapshots | Create (immutable) |
 | `readiness-checks/RC-*.md` | Fan-in evaluations | Create + update |
+| `handoffs/HO-*.md` | Hand-off records (one per executed or presented hand-off; the successor's session reads an open one) | Create + one update (`started`) |
 
 ---
 
@@ -62,6 +63,7 @@ Resuming AI-FLO (Mode {1/2/3}). {N} active projects tracked.
 5. **No secrets** — never store credentials, API keys, or sensitive data in state files
 6. **Portable paths** — use relative paths within the workspace; absolute only for remote `workspace_ref` in Mode 2/3
 7. **Project ID is the correlation key** — every record references it; never use project name as the key (names change, IDs don't)
+8. **Commit before you start (elected hand-off).** An `autonomous` hop writes `flo-state.md` (`Dispatched`), the routing-log line, and the hand-off record **before** any attempt to open the successor's session. A start that never happened is therefore visible at the next resume as an open record with no target marker — re-announced, never silently retried and never re-executed. The one field the family session orchestrator writes on a record is `started`; everything else on it is FLO's.
 
 ---
 
@@ -74,7 +76,7 @@ Resuming AI-FLO (Mode {1/2/3}). {N} active projects tracked.
 - The routing log (full history)
 
 ### What Does NOT Survive
-- In-progress operations that weren't committed (if session ends mid-handoff, the handoff wasn't executed)
+- In-progress operations that weren't committed (if session ends mid-handoff, the handoff wasn't executed — for an elected hop, "committed" means state + log + record are all written; an uncommitted elected hop simply re-validates and re-runs at the next resume, and a committed-but-unstarted one is re-announced)
 - Unsaved configuration changes (always write to state before confirming)
 - Alert acknowledgments that weren't committed (re-alert on resume)
 

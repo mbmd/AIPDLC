@@ -25,7 +25,7 @@ Defines `.governance/GOVERNANCE_INDEX.md` — the **AI's entry point to discover
 
 ```mermaid
 flowchart LR
-    R["Rule<br/>{steering-derived MUST / NEVER}"] --> C["Check<br/>{hook / agent}"]
+    R["Rule<br/>{rules-derived MUST / NEVER}"] --> C["Check<br/>{hook / agent}"]
     C -->|pass| P["✅ Proceed<br/>(silent when compliant)"]
     C -->|fail| G{"Gate<br/>{phase / PR / CI-CD}"}
     G -->|block| B["⛔ Blocked<br/>logged to compliance-log"]

@@ -34,6 +34,9 @@ DoR answers: "What must be true about a backlog item BEFORE development begins?"
 - [ ] Goal/epic linkage documented
 - [ ] No unresolved dependencies blocking implementation
 - [ ] Size estimated (story points or T-shirt)
+- **Outcome hypothesis set is complete (A1, core — not an extension):** hypothesis, validation method (interview / smoke test / usage signal / adoption metric / **accepted risk**), success criterion, and kill criterion are all recorded on the epic. "Accepted risk" is a valid validation method — it is an honest record that no evidence will be sought, not a loophole. Full mechanism: `operations/value-metrics.md` §Step 16.0.
+
+**DoR gate rule:** an epic missing any one of the four hypothesis-set fields fails DoR, exactly like an epic with no acceptance criteria. This is checked in addition to — not instead of — the acceptance-criteria and goal-linkage items above.
 
 **Context-adapted additions:**
 

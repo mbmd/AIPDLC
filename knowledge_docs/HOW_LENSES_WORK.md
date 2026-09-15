@@ -48,6 +48,15 @@ Once a lens is on, features are tagged as they flow down the chain:
 - **AI-UXD** and **AI-ADLC** design the tagged facets (AI UX / AI architecture; automation UX / automation architecture).
 - **AI-DWG** provisions the scaffolding, and seeds the lens governance/quality agents into the generated workspace.
 
+```mermaid
+flowchart LR
+    PILC["AI-PILC: records active modes<br/>in Lens_Status.md"] --> POLC["AI-POLC: tags features<br/>aiFeature and/or automationFeature,<br/>derives agenticProfile"]
+    POLC --> UXD["AI-UXD: designs AI UX /<br/>automation UX"]
+    POLC --> ADLC["AI-ADLC: designs AI architecture /<br/>automation architecture"]
+    UXD --> DWG["AI-DWG: provisions scaffolding,<br/>seeds lens agents"]
+    ADLC --> DWG
+```
+
 ---
 
 ## The Agentic Facet — an Intersection, Not a Third Lens
@@ -55,6 +64,14 @@ Once a lens is on, features are tagged as they flow down the chain:
 The **Agentic facet** is a distinct kind: it is **composed** from the two lenses rather than being a lens of its own. It activates only where the AI Lens is `AI-Powered` **and** the Automation Lens is `Automated`, and only above a sub-mode threshold — the AI sub-mode is `augmented` or `native` **and** the automation sub-mode is `attended` or `unattended`.
 
 Where it holds, a derived **`agenticProfile`** marker appears on the feature — a shadow of the two underlying lens tags. It gives guidance on tool-use, memory, and reasoning-loop design; tool-permission and kill-switch governance; and trajectory / step-cap testing. Because it is derived, it carries **no feature id of its own and no register** — it is threaded by the two underlying tags (`aiFeatureId`, `automationFeatureId`), and it **dissolves automatically** if either lens drops below the threshold.
+
+```mermaid
+flowchart TD
+    AI["AI Lens: AI-Powered<br/>sub-mode augmented or native"] --> Check{"Both conditions met?"}
+    Auto["Automation Lens: Automated<br/>sub-mode attended or unattended"] --> Check
+    Check -->|"yes"| Agentic["Agentic facet activates:<br/>derived agenticProfile marker,<br/>no feature id of its own, no register"]
+    Check -->|"no"| None["No agentic facet<br/>(dissolves if either drops below threshold)"]
+```
 
 ---
 
@@ -85,11 +102,11 @@ The AI-LENS agents are available when the AI Lens is `AI-Powered`; the Automatio
 
 | Document | Location |
 |----------|----------|
-| Reference Map — Triggers | `knowledge_docs/REFERENCE_MAP_TRIGGERS.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| How to Design User Experience | `knowledge_docs/HOW_TO_DESIGN_USER_EXPERIENCE.md` |
-| How to Manage Product Backlog | `knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md` |
-| How GCE Compliance Audit Works | `knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md` |
-| How TGE Test Governance Works | `knowledge_docs/HOW_TGE_TEST_GOVERNANCE_WORKS.md` |
+| Reference Map — Triggers | [`knowledge_docs/REFERENCE_MAP_TRIGGERS.md`](REFERENCE_MAP_TRIGGERS.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| How to Design User Experience | [`knowledge_docs/HOW_TO_DESIGN_USER_EXPERIENCE.md`](HOW_TO_DESIGN_USER_EXPERIENCE.md) |
+| How to Manage Product Backlog | [`knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md`](HOW_TO_MANAGE_PRODUCT_BACKLOG.md) |
+| How GCE Compliance Audit Works | [`knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md`](HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) |
+| How TGE Test Governance Works | [`knowledge_docs/HOW_TGE_TEST_GOVERNANCE_WORKS.md`](HOW_TGE_TEST_GOVERNANCE_WORKS.md) |
 
 *Knowledge Document | Created: 2026-09-05 | Updated: 2026-09-05 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

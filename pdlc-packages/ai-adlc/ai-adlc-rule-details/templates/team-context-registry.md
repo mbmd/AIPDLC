@@ -1,68 +1,14 @@
 <!-- Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE. -->
-# Team–Context Registry
+# Team–Context Registry (renamed — redirect stub)
 
-**Document Status:** {Draft / Review / Approved}
-**Version:** {n.n}
-**Date:** {YYYY-MM-DD}
-**Author:** {Role}
-**Extension:** team-topologies (opt-in) · **Produced at:** Stage 5 (Container Design)
-
-> Produced only when the `team-topologies` extension is active. This is the **authoritative** Team ↔ Bounded-Context ↔ Service ownership map and the source of the `TEAM-*` / `BC-*` / `SVC-*` identity. It is **machine-readable** — AI-POLC tags backlog with it, AI-UXD tags UX with it, and AI-DWG reads it to partition the workspace (team-granular, never per-service). Pairs with `team-topology-map.md`.
-
----
-
-## 1. Correlation Key
-
-| Key | Value |
-|-----|-------|
-| Project ID | {PRJ-{ABBREV}-{YYYY}-{NNN}} |
-| Registry Version | {n.n} |
-
-> The `TEAM-*` / `BC-*` / `SVC-*` identities below are **finer-grained correlation keys** that ride alongside the project-wide `projectId`. They are registered per `contracts/TRACEABILITY_CONTRACT.md` + `contracts/NAMING_AND_OWNERSHIP.md`.
-
----
-
-## 2. Identity Register
-
-| ID | Type | Name | Slug Source | Minted By |
-|----|------|------|-------------|-----------|
-| TEAM-{slug} | team | {team name} | {team name → slug} | team-topologies |
-| BC-{slug} | bounded-context | {context name} | {DDD-08 / component-design BC name → slug} | team-topologies |
-| SVC-{slug} | service | {service name} | {service name → slug} | microservices (if active) |
-
-**Rules:** slugs are lower-case, hyphenated, and **stable once minted** (never re-slug mid-project). Each `BC-*`/`SVC-*` maps to exactly one owning `TEAM-*` (TT-02).
-
----
-
-## 3. Team → Context → Service → Contract Assignment (authoritative, machine-readable)
-
-| TEAM | Owns BC (1..N) | Owns SVC (1..N) | Publishes Contracts | Consumes Contracts (@ pinned version — producing team) |
-|------|----------------|-----------------|---------------------|--------------------------------------------------------|
-| TEAM-{slug} | BC-{slug}, BC-{slug} | SVC-{slug} | {contract ref} | {contract ref}@{version} (TEAM-{slug}) |
-
-> A team owns **1..N** contexts/services; they all stay together as modules inside that team's ONE workspace downstream. This one-team-to-many mapping is exactly what AI-DWG splits on — **team granularity, never per-service**. If one team owns everything → single workspace (no split).
-
----
-
-## 4. Ownership Integrity Checks
-
-- [ ] Every `BC-*` and `SVC-*` has exactly one owning `TEAM-*` (TT-02 — no split ownership)
-- [ ] Every `TEAM-*` in `team-topology-map.md` appears here, and vice versa
-- [ ] Every consumed contract resolves to a contract published by some team in this registry (TT-10)
-- [ ] Every consumed contract carries a pinned version
-- [ ] Slugs are unique within each type and stable since minting
-
----
-
-## 5. Downstream Consumption (informational)
-
-| Consumer | Uses this registry to… |
-|----------|------------------------|
-| AI-POLC | Tag epics/stories with `Owning Team` (TEAM-*) + `Bounded Context` (BC-*) so backlog slices by team |
-| AI-UXD | Tag flows/journeys/wireframes with `BC-*` / `TEAM-*` so UX follows the owning team |
-| AI-DWG | Partition the architecture + backlog + UX by `TEAM-*`; scope one workspace per team; build the contract registry |
-| AI-GCE | Derive CODEOWNERS + cross-workspace GOV-TT rules from team ownership |
-
----
+> **This file has been renamed to `context-registry.md`** (2026-09-07). The registry is no longer produced only when the `team-topologies` extension is active — it is now minted for **every** project at Stage 5 (X3: `BC-*` rows are ALWAYS minted; `TEAM-*` / `SVC-*` rows are added when that data exists).
+>
+> **Read `context-registry.md` instead.** This stub exists for one release only, so that any reference still pointing at the old filename (steering, generated links, or a prior project's saved path) resolves somewhere instead of 404ing.
+>
+> Do not add new content here. Do not generate new registries under this filename.
+>
+> **Corpus sweep verified 2026-09-12 — zero live references remain.** All 13 surviving mentions of the old filename across the family were inspected individually: every one is a historical *"formerly / renamed from"* note explaining the rename, not a path anything resolves. The sweep condition this stub named is therefore **met**.
+>
+> **The stub still stays, and the reason is worth stating.** Deletion was never gated on the sweep alone. The other half of the condition is a **release boundary**: a consumer whose project was generated before the rename may still hold the old path, and `MIGRATION_CATALOGUE.md` M13 is explicit that the migration leaves this file in place as a redirect and never removes it. Removing it now would fix an internal tidiness problem by breaking an external one. It is safe to delete **after one release has shipped carrying this redirect** — a release decision, not a build-sweep decision.
 
 *Generated by AI-ADLC · AIFLC PDLC Family · © Mohammad Maheri · https://github.com/mbmd/AIFLC*

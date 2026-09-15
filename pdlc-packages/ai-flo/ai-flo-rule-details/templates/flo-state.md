@@ -35,6 +35,8 @@ last_updated: {ISO date}
 | Last Activity | {ISO date} |
 | Profile | {Full / skip: [list]} |
 | Rework Count | {N} |
+| Handoff Mode | {manual (default) / autonomous} — mirror of the project's recorded election (spine row {id}, {date}); FLO reads, never elicits. Under `autonomous`, validated hops are executed and recorded (`handoffs/HO-*`), Operator `policy` |
+| Open Hand-off Record | {HO-{entity-id}-{NNN} awaiting start / none} |
 
 ### Active Toggles
 
@@ -47,7 +49,9 @@ last_updated: {ISO date}
 | Date | From | To | Trigger | Operator |
 |------|------|----|---------|----------|
 | {date} | — | {first package} | Dispatch DA-{ID} | Auto |
-| {date} | {pkg A} | {pkg B} | {marker trigger} | {Auto/name} |
+| {date} | {pkg A} | {pkg B} | {marker trigger} | {Auto / name / policy} |
+
+> `Operator` = a person's handle (confirmed the hand-off card) · `Auto` (dispatch-driven initial position) · **`policy`** (elected hand-off under a recorded `handoffMode: autonomous` — authorized by the user's spine-logged direction, not by a human at the keyboard and not by FLO's initiative).
 
 ---
 

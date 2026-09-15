@@ -93,6 +93,36 @@ Any active issues that PPM should be aware of:
 | Cancellations since last report | {N} |
 ```
 
+### Step 5b: Compile Outcome Realisation (X8)
+
+The portfolio layer's benefits view (AI-PPM E7, now core) reads **this section** — never a project's own state file, because the Routing Rule keeps AI-PPM out of Project-layer files. FLO is the only carrier of the upward signal, so if this section does not exist the portfolio's value picture cannot exist either.
+
+Per project, read the epic outcome set the product owner records (`po.outcomes[]` in `polc-state.md` / `polc-data.json`, required for every epic since) and count:
+
+```markdown
+## Outcome Realisation
+
+| Project ID | Epics with outcomes | Met | Missed | Kill criterion hit | Not yet measured | Source |
+|------------|:------------------:|:---:|:------:|:------------------:|:----------------:|--------|
+| PRJ-ERP-2026-001 | 8 | 5 | 1 | 0 | 2 | polc-state.md |
+| PRJ-CRM-2026-002 | — | — | — | — | — | ⚠️ not readable |
+```
+
+**Counting rules — the whole value of this table is that these stay apart:**
+
+| Column | Counts | Never counts |
+|--------|--------|--------------|
+| `Met` | `measuredAt` is set **and** the result satisfies `successCriterion` | anything unmeasured |
+| `Missed` | `measuredAt` is set **and** the result does not satisfy it | an epic whose evaluation date has not arrived |
+| `Kill criterion hit` | the epic's `killCriterion` condition is met | a plain miss — a kill criterion is a decision trigger, not a bad number |
+| `Not yet measured` | `measuredAt` is null | an epic with no outcome set at all (that is a POLC-side gap, reported separately) |
+
+**A project whose outcomes could not be read gets an em-dash row and `⚠️ not readable`, never zeros.** Zeros and unreadable produce the same portfolio total and mean opposite things: one says the projects were measured and delivered nothing, the other says nobody looked. Emitting `0` for an unread project would hand AI-PPM a confident number derived from an absence — the failure `INV-L2-021` exists to prevent, arriving one layer up.
+
+**Cadence.** This section is compiled on every roll-up, but the numbers only move when an evaluation date passes. That is expected and is not a stall: an unchanged Outcome Realisation table between two roll-ups means no epic came due, not that nothing was checked.
+
+---
+
 ### Step 6: Produce Roll-Up Report
 
 Write to `roll-up-reports/RU-{YYYY-MM-DD}.md`:
@@ -109,6 +139,7 @@ Write to `roll-up-reports/RU-{YYYY-MM-DD}.md`:
 {Active Alerts table}
 {Changes Since Last table}
 {Flow Metrics table}
+{Outcome Realisation table — Step 5b}
 
 ---
 

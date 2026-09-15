@@ -42,7 +42,7 @@ Validates that your Architecture Package (AP) meets professional architecture qu
 
 | Impact | Description | Detection |
 |--------|-------------|-----------|
-| 🔴 Incomplete handoff | AI-DWG generates workspace from inconsistent architecture | When steering files contradict each other or reference non-existent modules |
+| 🔴 Incomplete handoff | AI-DWG generates workspace from inconsistent architecture | When rule files contradict each other or reference non-existent modules |
 | 🟠 Lost rationale | Technology decisions made but not recorded in ADRs | When someone asks "why did we choose X?" and there's no answer |
 | 🟠 C4 drift | Components reference containers that were renamed or removed | When developers can't find the module their component belongs to |
 | 🟡 Extension mismatch | DDD extension activated but no bounded contexts defined | When implementation diverges from declared architectural style |

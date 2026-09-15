@@ -27,7 +27,7 @@ Team Topology Architect (`#persona-subrole-team-topology-architect` — owns the
 ### Anti-Patterns
 - Do NOT place this manifest inside an L3 workspace — it is an L2 control-plane artifact.
 - Do NOT list a member that was not generated.
-- Do NOT hand-maintain — regenerate from the actual member set + the team-context-registry every time.
+- Do NOT hand-maintain — regenerate from the actual member set + `context-registry.md` every time.
 
 ---
 
@@ -40,6 +40,9 @@ Team Topology Architect (`#persona-subrole-team-topology-architect` — owns the
 dwgVersion: v1.2
 projectId: PRJ-{ABBREV}-{YYYY}-{NNN}
 layer: 2                             # this manifest + registry + roll-up all live in the L2 control plane
+programProfile: multi-team           # ALWAYS multi-team here — a set-manifest exists only when the program is multi-team; recorded explicitly for L2 readers
+programType: {build | cots | brownfield | regulated | data-ml | saas-platform | migration}   # projected from the peer state file; default build
+gatePolicy: {full | risk-tiered}     # projected from the peer state file / spine mirror; default full
 workspaceTopology: per-team          # single | per-team | hybrid
 physicalLayout: subfolder            # subfolder | polyrepo
 l3WorkspacesRoot: ../{slug}-workspaces/
@@ -50,6 +53,7 @@ members:
     teamType: stream-aligned         # stream-aligned | platform | enabling | complicated-subsystem
     workspace: ../{slug}-workspaces/{team-1}/     # L3 dev workspace (or a git URL when polyrepo)
     manifest:  ../{slug}-workspaces/{team-1}/.governance/workspace-manifest.yaml
+    mirrorPath: ../{slug}-workspaces/{team-1}/    # the ONE field every consumer reads down through
     ownsContexts: [{BC-slug}]
     ownsServices:  [{SVC-slug}]
     publishesContracts: [contracts/{svc-a}/openapi.yaml]      # owns these in the L2 registry
@@ -57,10 +61,37 @@ members:
     interactions:
       - with: {team-2}
         mode: x-as-a-service         # collaboration | x-as-a-service | facilitating
+      # A `collaboration` or `facilitating` mode carries all three time-box fields,
+      # projected verbatim from the Team Topology Map's Interaction Modes table (TT-03).
+      # `x-as-a-service` carries NONE of them — it points at a published contract and
+      # is meant to be permanent. Omitting them on a time-boxed mode is not a shorthand:
+      # AI-GCE's GOV-TT-010 reports a mode with no expiry as `unmeasurable`, never as
+      # passing, so an unbounded collaboration stays distinguishable from a governed one.
+      - with: {team-3}
+        mode: collaboration
+        modeOwner: {named role}      # a role, never "both teams"
+        modeExpiry: {YYYY-MM-DD}     # a date — that is what a check can compare
+        intendedEndState: x-as-a-service   # x-as-a-service | facilitating | merge
+enablingEngagements:                 # omitted entirely when no `enabling` team exists
+  - enablingTeam: {team-4}
+    receivingTeam: {team-1}
+    capability: {capability being transferred}
+    exitCondition: {observable from outside the two teams}
+    reviewDate: {YYYY-MM-DD}
+    owner: {named role}
+    status: open                     # open | closed
   - team: {platform}
     teamType: platform
     workspace: ../{slug}-workspaces/{platform}/
+    mirrorPath: ../{slug}-workspaces/{platform}/
     provides: [contracts/platform/*]
+
+# --- polyrepo example (physicalLayout: polyrepo) — mirrorPath differs from workspace ---
+#   - team: {team-3}
+#     teamType: stream-aligned
+#     workspace: https://github.com/{org}/{team-3}-repo.git       # the git URL — never read directly by a consumer
+#     manifest:  {mirrorPath}/.governance/workspace-manifest.yaml
+#     mirrorPath: {slug}-management/members/{team-3}/             # local clone, refreshed by CI before every read-down
 ---
 ```
 
@@ -69,19 +100,29 @@ members:
 ## Generation Rules
 
 ### Rule 1: Derive Members From the Registry + Partition
-Each `members[]` entry is one team from the partition (`mapping/team-workspace-partitioning.md`), sourced from the AP `team-context-registry.md` (authoritative) or the CODEOWNERS/MS-01 fallback. One member per team — never per service.
+Each `members[]` entry is one team from the partition (`mapping/team-workspace-partitioning.md`), sourced from the AP `context-registry.md` (authoritative when its `TEAM-*` rows are populated) or the CODEOWNERS/MS-01 fallback. One member per team — never per service.
 
 ### Rule 2: DWG is Sole Writer
 Header says `DO NOT EDIT MANUALLY`. Only DWG writes it (same custodianship as the per-member manifest). GCE/TGE/FLO/DFE + the human architect read it.
 
 ### Rule 3: physicalLayout Drives the `workspace` Value
-`subfolder` → relative folder path (`../{slug}-workspaces/{team}/`). `polyrepo` → the member's git repo URL. Consumers resolve each member's governance home through this field (path vs URL) — the ONLY thing that varies by layout.
+`subfolder` → relative folder path (`../{slug}-workspaces/{team}/`). `polyrepo` → the member's git repo URL. `workspace` records provenance (where the member actually lives); it is not what a consumer reads down through — see Rule 7.
+
+### Rule 7: `mirrorPath` Is the One Field Every Consumer Reads (R1)
+Every member entry carries `mirrorPath` regardless of `physicalLayout`. For a subfolder member, `mirrorPath` equals `workspace` (no mirror needed — it's already local). For a polyrepo member, `mirrorPath` is the local clone maintained under `{slug}-management/members/{team}/`, refreshed by the CI job (`flows/workspace-set-control-plane.md`'s `refresh-members.yml`) before every read-down and every guardrail push. **Every existing read-down consumer (AI-GCE's `l3-change-detection.md` / `cross-workspace-rollup.md`, AI-DFE's `gather.md`, AI-TGE's `manifest-resolution.md`) works unchanged once it resolves a member through `mirrorPath` instead of `workspace`** — this is the one-field abstraction that makes subfolder and polyrepo sets identical from every consumer's point of view (Q-D6 mode-transparency, applied here to the manifest schema itself — each consumer's own Mode-Transparent rule, e.g. `cross-workspace-rollup.md` Rule 4, is satisfied by this one schema-level guarantee rather than re-deriving it per consumer). A consumer MUST NEVER read a member's `workspace` git URL directly; `mirrorPath` is always a local path.
 
 ### Rule 4: Record Ownership + Interactions
 `ownsContexts`/`ownsServices` = the team's `BC-*`/`SVC-*`; `publishes`/`consumes` = its contracts in the L2 registry (pinned versions on consumes); `interactions` = the named interaction modes (TT-03) from the Team Topology Map.
 
+**Project the time-box fields, not just the mode name.** A `collaboration` or `facilitating` interaction carries `modeOwner`, `modeExpiry` and `intendedEndState` **verbatim** from the Team Topology Map's Interaction Modes table; `x-as-a-service` carries none of them. Likewise, where the map's `enabling-engagements.md` register exists, project it as `enablingEngagements[]` (`enablingTeam`, `receivingTeam`, `capability`, `exitCondition`, `reviewDate`, `owner`, `status`); omit the key entirely when no `enabling` team exists, never emit it empty.
+
+**Why this is a generation rule and not a detail.** AI-GCE's `GOV-TT-010` reads these dates from this manifest — it is the only place a set-level check can see them. Projecting the mode name without its expiry produces a set manifest that looks complete and against which **every time-box check reports `unmeasurable` forever**: the wiring is present and nothing ever fires. Do not infer or default a date that the map does not carry; an absent date is reported honestly, and the authoring defect belongs back in AI-ADLC's own verification checklist, which already rejects a mode missing any of the three.
+
 ### Rule 5: Regenerate on Delta
 On Mode-2 reconciliation (team boundary or contract change), regenerate the set-manifest + re-baseline only the affected members.
+
+### Rule 6: `programProfile` / `programType` / `gatePolicy` at L2
+`programProfile` is **always `multi-team`** here — a set-manifest exists only under `workspaceTopology ∈ {per-team, hybrid}`, which is itself gated on the multi-team profile, so recording anything else would be self-contradictory. `programType` and `gatePolicy` project verbatim from the peer state file, same as the L3 per-member manifest (`baseline/workspace-manifest-generation.md` Rule 8) — DWG neither asks nor derives either at L2.
 
 ---
 
@@ -89,10 +130,10 @@ On Mode-2 reconciliation (team boundary or contract change), regenerate the set-
 
 | Consumer | Reads | For |
 |----------|-------|-----|
-| **AI-GCE** | `members[].workspace`/`manifest`, `interactions`, `contractRegistry` | Cross-workspace GOV-TT roll-up; iterate members via one discovery contract (mode-transparent) |
-| **AI-TGE** | `members[]`, `contractRegistry` | Contract + integration testing across the set |
+| **AI-GCE** | `members[].mirrorPath`/`manifest`, `interactions`, `contractRegistry` | Cross-workspace GOV-TT roll-up (Mode 5); iterate members via one discovery contract (mode-transparent) |
+| **AI-TGE** | `members[].mirrorPath`, `contractRegistry` | Contract + integration testing across the set |
 | **AI-FLO** | `members[]`, `projectId` | Portfolio roll-up across the set |
-| **AI-DFE** | `members[]` | Reads the set *down* for the cross-lifecycle view |
+| **AI-DFE** | `members[].mirrorPath` | Reads the set *down* for the cross-lifecycle view |
 | **Human architect/owner** | whole file + `WORKSPACE_SET_CONTEXT_MAP.md` | Single-pane control of the set from L2 |
 
 Each L3 workspace keeps its own single-workspace `.governance/workspace-manifest.yaml` for *intra*-workspace discovery; this L2 set-manifest sits **above** them.
@@ -106,6 +147,7 @@ Each L3 workspace keeps its own single-workspace `.governance/workspace-manifest
 - [ ] `DO NOT EDIT MANUALLY` header present; `layer: 2` set
 - [ ] One `members[]` entry per team (never per service); each resolves to a real generated L3 workspace
 - [ ] `physicalLayout` drives `workspace` as folder path (subfolder) or repo URL (polyrepo)
+- [ ] Every member entry carries `mirrorPath`: equal to `workspace` for a subfolder member; the local `{slug}-management/members/{team}/` clone for a polyrepo member (Rule 7)
 - [ ] Ownership (`ownsContexts`/`ownsServices`) + `publishes`/`consumes` + `interactions` recorded
 - [ ] `contractRegistry` points at the L2 authoritative registry
 - [ ] Regenerated on delta reconciliation

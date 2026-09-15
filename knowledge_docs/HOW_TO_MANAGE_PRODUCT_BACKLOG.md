@@ -118,6 +118,30 @@ AI-POLC adapts to what you already have. You don't change how you work — you j
 
 **No terminal gate.** Operations continues for the product's lifetime. Each session ends by persisting `polc-state.md`.
 
+```mermaid
+flowchart TD
+    subgraph P1["Phase 1: Foundation"]
+        S1["1. Workspace Detection & Intake"] --> S2["2. Product Vision & Goals"] --> S3["3. PO Charter & Authority"]
+    end
+    subgraph P2["Phase 2: Strategy"]
+        S4["4. Product Discovery & Roadmap"] --> S5["5. Epic Decomposition"] --> S6["6. Value-Based Prioritization"] --> S7["7. Release & Increment Slicing"]
+    end
+    subgraph P3["Phase 3: Governance"]
+        S8["8. Definition of Ready/Done"] --> S9["9. Product Risk & Assumptions"] --> S10["10. Traceability Spine"]
+    end
+    subgraph P4["Phase 4: Stakeholders & Comms"]
+        S11["11. Stakeholder Management"] --> S12["12. Product Documentation"]
+    end
+    subgraph P5["Phase 5: Assembly & Handoff"]
+        S13["13. PBP Assembly & Handoff"]
+    end
+    subgraph P6["Phase 6: Operations (repeating)"]
+        S14["14. Backlog Operations"] --> S15["15. Acceptance & Feedback Loop"] --> S16["16. Value & Metrics Engine (opt-in)"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6
+    S15 -.->|"repeats each increment"| S14
+```
+
 ---
 
 ## How UX Personas and Journeys Feed Prioritization
@@ -149,6 +173,27 @@ At Stage 6 you pick a model and AI-POLC applies it consistently — never improv
 
 ---
 
+## Every Epic Carries an Outcome Hypothesis
+
+Priority answers *what order*. It does not answer *whether the thing was worth building*. Every epic therefore carries four fields, and an epic missing any one of them **fails Definition of Ready** — exactly like an epic with no acceptance criteria.
+
+| Field | The question it answers | Example |
+|-------|------------------------|---------|
+| **Hypothesis** | What outcome do we expect, and for whom? | "Self-service password reset cuts account-lockout support tickets." |
+| **Validation Method** | How would we find out? — *interview · smoke test · usage signal · adoption metric · accepted risk* | Usage signal: lockout ticket volume, 30 days post-release |
+| **Success Criterion** | What result would confirm it? | Lockout tickets fall and stay below the agreed threshold |
+| **Kill Criterion** | What result would tell us to stop? | No measurable fall after two full release cycles → retire the feature |
+
+**"Accepted risk" is a real answer, not a way out.** Some epics genuinely cannot be validated cheaply, and saying so *on the record* is honest; quietly leaving the field blank is not. The difference is that an accepted risk is visible later, when someone asks why nobody checked.
+
+**The kill criterion is the field people skip, and it is the one that does the work.** Writing down in advance what would make you stop is what converts a backlog item from an opinion into a proposition that reality can answer. It is much harder to write after launch, when the sunk cost is real.
+
+**This needs no analytics infrastructure.** The four fields are a thinking discipline you can satisfy with a conversation and a note. If your project *does* have analytics, the same fields feed the measurement steps — KPI baselines, benefits realization, experiment loops — but those steps stay optional and are skipped silently when the infrastructure is not there.
+
+**What happens afterwards.** The recorded expectation becomes something the system can check: when a release ships, the measured result is compared against the success criterion, and a divergence surfaces as **product drift** that routes back to you — not as a bug, but as a question about whether the design was right. A conformance loop tells you the software matches the plan; this is the loop that asks whether the plan was worth matching.
+
+---
+
 ## DoR / DoD: How the Quality Bar Reaches Developers
 
 The Definition of Ready and Definition of Done you set at Stage 8 don't stay in the PBP — they travel into the development workspace:
@@ -160,7 +205,15 @@ AI-POLC (DoR/DoD)  ──►  AI-DWG  ──►  Development Workspace
                                       └── session-governance.md   (refinement cadence)
 ```
 
-AI-DWG reads your PBP and encodes the quality bar into workspace steering files. From that point, any AI operating in the workspace (including AI-DLC) self-checks stories against your readiness bar and verifies work against your acceptance bar. You define the rule once; it's enforced everywhere downstream. If you later change DoR/DoD, AI-POLC logs a `POLC-C-NNN` change and bumps the version in `polc-state.md` so AI-DWG re-derives.
+```mermaid
+flowchart LR
+    POLC["AI-POLC: DoR/DoD, Stage 8"] --> DWG["AI-DWG"]
+    DWG --> DoD["DEFINITION_OF_DONE.md"]
+    DWG --> Test["testing-strategy.md<br/>AC format encoded"]
+    DWG --> Session["session-governance.md<br/>refinement cadence"]
+```
+
+AI-DWG reads your PBP and encodes the quality bar into workspace rule files. From that point, any AI operating in the workspace (including AI-DLC) self-checks stories against your readiness bar and verifies work against your acceptance bar. You define the rule once; it's enforced everywhere downstream. If you later change DoR/DoD, AI-POLC logs a `POLC-C-NNN` change and bumps the version in `polc-state.md` so AI-DWG re-derives.
 
 ---
 
@@ -192,13 +245,23 @@ AI-POLC ◄──(completions, blockers, velocity)───  AI-DLC
 | **POLC → DLC** | Top-ranked epics, acceptance criteria, priority order | At PBP handoff and after each refinement |
 | **DLC → POLC** | Bolt/story completions, blockers, discovered complexity, velocity data | After each increment |
 
+```mermaid
+flowchart LR
+    POLC["AI-POLC"] -->|"prioritized epics + DoR/DoD + AC"| DLC["AI-DLC"]
+    DLC -->|"completions, blockers, velocity"| POLC
+```
+
 What you do with the return signal in a Stage 15 session:
 - **Completion** → update traceability, check increment completeness against DoD, accept or reject
 - **Blocker** → reprioritize around it; escalate per your charter if needed
 - **Discovered complexity** → split the epic/story, re-estimate
 - **Velocity data** → adjust release slicing so the plan stays honest
 
-Because AI-DLC isn't part of this family, the exchange is file-mediated: you bring DLC's output (`aidlc-docs/`) into a POLC session, and AI-POLC's reprioritization reaches DLC through the updated `prioritization-register.md` and a `POLC-C-NNN` change entry that DLC honors at the next bolt boundary.
+Because AI-DLC isn't part of this family, the exchange is file-mediated — but you do **not** have to know where its progress records live. AI-POLC resolves that **by contract**: it reads the build method from the workspace manifest, then reads the progress records that method actually declares. Under AI-DLC v2 those are the per-work-item build-state records inside the `aidlc/` tree; under a spec-driven method it is that workflow's own task state; under a freestyle or manual build there is no build-engine state to read, and that is not a failure. Your reprioritization reaches AI-DLC the other way, through the updated `prioritization-register.md` and a `POLC-C-NNN` change entry it honours at the next bolt boundary.
+
+**If the declared location does not resolve, AI-POLC says so rather than guessing.** It names the input it wanted, where it looked, what it used instead, and what is therefore unknown — and it does that before showing you any completion or velocity figure. A number you are shown is either fully sourced or explicitly marked as incomplete; it is never quietly derived from a fallback. In a multi-team programme the read happens once per team, and one team's stale records degrade only that team's figures.
+
+> **Corrected 2026-09-12.** This paragraph used to tell you to bring `aidlc-docs/` into a POLC session. That folder is **AI-DLC v1's** layout — under v2 it does not exist, and AI-POLC treats reading that literal as a legacy fallback of last resort that must be disclosed as a degraded read. Naming it here was telling you to do by hand the one thing the package flags as degraded.
 
 ---
 
@@ -267,7 +330,7 @@ Your PBP feeds the rest of the chain:
 
 | Next Package | What It Reads from the PBP |
 |--------------|----------------------------|
-| **AI-DWG** | DoR/DoD, prioritization model, story/release structure → enriches workspace steering and milestones |
+| **AI-DWG** | DoR/DoD, prioritization model, story/release structure → enriches workspace rules and milestones |
 | **AI-DLC** | Prioritized epics + acceptance criteria → Inception takes the top epic and elaborates it into work |
 | **AI-GCE (Governance & Compliance Engine)** | (via AI-DWG steering) product quality rules → derives enforcement |
 
@@ -279,10 +342,10 @@ The handoff is automatic — AI-DWG detects `polc-state.md` with status `ready` 
 
 | Document | Location |
 |----------|----------|
-| How AI-POLC Product Ownership Works | `knowledge_docs/HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md` |
-| How to Design User Experience | `knowledge_docs/HOW_TO_DESIGN_USER_EXPERIENCE.md` |
-| How to Initiate a Project | `knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How AI-POLC Product Ownership Works | [`knowledge_docs/HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md`](HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md) |
+| How to Design User Experience | [`knowledge_docs/HOW_TO_DESIGN_USER_EXPERIENCE.md`](HOW_TO_DESIGN_USER_EXPERIENCE.md) |
+| How to Initiate a Project | [`knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md`](HOW_TO_INITIATE_A_PROJECT.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-13 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

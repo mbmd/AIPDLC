@@ -40,8 +40,8 @@ AI-DWG emits this structured signal after any reconciliation:
    To: AI-GCE
    Event: {workspace-generated | steering-files-updated}
    Workspace root: {path}
-   Steering files: rules/ ({n} files)
-   Affected files: {list of changed steering file paths}
+   Rule files: rules/ ({n} files)
+   Affected files: {list of changed rule file paths}
    Change type: {content-update | file-added | file-removed}
    Triggered by: {ADR reference or user action}
    Action required: Re-derive compliance hooks/rules for changed files
@@ -62,11 +62,11 @@ If AI-DWG reconciliation and AI-GCE re-derivation happen in the same Kiro sessio
 If the team runs AI-DWG reconciliation in one session and AI-GCE later:
 - The signal doesn't persist across sessions
 - AI-GCE uses **Method 3 (timestamp comparison)** from `change-detection.md`
-- AI-GCE detects that steering files are newer than last audit date
+- AI-GCE detects that rule files are newer than last audit date
 
 ### Scenario C: User Triggers Manually
 
-User says: "Steering files were updated — re-derive compliance"
+User says: "Rule files were updated — re-derive compliance"
 - This IS the signal. No formal structure needed.
 - AI-GCE asks: "Which files changed?" or scans for recent modifications.
 
@@ -91,7 +91,7 @@ AI-DWG sends a downstream signal when:
 |---------------|-------------|
 | Delta Reconciliation (Mode 2) — architecture changed | ✅ Always: "steering-files-updated" with affected list |
 | Brownfield Overlay (Mode 3) — governance added to existing project | ✅ Always: "workspace-generated" (first-time signal for this project) |
-| Manual steering file edit by team (not through AI-DWG) | ❌ AI-DWG doesn't send — AI-GCE detects via timestamp or user notification |
+| Manual rule file edit by team (not through AI-DWG) | ❌ AI-DWG doesn't send — AI-GCE detects via timestamp or user notification |
 
 ---
 

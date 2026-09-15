@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives module boundary rules (MOD-*) from `module-structure.md`. 100% steering-derived — enforces that code respects the stated module decomposition and dependency rules.
+Derives module boundary rules (MOD-*) from `module-structure.md`. 100% rules-derived — enforces that code respects the stated module decomposition and dependency rules.
 
 ---
 

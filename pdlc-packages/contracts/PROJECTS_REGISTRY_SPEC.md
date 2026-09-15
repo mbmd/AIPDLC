@@ -35,7 +35,7 @@ The registry is a **shared, standalone artifact** maintained by every per-projec
                 (own columns only); never delete or rewrite another project's row.
 ```
 
-- **Not owned by AI-PPM.** PPM *reads and enriches* the registry when installed (graceful standalone,) — it adds portfolio columns/annotations but does not own the file.
+- **Not owned by AI-PPM.** PPM *reads and enriches* the registry when installed (graceful standalone) — it adds portfolio columns/annotations but does not own the file.
 - **AI-FLO** reads the whole registry to route/orchestrate; it writes no per-project rows.
 - **Append/update is non-destructive at the row level** — a package edits only its own project's row and only its own columns.
 

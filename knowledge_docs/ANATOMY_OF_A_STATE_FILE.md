@@ -14,6 +14,15 @@ A state file is a persistent markdown document that serves TWO roles simultaneou
 
 Every lifecycle package produces one. Its filename is non-negotiable.
 
+```mermaid
+flowchart TD
+    SF["State file (dual role)"] --> Session["Session continuity:<br/>tells any AI session where to resume"]
+    SF --> Marker["Chain marker:<br/>tells successor packages the output exists"]
+    Session --> Universal["Universal fields:<br/>Project Identity, Progress,<br/>Completed Stages, Session History"]
+    Marker --> Universal
+    Universal --> Extra["Package-specific fields:<br/>PILC adds Input+Governance;<br/>ADLC adds Architecture+Containers;<br/>GCE uses a compliance JSON;<br/>TGE adds Test Governance"]
+```
+
 ---
 
 ## Universal Fields (All State Files)
@@ -163,8 +172,16 @@ Every lifecycle package produces one. Its filename is non-negotiable.
 |-----------|----------------|-----|
 | AI-ADLC reads `pilc-state.md` | Status, Depth, Output Structure, Project ID | Confirms PIP is complete, inherits depth, knows file naming |
 | AI-DWG (Workspace Generator) reads `adlc-state.md` | Enabled Extensions, Output Structure, Container Count | Triggers extension-enrichment, knows what to generate |
-| AI-GCE reads workspace marker | (Doesn't read a state file — detects `.kiro/steering/`) | Presence = workspace exists |
+| AI-GCE reads workspace marker | (Doesn't read a state file — detects `.governance/workspace-manifest.yaml`) | Presence = workspace exists |
 | AI-TGE reads `adlc-state.md` | Extensions, ADR Count, Containers | Derives test requirements from architecture scope |
+
+```mermaid
+flowchart LR
+    PILCState["pilc-state.md"] --> ADLC["AI-ADLC reads:<br/>Status, Depth, Output Structure, Project ID"]
+    ADLCState["adlc-state.md"] --> DWG["AI-DWG reads:<br/>Enabled Extensions, Output Structure,<br/>Container Count"]
+    ADLCState --> TGE["AI-TGE reads:<br/>Extensions, ADR Count, Containers"]
+    Marker[".governance/workspace-manifest.yaml (presence, no state file)"] --> GCE["AI-GCE:<br/>presence = workspace exists"]
+```
 
 ---
 
@@ -216,10 +233,10 @@ If state file is missing but artifacts exist:
 
 | Document | Location |
 |----------|----------|
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
-| Pattern: Gate Before Transition | `knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md` |
-| What If State File Is Lost | `knowledge_docs/WHAT_IF_STATE_FILE_IS_LOST.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
+| Pattern: Gate Before Transition | [`knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md`](PATTERN_GATE_BEFORE_TRANSITION.md) |
+| What If State File Is Lost | [`knowledge_docs/WHAT_IF_STATE_FILE_IS_LOST.md`](WHAT_IF_STATE_FILE_IS_LOST.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

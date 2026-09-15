@@ -75,7 +75,7 @@ When resolved:
 | `audit-completed` | A compliance audit finishes | Score, findings count, drift findings |
 | `tier-activated` | Team graduates to a new tier | New tier, readiness signals met |
 | `tier-rollback` | Team returns to a lower tier | Rationale, what wasn't working |
-| `rule-activated` | A new rule becomes active | Rule ID, source steering file, tier |
+| `rule-activated` | A new rule becomes active | Rule ID, source rule file, tier |
 | `rule-disabled` | A rule is turned off | Rule ID, rationale, disabled-by |
 | `rule-rederived` | Re-derivation updates a rule | Old hash, new hash, what changed |
 | `baseline-recorded` | Initial brownfield baseline captured | Violation counts per category |
@@ -131,6 +131,24 @@ When rules are re-derived:
 Steering changed → Re-derivation runs → For each changed rule → Log: rule-rederived
 ```
 
+**All four integration points, side by side:**
+
+```mermaid
+flowchart TD
+    subgraph HookFlow["Hooks to Log"]
+        H1["Hook fires"] --> H2["Violation found"] --> H3["Log entry written"] --> H4["Developer notified"]
+    end
+    subgraph AuditFlow["Audits to Log"]
+        A1["Audit starts"] --> A2["Each finding"] --> A3["Log entry per finding"] --> A4["Audit summary entry"] --> A5["Report generated"]
+    end
+    subgraph TierFlow["Tier changes to Log"]
+        T1["Readiness confirmed"] --> T2["Team approves"] --> T3["Log: tier-activated"] --> T4["Grace period"] --> T5["Log: grace-period-start"] --> T6["Enforcement"] --> T7["Log: grace-period-end"]
+    end
+    subgraph RederiveFlow["Re-derivation to Log"]
+        R1["Steering changed"] --> R2["Re-derivation runs"] --> R3["For each changed rule"] --> R4["Log: rule-rederived"]
+    end
+```
+
 ---
 
 ## Certification Evidence Generation
@@ -172,6 +190,13 @@ When a team legitimately exempts a violation:
 }
 ```
 
+```mermaid
+flowchart LR
+    V["Violation detected"] --> Decide{"Team wants<br/>to exempt it?"}
+    Decide -->|"yes: rationale + approver"| Override["Log: violation-overridden<br/>not counted against score,<br/>visible in audit reports"]
+    Decide -->|"no"| Resolve["Must be resolved<br/>(violation-resolved)"]
+```
+
 **Override rules:**
 - Must have rationale (why this exception is justified)
 - Must have approver (who authorized the exemption)
@@ -203,10 +228,10 @@ Excluded from calculation:
 
 | Document | Location |
 |----------|----------|
-| How GCE Compliance Audit Works | `knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How Provenance Tracking Works | `knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md` |
-| How to Run a Compliance Audit | `knowledge_docs/HOW_TO_RUN_A_COMPLIANCE_AUDIT.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
+| How GCE Compliance Audit Works | [`knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md`](HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How Provenance Tracking Works | [`knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md`](HOW_PROVENANCE_TRACKING_WORKS.md) |
+| How to Run a Compliance Audit | [`knowledge_docs/HOW_TO_RUN_A_COMPLIANCE_AUDIT.md`](HOW_TO_RUN_A_COMPLIANCE_AUDIT.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

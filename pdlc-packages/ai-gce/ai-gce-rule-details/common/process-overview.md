@@ -47,7 +47,9 @@ AI-GCE sits at the **end of the preparation chain**. It reads what AI-DWG encode
 
 ---
 
-## Four Operating Modes
+## Five Operating Modes
+
+Modes 1–4 run **inside a single Layer-3 team workspace**. Mode 5 runs from the **Layer-2 control plane** (`{slug}-management/`) and observes a whole team set rather than enforcing inside any one workspace — see `core-engine.md` §Five Operating Modes for the full one-line distinction.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -62,7 +64,7 @@ AI-GCE sits at the **end of the preparation chain**. It reads what AI-DWG encode
 │                                                                              │
 │  MODE 2: RE-DERIVATION                                                       │
 │  ──────────────────────                                                      │
-│  When: Steering files changed (after AI-DWG reconciliation or manual edit)   │
+│  When: Rule files changed (after AI-DWG reconciliation or manual edit)   │
 │  Flow: IDENTIFY CHANGES → MAP IMPACT → REGENERATE AFFECTED → LOG → OUTPUT   │
 │  Result: Affected rules/hooks updated; unaffected preserved with customs     │
 │                                                                              │
@@ -78,17 +80,27 @@ AI-GCE sits at the **end of the preparation chain**. It reads what AI-DWG encode
 │  Flow: CHECK READINESS → ASK Qs → ACTIVATE RULES+HOOKS → RE-AUDIT           │
 │  Result: New enforcement layer active; score dips then recovers              │
 │                                                                              │
+│  MODE 5: SET GOVERNANCE (LAYER 2)                                            │
+│  ─────────────────────────────────                                           │
+│  When: workspace-set-manifest.yaml present at the invocation root             │
+│  Flow: MIRROR REFRESH → READ DOWN EACH MEMBER → CHANGE DETECTION →           │
+│        SET ROLL-UP → WRITE rollup/ ONLY → SIGNAL FLO                        │
+│  Result: Cross-team roll-up written; no member is written; nothing blocks    │
+│                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Mode Detection (Automatic)
 
+**Set-membership check runs first (see `core-engine.md` §Mode Detection Logic).** Only once the invocation root is confirmed to be a single workspace or a Layer-3 member does the table below apply.
+
 | Condition | Mode Selected |
 |-----------|:-------------:|
+| `workspace-set-manifest.yaml` present at the invocation root | Mode 5: Set Governance |
 | `.governance/hooks/` does NOT exist or is empty | Mode 1: Full Generation |
 | User says "generate compliance" / "install governance" / "derive rules" | Mode 1: Full Generation |
 | `.governance/hooks/` EXISTS with content AND user says "steering changed" / "re-derive" | Mode 2: Re-Derivation |
-| AI-DWG sends downstream signal: "Steering files updated: {list}" | Mode 2: Re-Derivation |
+| AI-DWG sends downstream signal: "Rule files updated: {list}" | Mode 2: Re-Derivation |
 | `brownfield-patterns.md` EXISTS AND `.governance/brownfield-baseline.md` does NOT | Mode 3: Brownfield |
 | User says "baseline scan" / "brownfield adoption" / "incremental enforcement" | Mode 3: Brownfield |
 | `.compliance-state.json` EXISTS AND user says "activate tier" / "next tier" | Mode 4: Tier Activation |
@@ -106,6 +118,8 @@ AI-GCE sits at the **end of the preparation chain**. It reads what AI-DWG encode
 
 **Reads canonical, not adapter:** GCE reads `manifest.paths.rules` (canonical `rules/`), NOT `.kiro/steering/` (the Kiro adapter DWG also produced).
 
+**In Mode 5 (set governance), read-only extends across the whole set:** every member is read through its `mirrorPath` (a local clone kept fresh by DWG's CI refresh job), never written; the only write is `{slug}-management/rollup/`. Members never push up into Layer 2 (design §19.3 decision 4).
+
 ---
 
 ## The Two-Source Derivation Model
@@ -114,7 +128,7 @@ AI-GCE generates rules from TWO sources that combine:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  SOURCE 1: STEERING FILES (project-specific)                     │
+│  SOURCE 1: RULE FILES (project-specific)                     │
 │  ─────────────────────────────────────────                       │
 │  What: rules/ + operational docs from AI-DWG            │
 │  Covers: Architecture, team topology, methodology, governance    │
@@ -156,7 +170,7 @@ AI-GCE does NOT activate all rules on Day 0. Enforcement grows with the project:
 
 | To Activate | Criteria |
 |-------------|----------|
-| **Tier 2** | Tier 1 active, ≥1 sprint completed, CI pipeline exists, multiple contributors, ≥4 steering files, Tier 1 score ≥ 70% |
+| **Tier 2** | Tier 1 active, ≥1 sprint completed, CI pipeline exists, multiple contributors, ≥4 rule files, Tier 1 score ≥ 70% |
 | **Tier 3** | Tier 2 active, release candidate exists, deployment target defined, external stakeholders identified, Tier 2 score ≥ 85%, no open 🔴 Critical remediations |
 
 ---
@@ -165,7 +179,7 @@ AI-GCE does NOT activate all rules on Day 0. Enforcement grows with the project:
 
 ### From AI-DWG Workspace (Primary)
 
-| Category | Steering Files Read | Rule Categories Derived |
+| Category | Rule Files Read | Rule Categories Derived |
 |----------|--------------------|-----------------------|
 | **Architecture** | workspace-rules, architecture-principles, tech-stack, coding-standards, api-standards, security-rules, module-structure, database-rules, naming-conventions, error-handling, observability-logging, observability-sensitive, domain-context | Architecture compliance, API-first, Security, Data governance, Module boundaries, Naming, Error handling, Logging, Sensitive data, Domain context |
 | **Governance** | role-isolation, session-governance, project-governance, git-workflow, testing-strategy, scope-and-risks | Role isolation (GOV-ROLE), Session methodology (GOV-SESSION), Phase gates (PG-*), Sprint governance (GOV-SPRINT), PR governance (GOV-PR), CI/CD gates (GOV-CICD), DevOps (GOV-DEVOPS), Team topology (GOV-TT), Steering quality (GOV-STEER) |
@@ -245,9 +259,9 @@ LAYER 4: TRANSPARENT (Compliance Logging — always active)
 
 | Depth Level | Workspace Indicators | Enforcement Behavior |
 |-------------|---------------------|---------------------|
-| **Minimal** | ≤5 steering files, single module | Built-in baseline (10 rules) + core hooks (5) + whatever steering provides |
-| **Standard** | 10-19 steering files, moderate module count | Full hook set (8-10), complete rule categories (baseline + enriched), audit agent |
-| **Comprehensive** | 20+ steering files, multi-tenant, multi-module, distributed | All hooks + conditional, full rule set, brownfield support, tier model fully active |
+| **Minimal** | ≤5 rule files, single module | Built-in baseline (10 rules) + core hooks (5) + whatever steering provides |
+| **Standard** | 10-19 rule files, moderate module count | Full hook set (8-10), complete rule categories (baseline + enriched), audit agent |
+| **Comprehensive** | 20+ rule files, multi-tenant, multi-module, distributed | All hooks + conditional, full rule set, brownfield support, tier model fully active |
 
 Depth is determined automatically from workspace content — not from user configuration.
 
@@ -274,7 +288,7 @@ Depth is determined automatically from workspace content — not from user confi
 
 - ❌ Require manual configuration — derives everything from workspace
 - ❌ Hardcode any technology — all derived from `tech-stack.md`
-- ❌ Generate architecture steering files — that's AI-DWG's job (exception: Step 4b enforcement steering)
+- ❌ Generate architecture rule files — that's AI-DWG's job (exception: Step 4b enforcement steering)
 - ❌ Make architecture decisions — those were made in AI-ADLC
 - ❌ Generate application code
 - ❌ Activate all rules on Day 0 — uses 3-tier progressive model
@@ -308,7 +322,7 @@ These 14 numbered principles govern all AI-GCE derivation. They consolidate and 
 
 2. **Specificity beats generality.** A hook that watches `src/modules/incident/presentation/**/*.controller.ts` is infinitely more useful than one watching `**/*.ts`.
 
-3. **Every architectural rule traces to a steering file.** Rules without a source can't be justified to the team. Governance rules may trace to built-in baseline OR steering file (both are valid sources).
+3. **Every architectural rule traces to a rule file.** Rules without a source can't be justified to the team. Governance rules may trace to built-in baseline OR rule file (both are valid sources).
 
 4. **Warn before blocking.** All hooks start in `askAgent` mode. Teams adopt compliance gradually. Build trust before building blockers.
 
@@ -320,7 +334,7 @@ These 14 numbered principles govern all AI-GCE derivation. They consolidate and 
 
 8. **Conditional means conditional.** Never generate enforcement for patterns the architecture doesn't use. A team that doesn't use multi-tenancy should never see a tenant-isolation hook.
 
-9. **Re-derivation is not full regeneration.** When one steering file changes, only the affected rules and hooks update. The rest stay as-is, preserving any team customizations.
+9. **Re-derivation is not full regeneration.** When one rule file changes, only the affected rules and hooks update. The rest stay as-is, preserving any team customizations.
 
 10. **Score what you measure.** The compliance audit agent tracks a score. That score must be meaningful — based on applicable rules only, not a fixed total.
 

@@ -29,7 +29,7 @@ Read `buildProfile` from `.governance/workspace-manifest.yaml` (the five valid v
 
 | `buildProfile` | Emitter | Emits |
 |---|---|---|
-| `aidlc` | `aidlc/emitter.md` | the full `aidlc/` tree — behavioural rules, per-agent knowledge, narrative documents, code KB (greenfield), sensor manifests + wiring file, bootstrap record |
+| `aidlc` | `aidlc/emitter.md` | the full `aidlc/` tree — behavioural rules, per-agent knowledge, narrative documents, code KB (greenfield), the **sensor plugin** (manifests + `.ts` workers + `adds.sensors` contributions), bootstrap record |
 | `spec-driven-speckit` | `speckit/emitter.md` | `.specify/memory/constitution.md` — a principle-level constitution that **references** the canonical `rules/`, never duplicates them |
 | `spec-driven-kiro` | — | no build-method surface; the workspace's Kiro steering *is* the surface |
 | `freestyle` | — | no build-method surface; a rules doc only |

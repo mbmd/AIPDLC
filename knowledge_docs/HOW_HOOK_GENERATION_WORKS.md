@@ -1,15 +1,15 @@
 # How Hook Generation Works
 
-**Purpose:** Explains how AI-GCE (Governance & Compliance Engine) reads steering files and generates automated enforcement hooks — the derivation logic, hook anatomy, event-to-rule mapping, and how hooks compose into a coherent governance layer.
+**Purpose:** Explains how AI-GCE (Governance & Compliance Engine) reads rule files and generates automated enforcement hooks — the derivation logic, hook anatomy, event-to-rule mapping, and how hooks compose into a coherent governance layer.
 
 ---
 
 ## What Hook Generation Is
 
-Hooks are the automated enforcement mechanism of AI-GCE. They fire on IDE events (file edits, pre-commit, PR submission, session start) and either remind the AI of a rule (askAgent) or run a validation command (runCommand). AI-GCE DERIVES hooks from steering files — it doesn't require manual hook authoring.
+Hooks are the automated enforcement mechanism of AI-GCE. They fire on IDE events (file edits, pre-commit, PR submission, session start) and either remind the AI of a rule (askAgent) or run a validation command (runCommand). AI-GCE DERIVES hooks from rule files — it doesn't require manual hook authoring.
 
 ```
-STEERING FILES (.kiro/steering/)
+RULE FILES (rules/)
 ├── api-standards.md
 ├── naming-conventions.md
 ├── security-rules.md
@@ -19,7 +19,7 @@ STEERING FILES (.kiro/steering/)
 ┌─────────────────────────────────────────────────────────────────────┐
 │  AI-GCE HOOK DERIVATION                                              │
 │                                                                      │
-│  For each steering file:                                             │
+│  For each rule file:                                             │
 │  1. Extract enforceable rules (MUST/MUST NOT/NEVER)                  │
 │  2. Determine trigger event (when should this fire?)                 │
 │  3. Determine action (askAgent vs. runCommand)                       │
@@ -27,11 +27,17 @@ STEERING FILES (.kiro/steering/)
 └─────────────────────────────────────────────────────────────────────┘
         │
         ▼
-.kiro/hooks/
+.governance/hooks/
 ├── api-contract-check.json
 ├── naming-enforcement.json
 ├── security-gate-check.json
 └── session-discipline.json
+```
+
+```mermaid
+flowchart TD
+    Steering["Rule files<br/>api-standards.md, naming-conventions.md,<br/>security-rules.md, session-governance.md"] --> Derive["AI-GCE HOOK DERIVATION<br/>1. Extract enforceable rules<br/>2. Determine trigger event<br/>3. Determine action<br/>4. Generate hook JSON"]
+    Derive --> Hooks[".governance/hooks/<br/>api-contract-check.json, naming-enforcement.json,<br/>security-gate-check.json, session-discipline.json"]
 ```
 
 ---
@@ -67,7 +73,7 @@ Every generated hook follows the schema:
 
 ## Event-to-Rule Mapping
 
-AI-GCE maps steering rules to the most appropriate trigger event:
+AI-GCE maps rules to the most appropriate trigger event:
 
 | Steering Rule Type | Trigger Event | Rationale |
 |-------------------|---------------|-----------|
@@ -86,9 +92,9 @@ AI-GCE maps steering rules to the most appropriate trigger event:
 
 ### Rule 1: One Hook Per Enforcement Concern
 
-Each hook addresses ONE concern. A steering file with 5 rules may produce 1-3 hooks (grouping related rules):
+Each hook addresses ONE concern. A rule file with 5 rules may produce 1-3 hooks (grouping related rules):
 
-| Steering File | Rules | Hooks Generated |
+| Rule File | Rules | Hooks Generated |
 |--------------|:-----:|:---------------:|
 | `naming-conventions.md` | 8 rules | 1 hook (naming-enforcement) |
 | `api-standards.md` | 12 rules | 2 hooks (contract-check + versioning-check) |
@@ -106,6 +112,17 @@ Preference order (most to least preferred):
 2. fileEdited/fileCreated (catch at creation — immediate feedback)
 3. preToolUse (intercept before action — blocking but early)
 4. promptSubmit (check every interaction — most intrusive)
+```
+
+```mermaid
+flowchart TD
+    Rule["Steering rule needs a hook"] --> P1{"Can postToolUse<br/>catch it? (non-blocking)"}
+    P1 -->|"yes"| Use1["Use postToolUse<br/>(most preferred)"]
+    P1 -->|"no"| P2{"Can fileEdited/fileCreated<br/>catch it?"}
+    P2 -->|"yes"| Use2["Use fileEdited/fileCreated"]
+    P2 -->|"no"| P3{"Must it block<br/>before the action?"}
+    P3 -->|"yes"| Use3["Use preToolUse<br/>(blocking but early)"]
+    P3 -->|"no"| Use4["Use promptSubmit<br/>(most intrusive, last resort)"]
 ```
 
 ### Rule 3: Prompt Engineering for askAgent
@@ -194,10 +211,10 @@ When steering changes and AI-GCE re-derives:
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| How Steering File Loading Works | `knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| How Rule File Loading Works | [`knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md`](HOW_STEERING_FILE_LOADING_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

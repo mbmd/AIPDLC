@@ -192,7 +192,7 @@ DFE stamps time in three places: `$generatedOn` (data envelope), `lastGenerated`
 Run this one command to get both the ISO-8601 instant and the Unix epoch in milliseconds, then reuse both values for the whole pass:
 
 ```powershell
-$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds
+$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds()
 ```
 
 - First line → `$generatedOn` / `lastGenerated` (ISO-8601, UTC).
@@ -304,8 +304,8 @@ strictness-default: advisory     # DFE never blocks; missing source = null field
 
 AI-DFE ships **two agents** for its domain: the **data-fabric-health-check** (`DHC__`, AG-ID DFE-AG-02 — bootstrap readiness) and the **data-fabric-agent** (`DFA__`, AG-ID DFE-AG-01 — ongoing integrity). On install, the engine MUST:
 
-1. **Install agents** → copy `templates/agents/data-fabric-health-check.md` and `templates/agents/data-fabric-agent.md` to `.kiro/agents/`.
-2. **Register shortcuts** → append `templates/agents/shortcut-rules-block.md` (between `<!-- BEGIN AI-DFE AGENT SHORTCUTS -->` / `<!-- END -->` markers) into `.kiro/steering/workspace-rules.md` — this registers both `DHC__` and `DFA__`.
+1. **Install agents** → copy `templates/agents/data-fabric-health-check.md` and `templates/agents/data-fabric-agent.md` to `.governance/agents/`.
+2. **Register shortcuts** → append `templates/agents/shortcut-rules-block.md` (between `<!-- BEGIN AI-DFE AGENT SHORTCUTS -->` / `<!-- END -->` markers) into `rules/workspace-rules.md` — this registers both `DHC__` and `DFA__`.
 3. **Update `.governance/AGENT_REGISTRY.md`** → append AI-DFE's entries (DFE-AG-01, DFE-AG-02) using its reserved AG-ID range.
 4. **Update `.governance/AGENT-GUIDE.md`** → append AI-DFE's section (when to call `DHC__` vs `DFA__`, consequences, recovery).
 

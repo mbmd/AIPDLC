@@ -87,6 +87,16 @@ If the predecessor output exists but the state file is gone:
 
 Place this in the predecessor output folder. Successor will detect it.
 
+```mermaid
+flowchart TD
+    Fail["Handoff fails: successor can't find predecessor"] --> Cause{"What's the cause?"}
+    Cause -->|"marker missing"| D["Option D: Reconstruct minimal marker"]
+    Cause -->|"wrong location"| A["Option A: Provide explicit path"]
+    Cause -->|"marker renamed"| B["Option B: Fix the marker file name"]
+    Cause -->|"incomplete predecessor"| Complete["Complete predecessor first,<br/>or use standalone mode"]
+    Cause -->|"too complex to fix"| C["Option C: Use standalone mode"]
+```
+
 ---
 
 ## Prevention
@@ -133,9 +143,9 @@ If AP detection fails, the fixes above apply. If PBP/UXP detection fails, DWG si
 
 | Document | Location |
 |----------|----------|
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
-| What If State File Is Lost | `knowledge_docs/WHAT_IF_STATE_FILE_IS_LOST.md` |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
+| What If State File Is Lost | [`knowledge_docs/WHAT_IF_STATE_FILE_IS_LOST.md`](WHAT_IF_STATE_FILE_IS_LOST.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

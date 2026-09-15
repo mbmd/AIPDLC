@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Frontend Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate frontend-related steering files
+> **Purpose:** Used by the project-init-agent to generate frontend-related rule files
 > in the target project's `rules/` folder. These templates encode component architecture,
 > state management, accessibility requirements, and API integration patterns derived from
 > `frontend-standards.md` (conditional — only if UI containers exist).
@@ -18,7 +18,7 @@ ownership: generated
 ## frontend-core.md (Always — within frontend scope)
 
 **Generates**: `rules/frontend-core.md`
-**Condition**: Generated only IF `frontend-standards.md` exists in workspace steering
+**Condition**: Generated only IF `frontend-standards.md` exists in workspace rules
 **Derived From**: frontend-standards.md + tech-stack.md + module-structure.md
 
 ```markdown

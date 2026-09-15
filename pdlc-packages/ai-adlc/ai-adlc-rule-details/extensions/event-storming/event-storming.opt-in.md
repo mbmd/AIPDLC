@@ -1,6 +1,8 @@
 <!-- Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE. -->
 # Extension Opt-In: Event Storming
 
+**Activation (2026-09-07):** **profile-gated default** for `programProfile: multi-team` at Standard/Comprehensive depth — Stage 5, Step 1b (`decomposition/container-design.md`) asks *which* discovery method, defaulting to Event Storming, and "none" requires a one-line justification. **Opt-in** (the selector below, unchanged) for `single-team` projects and for any project at Minimal depth.
+
 ## When This Extension Applies
 
 Your system likely benefits from Event Storming if:

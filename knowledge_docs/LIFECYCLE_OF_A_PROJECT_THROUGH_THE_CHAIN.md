@@ -18,6 +18,15 @@ Idea Brief    PIP            PBP + UXP + AP  Workspace      Governance     Worki
                                                             Layer          Software
 ```
 
+```mermaid
+flowchart LR
+    ILC["Week 0: AI-ILC, optional<br/>-> Idea Brief"] --> PILC["Weeks 1-2: AI-PILC<br/>-> PIP"]
+    PILC --> Design["Weeks 2-4: AI-POLC -> AI-UXD -> AI-ADLC<br/>-> PBP + UXP + AP"]
+    Design --> DWG["Week 4-5: AI-DWG<br/>-> Workspace"]
+    DWG --> GCE["Week 5+: AI-GCE + AI-TGE<br/>-> Governance Layer"]
+    GCE --> DLC["Ongoing: AI-DLC<br/>-> Working Software"]
+```
+
 ---
 
 ## Phase 1: Idea Evaluation (Week 0 — Optional)
@@ -117,7 +126,7 @@ The Project layer runs sequentially — each package completes its primary outpu
 **What happens:**
 - AI-DWG reads AP (+ optionally UXP, PBP)
 - Generates full development workspace:
-  - `.kiro/steering/` (19+ files from architecture decisions)
+  - `rules/` (19+ files from architecture decisions)
   - Folder structure matching container/component architecture
   - `PROJECT_INSTRUCTIONS.md`, `DEFINITION_OF_DONE.md`, `TEAM_AGREEMENTS.md`
   - CI/CD templates, `docker-compose.yml`, `CODEOWNERS`
@@ -126,8 +135,8 @@ The Project layer runs sequentially — each package completes its primary outpu
 **Project after this phase:**
 - Has: A ready-to-code workspace with steering, structure, and operational docs
 - Architecture decisions are now STEERING (machine-readable constraints)
-- Marker: `.kiro/steering/workspace-rules.md` exists
-- **Governance posture:** Advisory governance (steering files guide AI sessions) but no automated enforcement yet
+- Marker: `.governance/workspace-manifest.yaml` exists
+- **Governance posture:** Advisory governance (rule files guide AI sessions) but no automated enforcement yet
 
 ---
 
@@ -141,7 +150,7 @@ The Project layer runs sequentially — each package completes its primary outpu
 | Full workspace with steering | How to code, what patterns to follow |
 
 **What happens (AI-GCE):**
-- Reads all steering files + built-in baseline
+- Reads all rule files + built-in baseline
 - Derives governance rules (numbered, binary)
 - Generates hooks (automated enforcement on IDE events)
 - Generates agents (process governance)
@@ -172,7 +181,7 @@ The Project layer runs sequentially — each package completes its primary outpu
 | Steering + hooks + rules + test register + backlog | Everything — now execute |
 
 **What happens:**
-- AI-DLC uses steering files (architecture constraints in every session)
+- AI-DLC uses rule files (architecture constraints in every session)
 - Hooks fire on code changes (naming, security, boundaries enforced)
 - Stories from AI-POLC's PBP are consumed
 - Tests written against AI-TGE's register (accountability tracked)
@@ -209,16 +218,25 @@ Maturity      │                                    ┌────── Produ
               W0   W2      W4     W6      W8     W12    W16+
 ```
 
+```mermaid
+flowchart LR
+    W0["W0: Initiated<br/>project-level governance only"] --> W2["W2-4: Architecture designed<br/>ADRs exist, no enforcement"]
+    W2 --> W4["W4-5: Workspace generated<br/>steering active"]
+    W4 --> W6["W6: Tier 1 activated"]
+    W6 --> W8["W8: Tier 2 activated"]
+    W8 --> W16["W12-16+: Production<br/>Tier 3, full governance"]
+```
+
 ---
 
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
-| Pattern: Progressive Activation | `knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md` |
-| When to Use Standalone vs Chain | `knowledge_docs/WHEN_TO_USE_STANDALONE_VS_CHAIN.md` |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
+| Pattern: Progressive Activation | [`knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md`](PATTERN_PROGRESSIVE_ACTIVATION.md) |
+| When to Use Standalone vs Chain | [`knowledge_docs/WHEN_TO_USE_STANDALONE_VS_CHAIN.md`](WHEN_TO_USE_STANDALONE_VS_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

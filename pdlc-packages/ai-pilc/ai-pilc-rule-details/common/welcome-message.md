@@ -40,6 +40,7 @@ Project Initiation Package ready for execution.
 
 ⚙️  HOW IT WORKS:
    • I work through 6 phases, 16 stages — sequentially with gates
+     (plus one extra stage if this is a migration or brownfield programme)
    • At each gate, I present my work and you approve before we move on
    • I adapt depth to your project's complexity (minimal → comprehensive)
    • You can skip, revisit, reorder, or stop at any time

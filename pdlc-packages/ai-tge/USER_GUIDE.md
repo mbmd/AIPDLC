@@ -31,7 +31,7 @@ It is the first **companion package** in the AI-* Family. Unlike sequential pack
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Start a session** — Say: *"Using AI-TGE, derive a test governance strategy for this project"*
 3. **Let it detect context** — AI-TGE finds your architecture, workspace, and build state, then picks a mode
 4. **Approve at strategy gates** — Each Strategy stage produces deliverables requiring your sign-off
@@ -100,7 +100,7 @@ AI-DWG (DW) ───┼──► AI-TGE ──(observes)──► AI-DLC (build
 | Direction | What Flows | When |
 |-----------|-----------|------|
 | ADLC → TGE | Architecture Package (contracts, ADRs, security, integrations, data models, NFRs) | At strategy derivation — read directly, parallel to AI-DWG |
-| DWG → TGE | Development workspace (tech stack, frameworks, steering rules) | At strategy generation |
+| DWG → TGE | Development workspace (tech stack, frameworks, rules) | At strategy generation |
 | DLC → TGE | Build progress via `aidlc-docs/aidlc-state.md` (completed units/stages) | Continuously during observation |
 | TGE → project | Coverage gaps, risk-scored debt, quality dashboard | Whenever gaps exist |
 

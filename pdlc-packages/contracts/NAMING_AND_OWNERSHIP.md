@@ -26,8 +26,8 @@ The family names things differently at each layer. Layer 1 is clean; layers 2–
 |-------|----------------|---------------|---------|
 | **1. Engine files** | The package's own machinery installed into a workspace | Namespaced folders: `ai-{pkg}-rules/`, `ai-{pkg}-rule-details/` | ✅ Consistent |
 | **2. Generated artifacts** | Files a package writes onto the user's project | AI-DWG: generic flat (`tech-stack.md`); AI-GCE steering: semi-prefixed (`compliance-*.md`); AI-GCE hooks: generic flat (`naming-check.json`) | ❌ Three styles, no provenance |
-| **3. Hooks** | Automation files in `.kiro/hooks/` | Builder uses `*.kiro.hook`; GCE templates use `*.json` | ❌ Two conventions, no producer marker |
-| **4. Builder steering** | This repo's own `.kiro/steering/` | Package-role rules, personas, and user files sit flat together; `ai-{pkg}-rules.md` collides conceptually with the install folder `ai-{pkg}-rules/` | ❌ No ownership grouping |
+| **3. Hooks** | Automation files in `.governance/hooks/` (Kiro adapter: `.kiro/hooks/`) | Builder uses `*.kiro.hook`; GCE templates use `*.json` | ❌ Two conventions, no producer marker |
+| **4. Builder steering** | This repo's own `rules/` | Package-role rules, personas, and user files sit flat together; `ai-{pkg}-rules.md` collides conceptually with the install folder `ai-{pkg}-rules/` | ❌ No ownership grouping |
 
 **Symptoms a user hits:**
 - `workspace-rules.md` — written by AI-DWG, or hand-authored? No way to tell.
@@ -38,7 +38,7 @@ The family names things differently at each layer. Layer 1 is clean; layers 2–
 
 ## 3. Root Cause
 
-There is a real design reason layer 2 went generic: **DWG-generated steering files are meant to become the team's own living documents** (developers edit `tech-stack.md`, `coding-standards.md` daily). Prefixing them `ai-dwg-tech-stack.md` would make them feel like borrowed vendor files nobody owns.
+There is a real design reason layer 2 went generic: **DWG-generated rule files are meant to become the team's own living documents** (developers edit `tech-stack.md`, `coding-standards.md` daily). Prefixing them `ai-dwg-tech-stack.md` would make them feel like borrowed vendor files nobody owns.
 
 The mistake was not the generic names — it was **never defining a provenance mechanism to replace the prefix.** Ownership became invisible. DWG rule 3 already half-solves this (it requires a provenance comment); the family just never standardized or universalized it.
 
@@ -50,7 +50,7 @@ The **Hybrid picks** column shows which approach the §5 hybrid adopts for that 
 
 | Dimension | Approach A — Provenance metadata (generic names + front-matter) | Approach B — Filename prefixes (`ai-dwg-tech-stack.md`) | **Hybrid picks** |
 |---|---|---|---|
-| Ownership visible in file tree | No (open the file) | Yes (from the name) | **B for tool-owned** (dedicated folders: `.governance/`, `.kiro/hooks/`); A for living |
+| Ownership visible in file tree | No (open the file) | Yes (from the name) | **B for tool-owned** (dedicated folders: `.governance/`, `.governance/hooks/`); A for living |
 | Ownership visible inside file | Yes (explicit fields) | No | **A** (all artifacts carry metadata) |
 | Provenance richness | High (source doc, version, date, ownership state) | Low (producing package only) | **A** (rich metadata everywhere) |
 | Feels like the project's own files | Yes | No (looks tool-owned) | **A for living** (team adopts them); B-folder for tool-owned (kept apart) |
@@ -59,13 +59,13 @@ The **Hybrid picks** column shows which approach the §5 hybrid adopts for that 
 | Collision with user files | Possible (resolved by metadata) | Eliminated | **B-folder for tool-owned** (no collision); A-metadata resolves living |
 | Cross-tool portability | Most tools ignore unknown front-matter | Filename works everywhere | **A** (front-matter), folders also portable |
 | Kiro fileMatch impact | None (names unchanged) | Must rewrite every `fileMatchPattern` | **A** (names unchanged — no fileMatch churn) |
-| Conflicts with  marker files | No | **Yes** — would rename `workspace-rules.md` etc. that downstream detection depends on | **A** (marker filenames preserved) |
+| Conflicts with marker files | No | **Yes** — would rename `workspace-rules.md` etc. that downstream detection depends on | **A** (marker filenames preserved) |
 | "Show me all DWG output" | Grep metadata | Trivial (`ls ai-dwg-*`) | **A** (grep `generated-by`); B-folder makes tool-owned obvious |
 | Blast radius to adopt | Lower (additive header) | Higher (renames ripple into docs, patterns, scripts) | **A** (additive — folders already exist) |
 | Reversibility | Easy (strip header) | Hard (names baked everywhere) | **A** (strip header to revert) |
 | Best fit | Living artifacts the team adopts | Tool-owned artifacts kept hands-off | **A → living artifacts; B-folder → tool-owned artifacts** |
 
-**Reading the Hybrid column:** the hybrid is **A-dominant** — it uses Approach A (metadata) as the universal ownership mechanism, and borrows from B only as a **folder boundary** (`.governance/`, `.kiro/hooks/`) for tool-owned files, never as a filename prefix. This keeps  marker files intact while still giving tool-owned files visible separation in the tree.
+**Reading the Hybrid column:** the hybrid is **A-dominant** — it uses Approach A (metadata) as the universal ownership mechanism, and borrows from B only as a **folder boundary** (`.governance/`, `.governance/hooks/`) for tool-owned files, never as a filename prefix. This keeps marker files intact while still giving tool-owned files visible separation in the tree.
 
 **Critical constraint:** Approach B applied to marker files (`workspace-rules.md`, `adlc-state.md`, `pilc-state.md`) **breaks chain detection**. So pure-B is not viable for those files regardless of preference — which is why the hybrid uses B only at the folder level, never on marker filenames.
 
@@ -83,11 +83,11 @@ The two approaches are not mutually exclusive. Use each where it fits:
 | Artifact type | Producer(s) | Naming rule | Ownership mechanism |
 |---|---|---|---|
 | **Engine files** (`ai-{pkg}-rules/`, `ai-{pkg}-rule-details/`) | all | Namespaced folder (unchanged) | Folder name = producer; not user-edited |
-| **Living steering** (`tech-stack.md`, `coding-standards.md`, `workspace-rules.md`, …) | AI-DWG | Generic name (unchanged — also protects  markers) | **Provenance front-matter (Approach A)** |
+| **Living steering** (`tech-stack.md`, `coding-standards.md`, `workspace-rules.md`, …) | AI-DWG | Generic name (unchanged — also protects markers) | **Provenance front-matter (Approach A)** |
 | **Project config** (`.editorconfig`, `docker-compose.yml`, `CODEOWNERS`, operational docs) | AI-DWG | Generic name (ecosystem-standard) | Provenance front-matter where the format allows comments |
 | **Compliance rules** (`.governance/rules/*.md`) | AI-GCE | Generic name **inside the `.governance/` folder** | Folder = tool-owned boundary (Approach B by folder); front-matter for source trace |
-| **Hooks** (`.kiro/hooks/*`) | AI-GCE | Standard `.json` extension (Kiro IDE requirement); provenance via `generatedBy` field inside the JSON | `generatedBy` field inside the JSON |
-| **Companion engine cores** (`.governance/engine/ai-gce/`, `.governance/engine/ai-tge/`) | AI-DWG (places); AI-GCE/AI-TGE (owns content) | Namespaced folder under `.governance/engine/` — copied verbatim from the provisioning source [OI-204] | Folder = **`[tool]`** boundary; files carry their own internal provenance; DWG never modifies them after placement |
+| **Hooks** (`.governance/hooks/*`) | AI-GCE | Standard `.json` extension (Kiro IDE requirement); provenance via `generatedBy` field inside the JSON | `generatedBy` field inside the JSON |
+| **Companion engine cores** (`.governance/engine/ai-gce/`, `.governance/engine/ai-tge/`) | AI-DWG (places); AI-GCE/AI-TGE (owns content) | Namespaced folder under `.governance/engine/` — copied verbatim from the provisioning source | Folder = **`[tool]`** boundary; files carry their own internal provenance; DWG never modifies them after placement |
 | **GCE steering enrichments** (`compliance-*.md`) | AI-GCE | Keep `compliance-` prefix (already a meaningful namespace) | Provenance front-matter |
 | **Integration surface** (`integrations/{target}/{in,out}/`) | any participating package (opt-in) | Generic `integrations/{target}/{in,out}/` at the project root (sibling of `management_framework/`) | **Derived + disposable** — regenerated from the package's own canonical artifacts; deleting it loses nothing (Approach A metadata where the format allows) |
 
@@ -109,9 +109,9 @@ ownership: generated          # generated | hybrid | user
 
 > **Key names LOCKED (2026-06-10, Plan Phase 0.4):** `generatedBy`, `generatedVersion`, `source`, `generatedOn`, `ownership`. **camelCase** is used across both `.md` front-matter and hook JSON for consistency with Kiro's existing front-matter keys (`fileMatchPattern`, `inclusion`). These names are final for propagation.
 
-> **Traceability keys LOCKED (2026-06-13, OI-030 Phase A):** `id`, `originType`, `derivedFrom`, `mergedFrom`, `projectId`, `provenanceVersion`, `aliasOf`. These extend the provenance front-matter for identity-transformation traceability. Defined in `contracts/TRACEABILITY_CONTRACT.md`. Same camelCase convention applies.
+> **Traceability keys LOCKED (2026-06-13, Phase A):** `id`, `originType`, `derivedFrom`, `mergedFrom`, `projectId`, `provenanceVersion`, `aliasOf`. These extend the provenance front-matter for identity-transformation traceability. Defined in `contracts/TRACEABILITY_CONTRACT.md`. Same camelCase convention applies.
 
-> **Team/context correlation keys (2026-09-03, feature-gated):** `TEAM-{slug}`, `BC-{slug}`, `SVC-{slug}` — a **finer-grained** correlation tier minted by the AI-ADLC `team-topologies` extension, riding **alongside** `projectId` (never replacing it). Form: `{TYPE}-{lower-hyphen-slug}`, stable once minted. Absent by default; present only when the topology feature is opted in. Registered + propagation rules in `contracts/TRACEABILITY_CONTRACT.md` §5.2; authoritative source is the AP `team-context-registry.md`.
+> **Team/context correlation keys (2026-09-03; `BC-*` made ALWAYS 2026-09-07 X3):** `TEAM-{slug}`, `BC-{slug}`, `SVC-{slug}` — a **finer-grained** correlation tier riding **alongside** `projectId` (never replacing it). Form: `{TYPE}-{lower-hyphen-slug}`, stable once minted. `BC-{slug}` is minted by AI-ADLC's container-design step for **every** project, regardless of profile or team data — it is never absent once Stage 5 completes. `TEAM-{slug}` and `SVC-{slug}` remain conditional: minted only when the `team-topologies` extension is active (or team-ownership data is declared) and when the `microservices` extension is active, respectively. Registered + propagation rules in `contracts/TRACEABILITY_CONTRACT.md` §5.2; authoritative source is the AP `context-registry.md` (formerly `team-context-registry.md`).
 
 ### 5.3 Hook provenance (for `*.kiro.hook` JSON)
 
@@ -129,7 +129,7 @@ ownership: generated          # generated | hybrid | user
 
 > **Key names LOCKED (2026-06-10, Plan Phase 0.4):** hooks use the same provenance keys as `.md` artifacts — `generatedBy`, `generatedVersion`, `source` (renamed from the earlier `sourceRule` for one consistent key across artifact types). The `source` value holds the upstream rule path for hooks, the upstream doc path for steering.
 
-### 5.4 Builder workspace `.kiro/steering/` ownership classes
+### 5.4 Builder workspace `rules/` ownership classes
 
 This repo (the builder) should make its three ownership classes scannable and document the install-folder collision:
 
@@ -143,13 +143,13 @@ This repo (the builder) should make its three ownership classes scannable and do
 
 ### 5.5 Non-negotiable constraints (carried from prior lessons learned)
 
-- **Marker files keep their names** — `pilc-state.md`, `adlc-state.md`, `workspace-rules.md`, and the `.kiro/hooks/` folder are detection anchors. Never rename or prefix them.
+- **Marker files keep their names** — `pilc-state.md`, `adlc-state.md`, `workspace-rules.md`, and the `.governance/hooks/` folder are detection anchors. Never rename or prefix them.
 - **Each package owns its governance registers under its own output folder** — provenance metadata does not change folder placement. In multi-project mode the per-project spine consolidates this at the project root (see the project-folder note below + `MANAGEMENT_FRAMEWORK_CONTRACT.md` §8).
 - **Templates stay 100% generic** — provenance fields are filled at generation time with `{placeholder}` in the package templates themselves.
 
 ### Project-folder convention (multi-project mode, 2026-06-17; family-ws prefix 2026-06-22)
 
-- **Project folders use a stable domain key, not a package prefix.** In a multi-project workspace, each project's output nests under `pdlc-ws/projects/PRJ-{ABBREV}-{slug}/`. The `PRJ-{ABBREV}` handle is a **stable domain key** (the project's identity), which is the explicit exception  allows — the same class as the `{NNN}-{slug}/` idea folders. It is **not** an ownership-by-path marker; classification still lives in metadata (`projectId`, etc.).
+- **Project folders use a stable domain key, not a package prefix.** In a multi-project workspace, each project's output nests under `pdlc-ws/projects/PRJ-{ABBREV}-{slug}/`. The `PRJ-{ABBREV}` handle is a **stable domain key** (the project's identity), which is the explicit exception allows — the same class as the `{NNN}-{slug}/` idea folders. It is **not** an ownership-by-path marker; classification still lives in metadata (`projectId`, etc.).
 - **"Project root" = `pdlc-ws/projects/PRJ-{ABBREV}-{slug}/`** in multi-project mode (it was the workspace root in the legacy single-project layout). All sibling contracts read "project root" through this definition.
 - **Canonical key stays in metadata.** The folder uses the readable short handle; the full `PRJ-{ABBREV}-{YYYY}-{NNN}` remains the canonical `projectId` correlation key (see `TRACEABILITY_CONTRACT.md`). The generated dev workspace folder is slug-based (`{slug}-workspace/`) for clean IDE logging.
 - **Source of truth:** the `projects/` layout, registry, and active-pointer conventions are defined in `OUTPUT_AND_STATE_CONTRACT.md`; this section only records the naming/ownership stance on the project folder.
@@ -160,9 +160,9 @@ This repo (the builder) should make its three ownership classes scannable and do
 
 **Decision:** The **§5 A-dominant hybrid** is approved (2026-06-09).
 
-- ✅ **Selected: Hybrid** — metadata (Approach A) as the universal ownership mechanism, with Approach B used only as a **folder boundary** (`.governance/`, `.kiro/hooks/`) for tool-owned files, never as a filename prefix. Marker files keep their names.
+- ✅ **Selected: Hybrid** — metadata (Approach A) as the universal ownership mechanism, with Approach B used only as a **folder boundary** (`.governance/`, `.governance/hooks/`) for tool-owned files, never as a filename prefix. Marker files keep their names.
 - ❌ Pure A — rejected (no visible separation for tool-owned files).
-- ❌ Pure B — rejected (breaks  marker-file detection).
+- ❌ Pure B — rejected (breaks marker-file detection).
 
 Propagation proceeds per §7.
 
@@ -174,7 +174,7 @@ Propagation proceeds per §7.
 |---|------|--------|
 | 1 | Lock the front-matter schema (§5.2) and key names | ✅ Done — schema ratified (2026-06-09); **key names locked camelCase 2026-06-10, Plan Phase 0.4** (`generatedBy/generatedVersion/source/generatedOn/ownership`; `sourceRule→source`) |
 | 2 | Add a "Naming & Ownership" pointer section to `FAMILY_STRUCTURE.md` and annotate PART 2 output trees with `ownership:` markers | ✅ Done (pointer section + ownership map added) |
-| 3 | Add the provenance requirement to each package's rules/README (all 10 packages) | ✅ Done (2026-06-10, Plan 2.2) — original rollout to 6: PILC, ADLC, DWG, GCE, ILC, TGE. **Extended 2026-06-15c (OI-054):** the 4 later packages (POLC, PPM, UXD, FLO) were born-compliant with the convention; all 10 now carry provenance. |
+| 3 | Add the provenance requirement to each package's rules/README (all 10 packages) | ✅ Done (2026-06-10, Plan 2.2) — original rollout to 6: PILC, ADLC, DWG, GCE, ILC, TGE. **Extended 2026-06-15c:** the 4 later packages (POLC, PPM, UXD, FLO) were born-compliant with the convention; all 10 now carry provenance. |
 | 4 | Update DWG + GCE templates to emit the front-matter / `generatedBy` field | ✅ Done (2026-06-10, Plan 2.2) — 77 files: 40 DWG templates + 23 GCE templates + 14 hook JSONs |
 | 5 | Unify GCE hook templates on `*.kiro.hook` + `generatedBy`; update INSTALL and uninstall scripts | ✅ Done (2026-06-10, Plan 2.2) — **extension rename SKIPPED** (Kiro requires `.json`; §5.1 updated); provenance achieved via `generatedBy` JSON field (Step 4E) |
 | 6 | Register any new tables/files per `FAMILY_TABLE_MAP.md` rules | ✅ Done (2026-06-10) — verified: no template files carry the family table; no new registrations needed |

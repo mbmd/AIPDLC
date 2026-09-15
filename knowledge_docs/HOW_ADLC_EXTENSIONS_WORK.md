@@ -1,12 +1,12 @@
 # How AI-ADLC (Architecture Design Life Cycle) Extensions Work
 
-**Purpose:** Explains the opt-in extension system that lets AI-ADLC enforce specialized architectural patterns (Event Storming, Domain Storytelling, DDD, Microservices, BFF, Event Sourcing, Resilience, Feature Flags, Wardley Mapping, Threat Modeling) — how they load, activate, compose, and propagate downstream. A separate opt-in extension, Team Topologies, addresses team organization and is covered in *How Team-Aligned Workspaces Work*.
+**Purpose:** Explains the extension system that lets AI-ADLC enforce specialized architectural patterns (Event Storming, Domain Storytelling, DDD, Microservices, BFF, Event Sourcing, Resilience, Feature Flags, Wardley Mapping, Threat Modeling) — how they load, activate, compose, and propagate downstream. Most activate by opt-in; two (Team Topologies and Event Storming) activate automatically for a `multi-team` program. Team Topologies addresses team organization and is covered in *How Team-Aligned Workspaces Work*.
 
 ---
 
 ## What Extensions Are
 
-Extensions are optional rule sets that add specialized architectural pattern guidance on top of AI-ADLC's core workflow. They activate only when the user opts in — and once active, their rules become hard, blocking constraints (not suggestions).
+Extensions are rule sets that add specialized architectural pattern guidance on top of AI-ADLC's core workflow. Most activate only when the user opts in; a `multi-team` Program Profile activates two of them (Team Topologies, Event Storming) automatically instead — see "Three activation states" below. Once active, an extension's rules become hard, blocking constraints (not suggestions).
 
 ```
 CORE WORKFLOW (covers 80% of all architectures)
@@ -30,6 +30,16 @@ EXTENSIONS (cover the 20% specialized patterns) — ten architecture-pattern ext
 (+ Team Topologies — a separate opt-in team-organization extension; see its own doc.)
 
 Each extension ADDS rules — never replaces or conflicts with core.
+```
+
+```mermaid
+flowchart TD
+    Core["Core workflow<br/>5 phases, 13 stages<br/>always active, covers 80% of architectures"] -->|"user opts in during relevant stage"| Ext["Extensions: the 20% specialized patterns<br/>(ten architecture-pattern extensions)"]
+    Ext --> E1["Event Storming / Domain Storytelling<br/>(discovery, feeds DDD + Event Sourcing)"]
+    Ext --> E2["DDD Tactical / Microservices / BFF"]
+    Ext --> E3["Event Sourcing-CQRS / Resilience / Feature Flags"]
+    Ext --> E4["Wardley Mapping / Threat Modeling (deep)"]
+    Ext -.->|"separate opt-in"| TT["Team Topologies<br/>(team-organization extension)"]
 ```
 
 ---
@@ -70,6 +80,14 @@ Present opt-in question:
     └── NO  → Full rules NEVER loaded
               Zero context overhead
               Workflow proceeds with core rules only
+```
+
+```mermaid
+flowchart TD
+    Start(["Workflow start"]) --> Scan["Scan extensions/ folder<br/>load ONLY *.opt-in.md files"]
+    Scan --> Present["At the relevant stage:<br/>present the opt-in question"]
+    Present -->|"Yes"| Load["Load {name}.md (full rules)<br/>rules become blocking,<br/>verification required, tracked in adlc-state.md"]
+    Present -->|"No"| Skip["Full rules never loaded<br/>zero context overhead,<br/>core rules only"]
 ```
 
 ---
@@ -169,17 +187,23 @@ Extensions activated in AI-ADLC affect the entire downstream chain:
 | DDD Tactical | Enriches `domain-context.md`, `module-structure.md`, `naming-conventions.md` |
 | Microservices | Forces `resilience-standards.md` + `observability-tracing.md` (regardless of normal triggers) |
 | BFF Pattern | Forces `frontend-standards.md`; enriches `api-standards.md` |
-| Event Sourcing/CQRS | Generates `event-sourcing.md` steering file |
+| Event Sourcing/CQRS | Generates `event-sourcing.md` rule file |
 | Resilience Patterns | Forces `resilience-standards.md` with full detail |
-| Feature Flags | Generates `feature-flags.md` steering file |
+| Feature Flags | Generates `feature-flags.md` rule file |
 | Wardley Mapping | Nothing directly — build/buy dispositions land in the technology-stack ADRs |
 | Threat Modeling (deep) | Enriches the security steering with the modeled threats and their mitigations |
 
-### AI-GCE (Governance & Compliance Engine) reads workspace → conditional steering files
+### AI-GCE (Governance & Compliance Engine) reads workspace → conditional rule files
 
-Extensions that caused AI-DWG to generate conditional steering files are then read by AI-GCE, which derives specialized compliance rules and hooks for those patterns.
+Extensions that caused AI-DWG to generate conditional rule files are then read by AI-GCE, which derives specialized compliance rules and hooks for those patterns.
 
 **The chain:** AI-ADLC extension active → AI-DWG generates conditional steering → AI-GCE derives enforcement rules/hooks.
+
+```mermaid
+flowchart LR
+    ADLC["AI-ADLC extension active"] --> DWG["AI-DWG generates<br/>conditional steering"]
+    DWG --> GCE["AI-GCE derives<br/>enforcement rules/hooks"]
+```
 
 ---
 
@@ -201,9 +225,37 @@ Extensions that caused AI-DWG to generate conditional steering files are then re
 All ten are complete and enforceable as of AI-ADLC v1.1. **Event Storming** and **Domain
 Storytelling** are **discovery techniques** — unlike the structural-pattern extensions, their
 output feeds DDD Tactical and Event Sourcing/CQRS rather than producing its own downstream steering.
-An **eleventh** opt-in extension, **Team Topologies** (`TT-`), organizes teams and per-team
+An **eleventh** extension, **Team Topologies** (`TT-`), organizes teams and per-team
 workspaces rather than an architecture pattern; it is documented in *How Team-Aligned Workspaces
 Work*.
+
+**Three activation states, not just opt-in.** Recording a project's Program Profile as
+`multi-team` at intake changes how two of these eleven activate — everything else on this page
+still works exactly as an opt-in question:
+
+| State | What it means | Which extensions |
+|-------|---------------|-------------------|
+| **ALWAYS** | Not actually an extension — loads for every project, no question | Strategic Domain Design (context relationships, Anti-Corruption Layers, per-context glossaries) — core, documented in *How to Design Architecture* |
+| **Profile-gated** | Loads automatically, zero question, once the project's Program Profile is `multi-team`; falls back to the ordinary opt-in question for a `single-team` project | Team Topologies; Event Storming (at Standard/Comprehensive depth — Domain Storytelling is offered as the named alternative) |
+| **Opt-in** | Unchanged — a question every project sees | Every other extension on this page (DDD Tactical, Microservices, BFF, Event Sourcing/CQRS, Resilience, Feature Flags, Wardley Mapping, Threat Modeling deep) |
+
+DDD Tactical itself split in two: the strategic half (context relationships, Anti-Corruption
+Layers, the per-context glossary) moved to the ALWAYS-when-relevant core file above, so it no
+longer needs this opt-in; what remains here is internal modelling once inside a context —
+aggregates, value objects, domain events, repositories.
+
+```mermaid
+flowchart TD
+    Ext["Which extension?"] --> Always{"ALWAYS"}
+    Ext --> Profile{"Profile-gated"}
+    Ext --> OptIn{"Opt-in"}
+
+    Always --> AlwaysEx["Strategic Domain Design:<br/>loads for every project, no question"]
+    Profile --> ProfileCheck{"Program Profile?"}
+    ProfileCheck -->|"multi-team"| AutoOn["Auto-activates, zero question:<br/>Team Topologies, Event Storming"]
+    ProfileCheck -->|"single-team"| FallBack["Falls back to the ordinary<br/>opt-in question"]
+    OptIn --> OptInEx["Every other extension:<br/>a question every project sees"]
+```
 
 ### Saga / cross-service consistency (built into the core, not an extension)
 
@@ -236,10 +288,10 @@ gated behind an opt-in — the Microservices extension makes them especially lik
 
 | Document | Location |
 |----------|----------|
-| Extensions README (source) | `ai-adlc/ai-adlc-rule-details/extensions/README.md` |
-| Extension folders (11 incl. Team Topologies) | `ai-adlc/ai-adlc-rule-details/extensions/` |
-| How Team-Aligned Workspaces Work | `knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md` |
-| AI-DWG extension detection | `ai-dwg/ai-dwg-rules/core-generator.md` (§ Extension-Aware Reading) |
-| AI-DWG enrichment mappings | `ai-dwg/ai-dwg-rule-details/mapping/extension-*.md` |
+| Extensions README (source) | [`ai-adlc/ai-adlc-rule-details/extensions/README.md`](../pdlc-packages/ai-adlc/ai-adlc-rule-details/extensions/README.md) |
+| Extension folders (11 incl. Team Topologies) | [`ai-adlc/ai-adlc-rule-details/extensions/`](../pdlc-packages/ai-adlc/ai-adlc-rule-details/extensions/) |
+| How Team-Aligned Workspaces Work | [`knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md`](HOW_TEAM_ALIGNED_WORKSPACES_WORK.md) |
+| AI-DWG extension detection | [`ai-dwg/ai-dwg-rules/core-generator.md`](../pdlc-packages/ai-dwg/ai-dwg-rules/core-generator.md) (§ Extension-Aware Reading) |
+| AI-DWG enrichment mappings | [`ai-dwg/ai-dwg-rule-details/mapping/extension-*.md`](../pdlc-packages/ai-dwg/ai-dwg-rule-details/mapping/) |
 
-*Knowledge Document | Created: 2026-06-11 | Updated: 2026-09-05 (expanded to 10 architecture-pattern extensions + Saga core coverage; Team Topologies noted) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-11 | Updated: 2026-09-07 (three activation states — ALWAYS / profile-gated / opt-in — for a `multi-team` Program Profile; DDD Tactical's strategic half moved to core) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

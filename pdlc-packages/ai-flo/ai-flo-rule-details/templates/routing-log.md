@@ -32,6 +32,9 @@
 | Auto-resolve | Timeout expired; fallback rule applied | ✅ FLO-D- |
 | Roll-Up | Report generated for PPM | ❌ |
 | Drift | Position drift detected on resume | ❌ |
+| Election | Project's `handoffMode` recorded or changed (`HND__ mode …`) — the user direction that authorizes `Operator: policy` hops | ✅ FLO-D- (or the active package's `{PHASE}-{ABBREV}-D-{N}` when run from a package session) |
+
+> **`Operator` column values:** a person's handle · `Auto` (dispatch-driven) · **`policy`** — an elected hand-off executed under a recorded `handoffMode: autonomous` (Type `Hop`; notes name the hand-off record `HO-*`). A `policy` hop with no earlier `Election` row (in this log or the spine) is an integrity failure (`FIA__` check SI-5).
 
 ---
 

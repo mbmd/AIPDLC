@@ -13,19 +13,37 @@ BORN ──→ DORMANT ──→ ACTIVE ──→ ┬── REDERIVED ──→ 
                                   └── DEPRECATED ──→ REMOVED
 ```
 
+```mermaid
+stateDiagram-v2
+    [*] --> Born
+    Born --> Dormant: tier above current
+    Born --> Active: tier already active
+    Dormant --> Active: team graduates to this tier
+    Active --> ReDerived: source rule file changed
+    ReDerived --> Active
+    Active --> Disabled: explicitly turned off
+    Disabled --> Active: re-enabled
+    Active --> Overridden: specific violation exempted
+    Overridden --> Active: expiry or manual removal
+    Active --> Deprecated: source removed
+    Deprecated --> Removed: human confirms deletion
+    Deprecated --> Active: reassigned to a different source
+    Removed --> [*]
+```
+
 ---
 
 ## States
 
 ### 1. Born (Derived)
 
-**Trigger:** AI-GCE reads a steering file and derives a rule from it.
+**Trigger:** AI-GCE reads a rule file and derives a rule from it.
 
 **What happens:**
 - Rule file created in `.governance/rules/`
 - Rule assigned to a tier (1, 2, or 3)
 - Rule assigned to a category (ARCH, SEC, API, NAME, TEST, GOV, SESSION)
-- Provenance recorded (`source: .kiro/steering/{file}`)
+- Provenance recorded (`source: rules/{file}`)
 - Corresponding hook generated (if enforcement is automatable)
 
 **State:** Exists as a file — but may be dormant if its tier is above the current active tier.
@@ -56,7 +74,7 @@ BORN ──→ DORMANT ──→ ACTIVE ──→ ┬── REDERIVED ──→ 
 
 ### 4. Re-Derived (Updated)
 
-**Trigger:** Source steering file changed → AI-GCE re-derivation runs.
+**Trigger:** Source rule file changed → AI-GCE re-derivation runs.
 
 **What happens:**
 - Rule content regenerated from new steering
@@ -96,7 +114,7 @@ BORN ──→ DORMANT ──→ ACTIVE ──→ ┬── REDERIVED ──→ 
 
 ### 7. Deprecated (Source Removed)
 
-**Trigger:** Source steering file deleted or the architectural decision it enforces no longer exists.
+**Trigger:** Source rule file deleted or the architectural decision it enforces no longer exists.
 
 **What happens:**
 - Rule flagged as `deprecated` (not auto-deleted)
@@ -112,7 +130,7 @@ BORN ──→ DORMANT ──→ ACTIVE ──→ ┬── REDERIVED ──→ 
 
 **What happens:**
 - Rule file deleted from `.governance/rules/`
-- Hook file deleted from `.kiro/hooks/`
+- Hook file deleted from `.governance/hooks/`
 - Compliance log entry: `rule-removed`
 - Historical log entries preserved (the rule existed — audit trail intact)
 
@@ -135,10 +153,10 @@ BORN ──→ DORMANT ──→ ACTIVE ──→ ┬── REDERIVED ──→ 
 
 | Document | Location |
 |----------|----------|
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How Compliance Logging Works | `knowledge_docs/HOW_COMPLIANCE_LOGGING_WORKS.md` |
-| Pattern: Progressive Activation | `knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md` |
-| Pattern: Two-Source Model | `knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md` |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How Compliance Logging Works | [`knowledge_docs/HOW_COMPLIANCE_LOGGING_WORKS.md`](HOW_COMPLIANCE_LOGGING_WORKS.md) |
+| Pattern: Progressive Activation | [`knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md`](PATTERN_PROGRESSIVE_ACTIVATION.md) |
+| Pattern: Two-Source Model | [`knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md`](PATTERN_TWO_SOURCE_MODEL.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

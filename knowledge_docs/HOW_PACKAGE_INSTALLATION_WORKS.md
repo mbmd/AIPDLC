@@ -1,6 +1,6 @@
 # How Package Installation Works
 
-**Purpose:** Explains how AI-* Family packages are installed into an AI workspace — the file copy mechanism, steering file placement, platform support, and coexistence model that allows multiple packages to operate in the same workspace.
+**Purpose:** Explains how AI-* Family packages are installed into an AI workspace — the file copy mechanism, rule file placement, platform support, and coexistence model that allows multiple packages to operate in the same workspace.
 
 ---
 
@@ -23,6 +23,11 @@ YOUR WORKSPACE
 │   └── core-workflow.md
 └── ai-pilc-rule-details/
     └── ...
+```
+
+```mermaid
+flowchart LR
+    Source["Package source, e.g. ai-pilc/<br/>ai-pilc-rules/core-workflow.md,<br/>ai-pilc-rule-details/, setup/INSTALL.md"] -->|"copy to workspace"| WS["Your workspace<br/>rules/, ai-pilc-rules/,<br/>ai-pilc-rule-details/"]
 ```
 
 ---
@@ -53,6 +58,12 @@ Tell your AI platform to load the core file at session start. The mechanism vari
 ### Step 3: Verify
 
 Start a new AI session. The AI should acknowledge the package rules and offer to begin the workflow.
+
+```mermaid
+flowchart TD
+    S1["1. Copy package files<br/>rules folder + detail folder into workspace root"] --> S2["2. Configure platform loading<br/>mechanism varies by platform"]
+    S2 --> S3["3. Verify<br/>start a new session, AI acknowledges the rules"]
+```
 
 ---
 
@@ -158,9 +169,9 @@ Each package has a version in its README and core file. When updating:
 
 | Document | Location |
 |----------|----------|
-| How Steering File Loading Works | `knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md` |
-| How Multi-Platform Support Works | `knowledge_docs/HOW_MULTI_PLATFORM_SUPPORT_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| Family Structure | `FAMILY_STRUCTURE.md` |
+| How Rule File Loading Works | [`knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md`](HOW_STEERING_FILE_LOADING_WORKS.md) |
+| How Multi-Platform Support Works | [`knowledge_docs/HOW_MULTI_PLATFORM_SUPPORT_WORKS.md`](HOW_MULTI_PLATFORM_SUPPORT_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| Family Structure | [`FAMILY_STRUCTURE.md`](../pdlc-packages/FAMILY_STRUCTURE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

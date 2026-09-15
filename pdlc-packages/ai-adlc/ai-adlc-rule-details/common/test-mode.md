@@ -12,7 +12,7 @@ inclusion: manual
 
 ## Mode Behavior
 
-When this steering file is loaded:
+When this rule file is loaded:
 
 1. **You are still running the package normally.** All phases, stages, gates, templates, and outputs work exactly as in run mode. Do not skip steps, reduce quality, or change deliverables.
 2. **After completing each phase or stage**, offer a feedback checkpoint (see §2).
@@ -25,7 +25,7 @@ When this steering file is loaded:
 
 You do NOT need a hardcoded package name. Identify the active package from:
 
-1. The currently loaded package steering file (e.g., `ai-pilc-rules`, `ai-adlc-rules`, `ai-dwg-rules`)
+1. The currently loaded package rule file (e.g., `ai-pilc-rules`, `ai-adlc-rules`, `ai-dwg-rules`)
 2. Any `*-state.md` file in the workspace (e.g., `pilc-state.md`, `adlc-state.md`)
 3. If multiple packages are active, tag the finding with whichever package's phase/stage just completed
 

@@ -2,8 +2,16 @@
 # Extension: Benefits Realization Aggregation (Opt-In)
 
 **ID:** E7
-**Trigger:** User mentions "benefits", "value realized", "did we get what we paid for" OR projects are completing/retiring OR mature portfolio with post-delivery tracking
+**Status: RETIRED as an opt-in — E7 is CORE (X8).**
 **Stages:** 8 (Dashboards), 10 (Retirement)
+
+> **Do not present the prompt below.** E7 loads with the engine for every portfolio; there is no trigger to detect and no question to ask. This file is kept, rather than deleted, because the engine-start scan walks `*.opt-in.md` and a missing file reads as an error while a retired one reads as a decision — and because the detection signals it lists are still the right things to *mention* in the dashboard narrative ("three projects are retiring; their benefits picture is below"), just not to gate on.
+>
+> Everything below is the historical opt-in text, preserved for that narrative use.
+
+---
+
+**Original trigger (no longer gating):** User mentions "benefits", "value realized", "did we get what we paid for" OR projects are completing/retiring OR mature portfolio with post-delivery tracking
 
 ---
 

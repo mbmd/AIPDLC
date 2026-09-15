@@ -3,7 +3,7 @@
 
 ## Purpose
 
-This mapping rule transforms the **Multi-Tenancy Architecture** document (AP artifact) into a steering file that enforces tenant isolation across every layer of the system — from API request through data storage.
+This mapping rule transforms the **Multi-Tenancy Architecture** document (AP artifact) into a rule file that enforces tenant isolation across every layer of the system — from API request through data storage.
 
 **Output:** `rules/multi-tenancy.md`
 
@@ -71,7 +71,7 @@ A good output from this activity sounds like:
 
 ### Role
 
-The most enforcement-critical steering file for multi-tenant systems. A single tenant isolation failure is a security breach. This file ensures that tenant boundaries are enforced at EVERY layer — and that no code can accidentally leak data across tenants.
+The most enforcement-critical rule file for multi-tenant systems. A single tenant isolation failure is a security breach. This file ensures that tenant boundaries are enforced at EVERY layer — and that no code can accidentally leak data across tenants.
 
 ### Structure
 

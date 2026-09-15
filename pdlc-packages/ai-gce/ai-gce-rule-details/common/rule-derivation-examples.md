@@ -74,7 +74,7 @@ Hook file (`.governance/hooks/api-contract-check.json`):
 |--------------|-------------|
 | Code changes | Peer + CODEOWNER |
 | Security-sensitive changes | Security role |
-| Steering file changes | Architect / Tech Lead |
+| Rule file changes | Architect / Tech Lead |
 ```
 
 **Input from `CODEOWNERS`:**

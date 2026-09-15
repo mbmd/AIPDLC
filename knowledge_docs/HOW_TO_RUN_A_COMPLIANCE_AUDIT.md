@@ -114,6 +114,14 @@ Categorize findings:
 | **Medium** | Score declining in a category; dead rules accumulating | Schedule for next sprint |
 | **Low** | Minor drift; documentation gaps; cosmetic violations | Track, fix opportunistically |
 
+```mermaid
+flowchart TD
+    P1["Phase 1: Preparation<br/>identify scope, gather context"] --> P2["Phase 2: Rule Coverage Scan<br/>enforceable / orphaned / dead / disabled"]
+    P2 --> P3["Phase 3: Compliance Scan<br/>violations per category vs baseline"]
+    P3 --> P4["Phase 4: Drift Detection<br/>steering-rules-code alignment"]
+    P4 --> P5["Phase 5: Findings & Recommendations<br/>severity-categorized"]
+```
+
 ---
 
 ## The Audit Report
@@ -158,6 +166,32 @@ Produce a structured report:
 ## Evidence Artifacts
 {for certification: list of logs, reports, hook configs that serve as evidence}
 ```
+
+---
+
+## Read the Coverage Report Before the Score
+
+Alongside the audit, each drift scan writes `.governance/drift-coverage.md`. **Open it first.** It lists every governed element and whether this scan actually measured it — and it is the context that makes every number in the audit report interpretable.
+
+| What you see | What it means | What to do |
+|---|---|---|
+| Coverage **100%**, no findings | Genuinely clean — the whole governed surface was checked and matched. | Nothing. This is the result you want. |
+| Coverage **partial**, no findings | **Not a clean scan.** Some elements were never checked, so their state is unknown rather than good. | Read the "Why elements were not measured" table and close the gaps that matter. |
+| An element marked `no-check-declaration` | Your baseline describes it in prose but never says what to compare against. | Add the machine-checkable declaration to that element. This is the most common gap, and the cheapest to fix. |
+| An element marked `source-unreadable` | The comparator scripts are missing from the workspace — **no scripted element is being checked at all**. | Reinstall the governance scripts before trusting any drift result. |
+| An element marked `set-manifest-absent` | A multi-team rule in a single-team project. | Nothing — the rule does not apply here. It is listed rather than hidden so that a genuine multi-team workspace missing its manifest stays visible. |
+
+```mermaid
+flowchart TD
+    Coverage["Check drift-coverage.md first"] --> Check{"Coverage state?"}
+    Check -->|"100%, no findings"| Clean["Genuinely clean: nothing to do"]
+    Check -->|"partial, no findings"| NotClean["Not a clean scan: close the<br/>unmeasured gaps that matter"]
+    Check -->|"no-check-declaration"| AddDecl["Add a machine-checkable<br/>declaration (cheapest fix)"]
+    Check -->|"source-unreadable"| Reinstall["Reinstall governance scripts<br/>before trusting any result"]
+    Check -->|"set-manifest-absent"| NA["N/A here: single-team project,<br/>multi-team rule doesn't apply"]
+```
+
+**The trap this closes.** A compliance score computed over a surface that was only partly measured looks exactly like one computed over all of it. If you report a score to anyone — a customer, an auditor, a board — report the coverage alongside it. "98% compliant across 100% of the governed surface" and "98% compliant across 40% of it" are very different claims, and only one of them is the one people will assume you meant.
 
 ---
 
@@ -238,10 +272,10 @@ After every audit:
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| How to Scale Governance as Project Matures | `knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| How to Scale Governance as Project Matures | [`knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md`](HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

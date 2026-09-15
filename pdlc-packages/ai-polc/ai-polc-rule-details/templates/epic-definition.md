@@ -19,10 +19,10 @@ ownership: hybrid
 
 ## Ownership
 
-- **Owning Team:** {TEAM-slug — from the AI-ADLC team-context-registry when the team-topologies feature is active; else team name; else "unassigned"}
-- **Bounded Context:** {BC-slug — from the registry / DDD context map when present; else context name; else "n/a"}
+- **Bounded Context:** {BC-slug — from AI-ADLC's `context-registry.md` on every project that has one (X3 — minted for every project); else context name from the DDD context map; else "n/a"}
+- **Owning Team:** {TEAM-slug — from `context-registry.md` when team data exists (team-topologies active, or CODEOWNERS/MS-01 ownership); else team name; else "unassigned"}
 
-> **Derived, not elicited.** When an Architecture Package with the `team-topologies` extension is present, these are read from `team-context-registry.md` (the `TEAM-*` / `BC-*` identity). Otherwise populate from the DDD context map or MS-01 "one team per service" when available, or leave unassigned. These fields are what `strategy/team-domain-planning.md` reads to derive `team-epic-distribution.md` (by `TEAM-*`) and `domain-topology-map.md` (by `BC-*`), and what AI-DWG slices the per-team workspace on. Stories inherit their epic's `Owning Team` / `Bounded Context` (no per-story elicitation).
+> **Derived, not elicited.** When an Architecture Package is present, `Bounded Context` is read from `context-registry.md` (the `BC-*` identity, always minted — X3) and `Owning Team` from the same registry's `TEAM-*` rows when team data exists. Otherwise populate `Bounded Context` from the DDD context map, and `Owning Team` from MS-01 "one team per service" when available, or leave unassigned. These fields are what `strategy/team-domain-planning.md` reads to derive `team-epic-distribution.md` (by `TEAM-*`) and `domain-topology-map.md` (by `BC-*`), and what AI-DWG slices the per-team workspace on. Stories inherit their epic's `Bounded Context` / `Owning Team` (no per-story elicitation).
 
 ---
 
@@ -38,6 +38,20 @@ ownership: hybrid
 - [ ] {Criterion 2 — testable}
 - [ ] {Criterion 3 — testable}
 - [ ] {Criterion 4 — testable (if needed)}
+
+---
+
+## Outcome Hypothesis (core — required by DoR, A1)
+
+- **Hypothesis:** {What outcome do we expect, and for whom?}
+- **Validation Method:** {interview | smoke test | usage signal | adoption metric | accepted risk}
+- **Expected Outcome:** {the target value or state the success criterion checks against}
+- **Success Criterion:** {what result confirms the hypothesis}
+- **Kill Criterion:** {what result means the bet was wrong and the approach should change}
+- **Measured Outcome:** _[TBD — recorded at Stage 16 re-entry once the release has shipped and the window has passed]_
+- **Measured At:** _[TBD]_
+
+> This set is extracted into `data-schema/polc-data.schema.json` → `po.outcomes[]` and, at generation, into AI-DWG's `outcome` governed element (`baseline/baseline-generation.md`). A divergence between Expected and Measured Outcome surfaces as `product`-domain drift via AI-GCE's `outcome` comparator — see `operations/value-metrics.md`.
 
 ---
 

@@ -52,7 +52,11 @@
 | `principles[]` | 1 | Architecture Principles table → one object per row: `{ id, name, summary }` |
 | `constraints[]` | 1 | Key Constraints table → one object per row: `{ constraint, source, impact }` |
 | `openQuestions[]` | 1+6 | Open Questions from state (or Workbook) → `{ number, question, priority, raisedAt, targetStage }` |
-| `progress[]` | 1 | Progress table → one object per row: `{ stage, name, status, completed, notes }` |
+| `progress[]` | 1 | Progress table → one object per row: `{ stage, name, status, completed, notes, approvedBy }`. `approvedBy` (`user` \| `policy`) is read from that stage's own artifact front matter (`GATE_PROTOCOL.md` §21.3); `null` for a completed stage whose artifact predates §21.3 adoption. |
+| `gatePolicy` | 1 | Configuration table → `Gate Policy` row value (`full` default \| `risk-tiered`) |
+| `handoffMode` | 1 | Configuration table → `Handoff Mode` row value (`manual` default \| `autonomous`) |
+| `challengeWindowOpenSince` | 1 | Configuration table → `Challenge Window Open Since` row value (ISO-date or `null`) |
+| `pendingDigests[]` | 1 | Configuration table → `Pending Digests` row value, parsed into `{ stage, path }` objects; empty array if "none" |
 | `decisions[]` | 2 | One object per table row (prefixed `ADLC-{ABBREV}-D-*`): `{ id, date, summary, status }` |
 | `changes[]` | 3 | One object per table row (prefixed `ADLC-{ABBREV}-C-*`): `{ id, date, description, status }` |
 | `issues[]` | 4 | One object per table row (prefixed `ADLC-{ABBREV}-I-*`): `{ id, description, priority, status, owner }` |

@@ -112,6 +112,8 @@ AI-ADLC sits between initiation and construction. It takes the "what" and "why" 
 | **Standard** | Normal complexity, some design challenges, 5-15 components | Full document set; ADRs for key decisions; 1-2 iterations per stage |
 | **Comprehensive** | High complexity, novel patterns, strict constraints, >15 components | Detailed design with sequence diagrams; extensive ADRs; deep options analysis; multiple iterations |
 
+**"Express"** is `Minimal` depth combined with `Gate Policy: risk-tiered` — a separate, per-project parameter, not a fourth depth level. See *How Depth Levels Work* § Express.
+
 **Depth indicators (assessed at Stage 2):**
 
 | Factor | Minimal | Standard | Comprehensive |
@@ -215,7 +217,7 @@ AI-ADLC supports multi-session work:
 
 - ❌ Write code (that's AI-DLC's job)
 - ❌ Produce project management artifacts (that's AI-PILC's job)
-- ❌ Generate developer handoff packages or steering files (separate activity)
+- ❌ Generate developer handoff packages or rule files (separate activity)
 - ❌ Make final decisions without user approval
 - ❌ Recommend technologies it can't justify with evidence
 - ❌ Ignore stated constraints because a "better" option exists outside them

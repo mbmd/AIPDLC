@@ -30,7 +30,7 @@ AI-POLC emits timestamps in several places: `polc-state.md` (upstream-read times
 Run this one command to get both the ISO-8601 instant and the Unix epoch in milliseconds, then reuse both values for the whole pass:
 
 ```powershell
-$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds
+$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds()
 ```
 
 - First line → ISO-8601 instant (UTC) → `generatedOn`, `polc-state.md` timestamps, dashboard `Last Refreshed`. This is POLC's primary stamp.
@@ -165,7 +165,7 @@ The workflow maintains state via `{outputRoot}/polc-state.md` where `{outputRoot
 
 At workflow start:
 1. Scan for upstream markers (multi-project layout `pdlc-ws/projects/*/` first, then legacy) and load `polc-state.md` if present.
-2. If `polc-state.md` exists → resume from last completed stage; run the **session-start routine** (scan for new `ilc-state.md` Route=feature, new `PILC-C` spine entries, newer `uxd-state.md`, changed `aidlc-docs/`) and present detected changes.
+2. If `polc-state.md` exists → resume from last completed stage; run the **session-start routine** (scan for new `ilc-state.md` Route=feature, new `PILC-C` spine entries, newer `uxd-state.md`, changed AI-DLC build progress — resolved by contract per `operations/acceptance-feedback.md`, never the legacy `aidlc-docs/` literal) and present detected changes.
 3. If no state exists → fresh start at Stage 1; **adopt** the predecessor's Project ID (never re-mint), or **mint** `PRJ-{ABBREV}-{YYYY}-{NNN}` when POLC originates.
 
 State tracks: package/version/status, `projectId` (immutable correlation key), `projectHandle`/`projectRoot`/`outputRoot`, `derivedFrom` (idea/feature lineage), current phase/stage, depth, mode (chain/standalone), Tier 2 + active extensions, context factors, backlog summary, upstream-read timestamps, DoR/DoD versions. **CRITICAL: update the state file immediately after EVERY stage completion.** Full spec: `common/session-continuity.md`; field template: `templates/polc-state.md`.
@@ -215,7 +215,7 @@ AI-POLC is contract-aware — first package in the Project-layer sequential chai
 | AI-ADLC | `pdlc-ws/projects/*/architecture/adlc-state.md` | Architecture decisions, tech constraints, brownfield flag, bounded contexts, **feasibility/cost-risk bands** (relative effort/complexity + tech-risk flags → re-prioritization) |
 | AI-UXD | `pdlc-ws/projects/*/ux/uxd-state.md` | Personas, journeys, user research findings |
 | AI-ILC | `ilc-state.md` (Route=feature) | Feature briefs for backlog intake — **extract idea ID as `derivedFrom` source** |
-| AI-DLC | `aidlc-docs/` | Bolt completions, blockers, velocity data |
+| AI-DLC | Build progress — resolved via `.governance/workspace-manifest.yaml` `buildProfile` + the frozen `aidlc-v2-output-contract.md` when `aidlc`, never the legacy `aidlc-docs/` literal (R11) | Bolt/unit completions, blockers, velocity data — mapped to epics by `epicId`; see `operations/acceptance-feedback.md` |
 | Spine | `{project_root}/management_framework/MANAGEMENT_FRAMEWORK.md` | Existing governance entries for traceability linking |
 
 > Scan the default multi-project layout first, then legacy; use the active-project flow (`pdlc-ws/projects/PROJECTS.md` ★) when multiple projects exist. **Adopt** the Project ID — never re-mint. **Traceability obligation (Traceability Contract §7):** auto-populate `derivedFrom` in `polc-state.md` from the originating idea/feature ID (inherit from `pilc-state.md` when chained); every epic/story in `epics/` SHOULD carry a `derivedFrom` link.
@@ -245,28 +245,30 @@ AI-POLC implements the `drift-intake@1.0` interface (`contracts/DRIFT_INTAKE_CON
 
 Six phases, 16 stages. Each stage produces a primary deliverable; phases 1–5 end at an approval gate, Phase 6 (Operations) is repeating/re-entrant with no terminal gate. **Load the stage's detail file before executing it** — the detail file holds the full step-by-step instructions, depth adaptation, gate, and outputs.
 
-| # | Phase | Stage | Exec | Primary output / gate | Detail file |
-|:-:|-------|-------|------|-----------------------|-------------|
-| 1 | 🔵 FOUNDATION | Workspace Detection & Intake | ALWAYS | Mode + context factors + state · gate: context established | `foundation/workspace-detection.md` |
-| 2 | 🔵 FOUNDATION | Product Vision & Goals | ALWAYS | Vision statement + goals + success metrics (OKRs/KPIs) · gate | `foundation/product-vision.md` |
-| 3 | 🔵 FOUNDATION | PO Charter & Authority | ALWAYS | PO charter + RACI + decision boundaries · gate: vision+charter confirmed | `foundation/po-charter.md` |
-| 4 | 🟠 STRATEGY | Product Discovery & Roadmap | ALWAYS | Roadmap (Now/Next/Later) + strategic themes · gate | `strategy/product-discovery.md` |
-| 5 | 🟠 STRATEGY | Epic Decomposition | ALWAYS | Goal→Epic mapping + epic AC (one file per epic) · gate | `strategy/epic-decomposition.md` |
-| 6 | 🟠 STRATEGY | Value-Based Prioritization | ALWAYS | Ranked backlog + explicit model + rationale · gate | `strategy/value-prioritization.md` |
-| 7 | 🟠 STRATEGY | Release & Increment Slicing | ALWAYS | Release plan + MVP/MMP scope · gate: backlog ordering + release plan confirmed | `strategy/release-slicing.md` |
-| 8 | 🟢 GOVERNANCE | Definition of Ready / Done | ALWAYS | DoR + DoD checklists + review cadence · gate | `governance/definition-of-ready-done.md` |
-| 9 | 🟢 GOVERNANCE | Product Risk & Assumptions | ALWAYS | Product risk register + assumption log · gate | `governance/product-risk.md` |
-| 10 | 🟢 GOVERNANCE | Traceability Spine | ALWAYS | Intent→Epic→(Story) matrix · gate: DoR/DoD bar + traceability confirmed | `governance/traceability.md` |
-| 11 | 🟣 STAKEHOLDERS | Stakeholder Management | ALWAYS | Stakeholder map + communication cadence · gate | `stakeholders/stakeholder-management.md` |
-| 12 | 🟣 STAKEHOLDERS | Product Documentation | ALWAYS | Release-notes / changelog governance · gate: stakeholder map confirmed | `stakeholders/product-documentation.md` |
-| 13 | 🚀 ASSEMBLY | PBP Assembly & Handoff | ALWAYS | Assembled PBP + `PBP_README.md` + `polc-state.md` status=`ready` · gate: completeness check | `assembly/pbp-assembly.md` |
-| 14 | 🔁 OPERATIONS | Backlog Operations | RE-ENTRANT | Refinement, splitting, tech-debt trade-offs, pruning | `operations/backlog-operations.md` |
-| 15 | 🔁 OPERATIONS | Acceptance & Feedback Loop | RE-ENTRANT | Increment acceptance, DLC feedback processed, reprioritization | `operations/acceptance-feedback.md` |
-| 16 | 🔁 OPERATIONS | Value & Metrics Engine | RE-ENTRANT (ext) | Product KPIs, benefits realization, experiments *(opt-in extension)* | `operations/value-metrics.md` |
+| # | Phase | Stage | Exec | Primary output / gate | gateTier | Detail file |
+|:-:|-------|-------|------|-----------------------|:--------:|-------------|
+| 1 | 🔵 FOUNDATION | Workspace Detection & Intake | ALWAYS | Mode + context factors + state · gate: context established | advisory | `foundation/workspace-detection.md` |
+| 2 | 🔵 FOUNDATION | Product Vision & Goals | ALWAYS | Vision statement + goals + success metrics (OKRs/KPIs) · gate | advisory | `foundation/product-vision.md` |
+| 3 | 🔵 FOUNDATION | PO Charter & Authority | ALWAYS | PO charter + RACI + decision boundaries · gate: vision+charter confirmed | locked | `foundation/po-charter.md` |
+| 4 | 🟠 STRATEGY | Product Discovery & Roadmap | ALWAYS | Roadmap (Now/Next/Later) + strategic themes · gate | advisory | `strategy/product-discovery.md` |
+| 5 | 🟠 STRATEGY | Epic Decomposition | ALWAYS | Goal→Epic mapping + epic AC (one file per epic) · gate | advisory | `strategy/epic-decomposition.md` |
+| 6 | 🟠 STRATEGY | Value-Based Prioritization | ALWAYS | Ranked backlog + explicit model + rationale · gate | advisory | `strategy/value-prioritization.md` |
+| 7 | 🟠 STRATEGY | Release & Increment Slicing | ALWAYS | Release plan + MVP/MMP scope · gate: backlog ordering + release plan confirmed | locked | `strategy/release-slicing.md` |
+| 8 | 🟢 GOVERNANCE | Definition of Ready / Done | ALWAYS | DoR + DoD checklists + review cadence · gate | locked | `governance/definition-of-ready-done.md` |
+| 9 | 🟢 GOVERNANCE | Product Risk & Assumptions | ALWAYS | Product risk register + assumption log · gate | advisory | `governance/product-risk.md` |
+| 10 | 🟢 GOVERNANCE | Traceability Spine | ALWAYS | Intent→Epic→(Story) matrix · gate: DoR/DoD bar + traceability confirmed | advisory | `governance/traceability.md` |
+| 11 | 🟣 STAKEHOLDERS | Stakeholder Management | ALWAYS | Stakeholder map + communication cadence · gate | advisory | `stakeholders/stakeholder-management.md` |
+| 12 | 🟣 STAKEHOLDERS | Product Documentation | ALWAYS | Release-notes / changelog governance · gate: stakeholder map confirmed | advisory | `stakeholders/product-documentation.md` |
+| 13 | 🚀 ASSEMBLY | PBP Assembly & Handoff | ALWAYS | Assembled PBP + `PBP_README.md` + `polc-state.md` status=`ready` · gate: completeness check | locked | `assembly/pbp-assembly.md` |
+| 14 | 🔁 OPERATIONS | Backlog Operations | RE-ENTRANT | Refinement, splitting, tech-debt trade-offs, pruning | — | `operations/backlog-operations.md` |
+| 15 | 🔁 OPERATIONS | Acceptance & Feedback Loop | RE-ENTRANT | Increment acceptance, DLC feedback processed, reprioritization | — | `operations/acceptance-feedback.md` |
+| 16 | 🔁 OPERATIONS | Value & Metrics Engine | RE-ENTRANT (core: minimal) | Outcome hypothesis set + measured result per epic, always · Product KPIs, benefits realization, experiments *(conditional: Data-Driven Capability = Full analytics X1)* | — | `operations/value-metrics.md` |
 
 **Phase focus:** 🔵 FOUNDATION = establish the PO practice · 🟠 STRATEGY = plan the product (vision→epics→priority→releases) · 🟢 GOVERNANCE = define the product quality bar · 🟣 STAKEHOLDERS = communication & external docs · 🚀 ASSEMBLY = package the PBP for handoff · 🔁 OPERATIONS = continuous product ownership across the product's life.
 
 **Operations behavior by mode:** Standalone → Stages 14–16 form a repeating cadence POLC drives. Chain with AI-DLC → Stages 14–16 are re-entry points the user opens to accept work, reprioritize, or process feedback. **Phase gates:** never auto-progress past a gate without explicit user approval.
+
+**`gateTier` applies only when `gatePolicy: risk-tiered`**; under the default `gatePolicy: full`, every gate above behaves identically to today regardless of this column. `locked` = the stage's artifact sets authority/boundaries, release/scope commitment, the quality bar (DoR/DoD), or the final PBP handoff; every other gated stage is `advisory`; `—` marks a gateless/re-entrant row. See `GATE_PROTOCOL.md` §21.11.
 
 ---
 

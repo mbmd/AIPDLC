@@ -9,9 +9,9 @@ Learn, for each installed package, what raw data it produces and what shape DFE 
 ## Inputs
 
 For each installed package `ai-{pkg}`:
-- `.kiro/{family}/ai-{pkg}-rule-details/data-schema/SOURCE_MAP.md` — where raw data lives + extraction rules.
-- `.kiro/{family}/ai-{pkg}-rule-details/data-schema/{pkg}-data.schema.json` — the output shape.
-- `.kiro/{family}/ai-{pkg}-rule-details/data-schema/SCHEMA_README.md` — human docs (optional read).
+- `.aiflc/{family}/ai-{pkg}-rule-details/data-schema/SOURCE_MAP.md` — where raw data lives + extraction rules.
+- `.aiflc/{family}/ai-{pkg}-rule-details/data-schema/{pkg}-data.schema.json` — the output shape.
+- `.aiflc/{family}/ai-{pkg}-rule-details/data-schema/SCHEMA_README.md` — human docs (optional read).
 
 ## Logic
 

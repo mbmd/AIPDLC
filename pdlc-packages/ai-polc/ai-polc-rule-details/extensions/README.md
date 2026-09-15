@@ -20,7 +20,7 @@ Each extension has two files:
 | User Story Mapping | 4 | "story map" / "user story mapping" / "walking skeleton" | Journey backbone, task/story decomposition, release slices, `story-map.md` |
 | Full Traceability | 10 | "full traceability" / compliance context | Audit-grade matrix with outcome tracing |
 | Full Risk Register | 9 | "full risk management" / high uncertainty | Scoring, response plans, risk owners, review cadence |
-| Value & Metrics Engine | 16 | "track value" / "measure outcomes" | KPIs, benefits realization, cost-of-delay, experiments |
+| Value & Metrics Engine — analytics depth | 16 | "track value" / "measure outcomes" / `Data-Driven Capability = Full analytics` | KPIs, benefits realization, cost-of-delay, experiments. **(X1: the core hypothesis/validation/success/kill-criterion set is no longer part of this extension — it is ALWAYS captured per epic at Stage 5 and required by Stage 8 DoR; only the analytics-dependent tracking stays opt-in here.)** |
 | Full Product Docs | 12 | "PRD" / "feature brief" | PRD templates, feature briefs, wiki governance |
 | Quality Review | Post-5 | "check quality" / quality issues detected | Automated quality scanning of epics/stories |
 | MVP/MMP Mature | 7 | "define next version scope" on mature product | Re-activates MVP/MMP framework for next major version |

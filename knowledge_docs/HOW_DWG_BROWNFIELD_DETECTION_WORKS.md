@@ -28,10 +28,19 @@ EXISTING CODEBASE
 EXISTING CODEBASE + GOVERNANCE OVERLAY
 ├── src/ (UNCHANGED)
 ├── package.json (UNCHANGED)
-├── .kiro/steering/ (NEW — generated from scan + AP)
+├── rules/ (NEW — generated from scan + AP)
 ├── PROJECT_INSTRUCTIONS.md (NEW)
 ├── DEFINITION_OF_DONE.md (NEW)
 └── management_framework/ (NEW)
+```
+
+```mermaid
+flowchart TD
+    Existing["Existing codebase<br/>src/, package.json, .eslintrc, README.md<br/>(untouched)"] --> Scan["SCAN: discover what exists"]
+    Scan --> Map["MAP: build a model of the current state"]
+    Map --> Gap["GAP ANALYSIS: what governance is missing?"]
+    Gap --> Overlay["OVERLAY: add rules/"]
+    Overlay --> Result["Existing codebase + governance overlay:<br/>src/ unchanged + rules/, PROJECT_INSTRUCTIONS.md,<br/>DEFINITION_OF_DONE.md, management_framework/ (all new)"]
 ```
 
 **Core guarantee:** Brownfield detection is read-only on existing files. It ADDS governance alongside; it NEVER modifies, moves, or renames existing artifacts.
@@ -72,7 +81,7 @@ Convention Model (derived from scan):
 └── Structure Depth: 2 levels (src/{feature}/{file})
 ```
 
-**Key principle:** The convention model describes WHAT IS, not what should be. Steering files will reference the actual structure — not an idealized one.
+**Key principle:** The convention model describes WHAT IS, not what should be. Rule files will reference the actual structure — not an idealized one.
 
 ### Phase 3: Gap Analysis
 
@@ -80,7 +89,7 @@ AI-DWG compares the existing workspace against the Architecture Package (if prov
 
 | Gap Category | Detection Method | Example Finding |
 |-------------|-----------------|-----------------|
-| Missing steering | No `.kiro/steering/` exists | "No governance steering files found" |
+| Missing steering | No `rules/` exists | "No governance rule files found" |
 | Missing project context | No `PROJECT_INSTRUCTIONS.md` | "AI sessions have no project context" |
 | Missing DoD | No quality gate document | "Definition of Done not documented" |
 | Missing team agreements | No explicit working norms | "TEAM_AGREEMENTS.md absent" |
@@ -94,7 +103,7 @@ Based on gaps identified, AI-DWG generates ONLY what's missing:
 
 | Condition | Action |
 |-----------|--------|
-| No `.kiro/steering/` at all | Generate full steering set (adapted to scanned conventions) |
+| No `rules/` at all | Generate full steering set (adapted to scanned conventions) |
 | Partial steering exists | Generate only missing files, leave existing untouched |
 | Full steering exists but outdated | Flag as recommendation (don't overwrite) |
 | Existing conventions not in steering | Generate steering that CODIFIES existing conventions |
@@ -102,9 +111,41 @@ Based on gaps identified, AI-DWG generates ONLY what's missing:
 
 ---
 
-## How Steering Files Adapt to Existing Code
+## Candidate Bounded Contexts From Code (2026-09-07)
 
-In greenfield (Mode 1), steering files reference idealized architecture. In brownfield (Mode 3), they reference the ACTUAL codebase:
+Brownfield detection now goes one step further than scanning for governance gaps — it can also propose **candidate bounded contexts** derived directly from the codebase, so a brownfield project has a starting register instead of a blank one when architecture design begins.
+
+**How it derives candidates:** four evidence signals, combined:
+
+| Signal | What it finds |
+|--------|----------------|
+| Folder / import-graph clustering | Groups of files that import each other densely and import outside sparsely — a structural boundary |
+| Git co-change frequency | How often two folders change together in the same commit — high co-change across a proposed boundary is a warning sign |
+| CODEOWNERS ownership | Which team or individual owns which paths |
+| Schema / migration write footprint | Which module writes which database table |
+
+Every candidate carries **evidence and a confidence score** (high/medium/low) — never a verdict. A repository with no `CODEOWNERS`, a shallow clone, or an unrecognized stack still gets candidates; it just discloses which signal was missing and caps the confidence accordingly, rather than silently guessing.
+
+**Nothing is minted automatically.** The candidates are written to `context-candidates.yaml` and rendered for review; a `BC-*` identity is only minted once an AI-ADLC Stage 5 (Container Design) session confirms, splits, merges, or discards each candidate. Two folders that share a database table, for instance, are flagged as a **boundary question** for the architect to resolve — never silently merged or silently kept separate.
+
+```mermaid
+flowchart TD
+    S1["Folder / import-graph clustering"] --> Combine["Combined evidence"]
+    S2["Git co-change frequency"] --> Combine
+    S3["CODEOWNERS ownership"] --> Combine
+    S4["Schema / migration write footprint"] --> Combine
+    Combine --> Candidates["context-candidates.yaml:<br/>each candidate with evidence + confidence score"]
+    Candidates --> Review["AI-ADLC Stage 5 session:<br/>confirms, splits, merges, or discards"]
+    Review --> BC["BC-* identity minted"]
+```
+
+**This candidate register is what makes AI-GCE's "wedge" scan possible** — pointing AI-GCE at a repository with no PDLC design at all and getting a real, evidence-based drift report back, grouped by candidate context, before anyone has run AI-ADLC. See *How to Retrofit Governance on Existing Code* for the wedge path in plain steps.
+
+---
+
+## How Rule Files Adapt to Existing Code
+
+In greenfield (Mode 1), rule files reference idealized architecture. In brownfield (Mode 3), they reference the ACTUAL codebase:
 
 **Greenfield `module-structure.md`:**
 ```markdown
@@ -143,7 +184,14 @@ When BOTH an AP and existing code are present:
 | PostgreSQL | PostgreSQL (in docker-compose) | Aligned — generate data steering matching config |
 | Microservices | Monolithic structure | Major drift — flag in gap report, generate steering for current state with migration notes |
 
-**Resolution rule:** Steering files govern the codebase AS IT IS, with explicit notes where architecture intent differs from current state. AI-GCE (Governance & Compliance Engine) then enforces on new code toward the architectural intent.
+```mermaid
+flowchart TD
+    Scan["1. Scan existing code<br/>build the Convention Model"] --> ReadAP["2. Read the AP<br/>extract architectural intent"]
+    ReadAP --> Compare["3. Compare<br/>find alignment and drift"]
+    Compare --> Steering["Steering governs the codebase AS IT IS,<br/>with notes where intent differs"]
+```
+
+**Resolution rule:** Rule files govern the codebase AS IT IS, with explicit notes where architecture intent differs from current state. AI-GCE (Governance & Compliance Engine) then enforces on new code toward the architectural intent.
 
 ---
 
@@ -153,7 +201,7 @@ When BOTH an AP and existing code are present:
 |-----------|-----------|
 | No source code changes | Brownfield mode writes only to `.kiro/`, `PROJECT_INSTRUCTIONS.md`, and governance folders |
 | No config overwrite | Existing `.eslintrc`, `tsconfig.json`, etc. are READ (for convention detection) but never WRITTEN |
-| No folder restructure | Existing folder hierarchy remains as-is; steering references actual paths |
+| No folder restructure | Existing folder hierarchy remains as-is; rule references actual paths |
 | No dependency changes | `package.json` / `pom.xml` / etc. are read-only inputs |
 | No git history impact | Only new files added; no force-pushes, no rebases |
 | Existing `.kiro/` preserved | If partial governance exists, existing files are kept; only gaps are filled |
@@ -178,8 +226,9 @@ When BOTH an AP and existing code are present:
 ## Downstream Impact
 
 After brownfield overlay:
-- **AI-GCE** reads the brownfield-aware steering and uses the baseline pattern (enforce forward, baseline existing)
-- **AI-TGE (Test Governance Engine)** detects existing tests during its brownfield assessment stage and maps them against architectural requirements
+- **AI-GCE** reads the brownfield-aware steering and uses the baseline pattern (enforce forward, baseline existing) — and, when a candidate baseline exists, can run a drift scan against the code-inferred contexts even before a real baseline is designed
+- **AI-TGE (Test Governance Engine)** detects existing tests during its brownfield assessment stage and maps them against architectural requirements, and against candidate bounded contexts when they exist
+- **AI-ADLC** consumes `context-candidates.yaml` at Stage 5 (Container Design) as a starting proposal for bounded contexts, rather than starting from a blank page
 - **AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle)** sessions get full project context via `PROJECT_INSTRUCTIONS.md` (grounded in actual codebase state)
 
 ---
@@ -188,10 +237,10 @@ After brownfield overlay:
 
 | Document | Location |
 |----------|----------|
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How to Retrofit Governance on Existing Code | `knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md` |
-| How to Prepare a Development Workspace | `knowledge_docs/HOW_TO_PREPARE_A_DEVELOPMENT_WORKSPACE.md` |
-| Why Brownfield Awareness Matters | `knowledge_docs/WHY_BROWNFIELD_AWARENESS_MATTERS.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How to Retrofit Governance on Existing Code | [`knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md`](HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md) |
+| How to Prepare a Development Workspace | [`knowledge_docs/HOW_TO_PREPARE_A_DEVELOPMENT_WORKSPACE.md`](HOW_TO_PREPARE_A_DEVELOPMENT_WORKSPACE.md) |
+| Why Brownfield Awareness Matters | [`knowledge_docs/WHY_BROWNFIELD_AWARENESS_MATTERS.md`](WHY_BROWNFIELD_AWARENESS_MATTERS.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
 
-*Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-07 (added Candidate Bounded Contexts From Code — R9) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

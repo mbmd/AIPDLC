@@ -53,7 +53,7 @@ The phase model in project-governance.md defines which transitions exist. For EA
 
 | Transition | Rule Prefix | What Must Exist |
 |-----------|:-----------:|-----------------|
-| Setup → Foundation | PG-SETUP-* | Charter, RACI, steering files, team agreements, ADRs |
+| Setup → Foundation | PG-SETUP-* | Charter, RACI, rule files, team agreements, ADRs |
 | Foundation → Construction | PG-FOUND-* | CI/CD working, auth framework, reference module, shared kernel |
 | Per-module: Inception → Domain | PG-INCEP-* | Requirements spec, API contract, domain model documented |
 | Per-module: Domain → Application | PG-DOM-* | Aggregates implemented, value objects immutable, no infra deps |

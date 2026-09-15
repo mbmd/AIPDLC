@@ -11,7 +11,7 @@
 
 Detect changes in the Architecture Package (location resolved via `manifest.paths.architecture` — `common/manifest-resolution.md`) since the last TGE strategy run. For each change, propose register updates: new commitments → new required tests; removed commitments → deprecate tests; changed contracts → flag tests for review. All operations are **non-destructive** — AI-TGE proposes changes but never auto-applies them to the register without user confirmation.
 
-This stage implements  (Reconciliation is not optional) and  (Downstream signaling) for the test governance domain.
+This stage implements (Reconciliation is not optional) and (Downstream signaling) for the test governance domain.
 
 ---
 

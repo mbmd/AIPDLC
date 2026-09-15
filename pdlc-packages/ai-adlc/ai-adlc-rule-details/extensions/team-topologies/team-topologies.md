@@ -92,6 +92,30 @@ A good output with this extension sounds like:
 
 **ADR Trigger:** No
 
+#### Time-boxing is a waiver, with an owner and a date (C4)
+
+"Collaboration modes are time-boxed" was true and unenforceable: a time box with no date and no owner is an intention, and intentions do not expire. A `collaboration` (or `facilitating`) mode is therefore recorded as a **waiver in the family's existing sense** — the same two mandatory fields AI-GCE already requires of every drift waiver (`drift/drift-register.md` §Waiver Management), reused rather than re-invented:
+
+| Field | Required on | Meaning |
+|-------|-------------|---------|
+| `modeOwner` | `collaboration`, `facilitating` | the named person accountable for ending it — **a role, never "both teams"**, which is how a mode with two owners becomes one with none |
+| `modeExpiry` | `collaboration`, `facilitating` | a future date. Not a sprint count, not "end of the quarter" — a date, because that is what a check can compare |
+| `intendedEndState` | `collaboration`, `facilitating` | which of the three outcomes below this is heading for |
+
+`x-as-a-service` takes none of the three: it points at a published contract and is meant to be permanent (TT-10). A permanent collaboration is the thing being prevented; a permanent service relationship is the goal.
+
+**A mode missing any of the three is invalid**, exactly as a drift waiver missing its owner or its expiry is rejected rather than accepted-with-a-note. Recorded without them, a `collaboration` reads as designed — and reading as designed while being unbounded is the precise failure TT-03 exists to catch.
+
+**When `modeExpiry` passes**, the interaction has not failed — a collaboration reaching its date means the teams learned what they needed and now owe a decision. Exactly three outcomes are available, and "extend it again" is not one of them without a new owner and a new date:
+
+| Outcome | Means |
+|---------|-------|
+| **X-as-a-Service** | the collaboration produced a stable interface — publish it as a contract (TT-10) and the dependency becomes permanent and cheap |
+| **Facilitating** | one team is teaching the other; reclassify and set an enabling engagement with its own exit (TT-07) |
+| **Merge** | the two teams are inseparable because the boundary is in the wrong place — this is a Conway finding (TT-06) and an inverse-Conway ADR |
+
+A lapsed mode is detected and routed by **GOV-TT-010** (`ai-gce/…/generators/team-topology-generator.md`) as `architecture` drift, so the decision reaches AI-ADLC through the route that already exists. No new route, no new disposition — the drift is dispositioned `amend` like any other.
+
 ---
 
 ### Rule TT-04: Cognitive-Load Budget
@@ -149,6 +173,24 @@ A good output with this extension sounds like:
 - [ ] Enabling engagements are reviewed for exit
 
 **Anti-Pattern:** An enabling team that becomes a permanent gate or a hidden runtime dependency.
+
+#### The Enabling Engagement Register (C5)
+
+TT-07 required an exit condition and nothing recorded it, so "reviewed for exit" had no artifact to review. One register per project, held with the topology map:
+
+```markdown
+## Enabling Engagements
+
+| ID | Enabling team | Engaging team | Capability being transferred | Started | Exit condition | Review date | Owner | Status |
+|----|---------------|---------------|------------------------------|---------|----------------|-------------|-------|--------|
+| ENG-001 | TEAM-{slug} | TEAM-{slug} | {the specific capability, stated as something the engaging team will be able to do alone} | {ISO} | {observable — "TEAM-x ships a release without enabling involvement"} | {ISO} | {named person} | open \| exited \| lapsed |
+```
+
+**The exit condition must be observable by someone other than the two teams involved.** "The team feels confident" is not an exit condition, because the enabling team is usually the one asked whether the other team is ready, and it is the party whose engagement ends if the answer is yes.
+
+**An enabling team's *lifecycle* is this register, not a backlog.** It has no product backlog and does not appear in AI-POLC's team-epic distribution or capacity matrix — a utilisation figure for a team with no epics computes to `0%` and flags *underutilised*, which is a precise, confident statement about a team doing exactly what it should (`ai-polc/…/strategy/team-domain-planning.md` Rule 1b). Its load is the count of open engagements.
+
+**`lapsed` is a real status, and it is the one worth watching.** An engagement past its review date with no exit decision is TT-07's anti-pattern in progress: not yet a permanent dependency, but on the way. GOV-TT-010 reports it, and the response is the same three-outcome decision TT-03's lapsed collaboration carries — the capability transferred (exit), it did not (a new date with a new owner and a stated reason), or it never can and the enabling team is really a platform team (reclassify, TT-01).
 
 **ADR Trigger:** No
 
@@ -222,9 +264,10 @@ When this extension is active, Stage 5 produces (in addition to the core contain
 
 | Artifact | Template | Content |
 |----------|----------|---------|
-| **Team Topology Map** (`team-topology-map.md`) | `templates/team-topology-map.md` | Teams, types, interaction modes — a Team-Topologies-style diagram (Mermaid, per `diagram-standards.md`). |
-| **Team → Context → Contract Assignment + Registry** (`team-context-registry.md`) | `templates/team-context-registry.md` | The authoritative Team ↔ BC ↔ Service map + the `TEAM-*`/`BC-*`/`SVC-*` identity + each team's produced/consumed contracts. Machine-readable — AI-DWG reads it to partition the workspace. |
+| **Team Topology Map** (`team-topology-map.md`) | `templates/team-topology-map.md` | Teams, types, interaction modes — a Team-Topologies-style diagram (Mermaid, per `diagram-standards.md`). Each `collaboration`/`facilitating` mode carries its **Mode Owner, Expiry and Intended End State** columns (TT-03 / C4), which is what makes a time box comparable rather than merely stated. |
+| **Team → Context → Contract Assignment + Registry** (`context-registry.md`, formerly `team-context-registry.md`) | `templates/context-registry.md` | The authoritative Bounded-Context ↔ Team ↔ Service map — minted for every project (`BC-*`, X3); this extension adds the `TEAM-*`/`SVC-*` rows + each team's produced/consumed contracts. Machine-readable — AI-DWG reads it to partition the workspace. |
 | **Team Definition Card** (per team) | `templates/team-definition-card.md` | Type · owned contexts/services · cognitive-load budget · interaction modes · published contracts. |
+| **Enabling Engagement Register** (`enabling-engagements.md`, C5) | `templates/enabling-engagements.md` | One row per enabling engagement — capability being transferred, observable exit condition, review date, named owner, status. Produced only when an `enabling` team exists; omitted entirely otherwise, never emitted empty. *(Was "inline (TT-07 above)" until 2026-09-11: the artifact was declared with a filename but had no template to produce it from, so its dated fields had a rule and a reader and no producer.)* |
 
 `adlc-state.md` records `Enabled Extensions += team-topologies` and the team roster + assignment, so downstream packages detect the topology by marker.
 
@@ -239,13 +282,14 @@ Before completing a stage with Team Topologies rules active, verify:
 - [ ] Every team is classified as exactly one type (TT-01)
 - [ ] Every bounded context / service has exactly one owning stream-aligned team (TT-02)
 - [ ] Every team-to-team dependency names its interaction mode (TT-03)
+- [ ] Every `collaboration`/`facilitating` mode carries `modeOwner`, `modeExpiry` (a future date) and `intendedEndState` — a mode missing any of the three is invalid, not merely undocumented (TT-03, C4)
 - [ ] Every team is within its cognitive-load budget (TT-04)
 - [ ] Platform teams expose self-serve capabilities (TT-05)
 - [ ] Team boundaries align to fracture planes; mismatches flagged (TT-06, TT-08)
-- [ ] Enabling teams have an exit condition (TT-07)
+- [ ] Enabling teams have an exit condition, and it is recorded in the Enabling Engagement Register with an owner and a review date — the condition observable by someone outside the two teams involved (TT-07, C5)
 - [ ] Stream-aligned teams are independently deployable (TT-09)
 - [ ] Every team publishes the contracts at its seams (TT-10)
-- [ ] The `team-context-registry.md` (TEAM-*/BC-*/SVC-*) is produced and complete
+- [ ] `context-registry.md`'s `TEAM-*`/`SVC-*` rows (added by this extension, alongside the always-present `BC-*` rows) are produced and complete
 
 ---
 
@@ -256,6 +300,7 @@ Before completing a stage with Team Topologies rules active, verify:
 | TT-02 | A context's ownership is contested or a context must be split to fit teams |
 | TT-06 | An inverse-Conway team reorganization is required to fit the architecture |
 | TT-10 | Defining the compatibility policy for a team's published contract |
+| TT-03 / TT-06 | A lapsed `collaboration` resolves to **merge** — the boundary was in the wrong place, which is an inverse-Conway reorganization (C4) |
 
 ---
 
@@ -275,7 +320,7 @@ Before completing a stage with Team Topologies rules active, verify:
 **Interaction Modes:**
 | With Team | Mode | Notes / end condition |
 |-----------|------|-----------------------|
-| {TEAM-slug} | collaboration \| x-as-a-service \| facilitating | {time-box or contract ref} |
+| {TEAM-slug} | collaboration \| x-as-a-service \| facilitating | {contract ref for x-as-a-service; owner + expiry date + intended end state for the other two} |
 ```
 
 ### Interaction Mode Entry
@@ -287,6 +332,9 @@ Before completing a stage with Team Topologies rules active, verify:
 **Direction:** {a consumes b | mutual}
 **Sanctioned Coupling:** {contract ref — for x-as-a-service}
 **End Condition:** {for collaboration/facilitating — when it ends}
+**Mode Owner:** {named role — REQUIRED for collaboration/facilitating; never "both teams"}
+**Mode Expiry:** {ISO date — REQUIRED for collaboration/facilitating; a date, not a sprint count}
+**Intended End State:** {x-as-a-service | facilitating | merge — which of TT-03's three outcomes this is heading for}
 ```
 
 ### Team ↔ Context ↔ Service Registry (machine-readable block)

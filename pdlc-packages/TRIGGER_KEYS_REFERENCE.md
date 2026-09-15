@@ -52,7 +52,7 @@ Force-activate a family package's workflow, unambiguously, regardless of other i
 | `SDC__` | session-discipline-agent | Process | AI-GCE | Spec-before-code enforcement, session methodology |
 | `SGV__` | sprint-governance-agent | Process | AI-GCE | Sprint plan, goals, retro actions |
 | `CRV__` | code-review-agent | Audit | AI-GCE | Reviewer separation, trust spectrum |
-| `SQC__` | steering-quality-agent | Audit | AI-GCE | Steering file meta-governance (5 qualities) |
+| `SQC__` | steering-quality-agent | Audit | AI-GCE | Rule file meta-governance (5 qualities) |
 | `CMG__` | change-management-agent | Process | AI-GCE | Release governance, rollback criteria |
 | `DOD__` | dod-gate-agent | Process | AI-GCE | Definition of Done validation |
 | `IQA__` | initiation-quality-agent | Process | AI-PILC | PIP completeness, gate compliance |
@@ -61,6 +61,12 @@ Force-activate a family package's workflow, unambiguously, regardless of other i
 | `TGV__` | test-governance-agent | Audit | AI-TGE | Test strategy, coverage, quality metrics |
 | `CVR__` | coverage-review-agent | Audit | AI-TGE | Test coverage analysis |
 | `SEC__` | session-end-compliance-agent | Audit | AI-GCE | Session-end sweep: module boundaries + domain purity + coverage + naming (manual or hook-triggered) |
+| `CAA__` | compliance-audit-agent (GCE-AG-01) | Audit | AI-GCE | Full codebase compliance scoring (manual or scheduled) |
+| `DFT__` | drift-detect-agent (GCE-AG-10) | Audit | AI-GCE | Drift detection across governed elements — baseline vs current; sub-commands `quick`/`deep`/`route`/`status`/`history`/`element {id}` |
+| `PRC__` | pre-pr-checklist-agent (GCE-AG-09) | Process | AI-GCE | PR readiness — governance, tests, naming, API contracts, segregation, DoD |
+| `IQC__` | idea-quality-agent (ILC-AG-01) | Process | AI-ILC | Idea brief completeness, scoring integrity, routing readiness |
+
+> **2026-09-12 backfill (`ICG__ family:pdlc` Scan #14):** these four rows were shipped by their packages' agent-installation steps and shortcut blocks but had never been added to this reference — the destination-workspace consumer had no lookup for triggers they were actually getting.
 
 ## AI-DFE Data Fabric Triggers (ship with AI-DFE)
 
@@ -104,6 +110,26 @@ Force-activate a family package's workflow, unambiguously, regardless of other i
 | Key | Does |
 |-----|------|
 | `LRN__` | **Log a lesson learned** into the project governance spine (`management_framework/Lessons_Learned.md`). Type `LRN__` (optionally followed by the lesson text) any time; also offered once at session end. Report-and-confirm — resolves the active project's spine (creates it if absent), appends a scope-qualified entry `{PHASE}-{ABBREV}-L-{N}`, never edits another phase's rows. See `MANAGEMENT_FRAMEWORK_CONTRACT.md`. |
+
+## Gate Policy Trigger (Per-Project Risk Tiering)
+
+| Key | Does |
+|-----|------|
+| `GTP__ challenge {stage}` | **Reopen one digest gate as a normal gate.** Resolves the active project's pending digests (any staged package's state file), finds the named stage's digest, and reopens that ONE artifact for full review (the ordinary Draft-First cycle — `GATE_PROTOCOL.md` §21.1–§21.10). Nothing else already digested reopens. |
+| `GTP__ policy full \| risk-tiered` | **Change the project's `Gate Policy`.** Writes one `Decision_Log` row with the direction and rationale, mirrors the new value into the originating state file (`pilc-state.md`, or `polc-state.md` when PILC is absent) — never re-asked afterward. Switching to `full` never reopens an artifact already at `status: approved` (whether `approvedBy: user` or `approvedBy: policy`); only gates from that point forward run under the restored policy. Switching to `risk-tiered` takes effect at the next `advisory`-tier gate a staged package reaches. |
+
+Full mechanism: `GATE_PROTOCOL.md` §21.11. This is a cross-package spine command (like `LRN__` above) — any staged package's session can invoke it against the active project, not only the package that happens to be running.
+
+## Hand-off Mode Trigger (Elected FLO Hand-off)
+
+| Key | Does |
+|-----|------|
+| `HND__ mode manual \| autonomous` | **Change the project's `Handoff Mode`** — whether AI-FLO may *execute* the hand-off to the next package on its own once the current package's final gate is approved (`autonomous`), or must present it for your confirmation (`manual`, the default). Writes one `Decision_Log` row with the direction and rationale, mirrors the new value into every lifecycle package's state file (`Handoff Mode`) and AI-FLO's `flo-state.md` — never re-asked afterward. Switching to `manual` takes effect at the next package boundary and reopens nothing; switching to `autonomous` applies to the next hand-off FLO validates. The mode is normally set once, by whichever package you ran first — this command is the change path, not the ask. |
+| `HND__ status` | **Report the current mode and its provenance** — the recorded value, the spine row that set it, and any open hand-off records (`_FLO_/handoffs/HO-*.md`) awaiting a start. Read-only. |
+| `HND__ portfolio-default manual \| autonomous` (AI-PPM only, §2a R-3) | **Set a portfolio-wide fallback** for `handoffMode` — checked by AI-ADLC/AI-POLC/AI-UXD when a project PPM dispatches has no `handoffMode` of its own yet, after inheriting from a predecessor marker and before asking the user. Writes one `PPM-D-{N}` Decision Record. This is a *fallback default*, never a project's own election — it never overrides an already-recorded project `handoffMode`, and AI-PPM never proposes or asks for it on its own. Does not reach AI-ILC or AI-PILC — both always run before PPM ever sees a project. |
+| `HND__ portfolio-status` (AI-PPM only) | **Report the current portfolio default** and which dispatch authorizations already carry it. Read-only. |
+
+Full mechanism: AI-FLO `route/handoff-execution.md` (Step 2a) and the session orchestrator's hand-off intake. Like `GTP__`, this is a cross-package spine command — any lifecycle package's session (or a FLO session) can invoke it against the active project. Autonomous hand-off never bypasses a stage gate: it acts only *between* packages, and the target always starts in a fresh session.
 
 ## Family Upgrade Trigger
 
@@ -152,5 +178,5 @@ Force-activate a family package's workflow, unambiguously, regardless of other i
 - **Package activation keys** use `_{PKG}_` (single underscores either side); the abbreviation is the package name minus the `AI-` prefix.
 - **Agent shortcuts** use `{3-LETTER}__` (trailing double underscore); the double underscore suffix is non-negotiable for this class.
 - Letters must form a recognizable abbreviation of the package/agent's purpose.
-- Triggers are registered in the workspace-rules steering file for the AI to recognize.
+- Triggers are registered in the workspace-rules rule file for the AI to recognize.
 - Canonical sources: package activation keys → each package's `core-workflow.md`/`core-generator.md`; agent shortcuts → `contracts/AGENT_GOVERNANCE_CONTRACT.md`.

@@ -51,7 +51,7 @@ Slugify module, epic, and wireframe names to a common form:
 - `WF-01_Employee-Onboarding` → `employee-onboarding`
 
 ### Step 2: Match by ID (preferred) or normalized name (fallback)
-**Preferred — ID-based join (when the `team-topologies` feature is active):** module → `BC-*` (from the AP component-design / `team-context-registry`), epic → `Bounded Context` (`BC-*`), UX flow → `BC-*`/`TEAM-*` tag. Join deterministically on the shared identity — no guessing.
+**Preferred — ID-based join (`BC-*` always available X3; `TEAM-*` when team data exists):** module → `BC-*` (from the AP component-design / `context-registry.md`), epic → `Bounded Context` (`BC-*`), UX flow → `BC-*`/`TEAM-*` tag. Join deterministically on the shared identity — no guessing.
 **Fallback — normalized name:** when no identity is present, when normalized names align across module ↔ epic ↔ wireframe → **auto-map** (high confidence). This is the legacy behavior, unchanged.
 
 > **Team-scoped in a multi-workspace generation.** When `workspaceTopology ∈ {per-team, hybrid}`, the relevance map is generated **per L3 workspace, scoped to that team's modules only** — a developer in `TEAM-{slug}`'s workspace sees mappings for its modules, never other teams'. In a single workspace, the map covers all modules as today.

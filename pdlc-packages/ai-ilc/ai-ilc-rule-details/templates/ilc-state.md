@@ -13,6 +13,7 @@
 | **Domain Detected** | {architecture / governance / devops / testing / licensing / pmo / general} |
 | **Route** | {pending / new-project / change-request / feature-backlog} |
 | **Brief File** | {relative path under Idea Folder, or pending} |
+| **Evidence Brief File** | {relative path under Idea Folder — always produced at Stage 5, A4} |
 | **Created** | {ISO date} |
 | **Last Updated** | {ISO date} |
 | **Producer Version** | AI-ILC v1.0.0 |
@@ -36,6 +37,10 @@
 | **Output Root** | pdlc-ws/ideas/ |
 | **Project Exists?** | {Yes / No / Unknown} |
 | **Project Name** | {name if known, or N/A} |
+| **Gate Policy** | {full (default) / risk-tiered / n/a} (ILC runs before intake, so there is normally no `pilc-state.md`/`polc-state.md` to mirror from; stays `n/a` unless the user explicitly directs `risk-tiered` for this idea's own Stage 5 Approve gate) |
+| **Handoff Mode** | {manual (default) / autonomous} (elicited here at Capture Q-02 when ILC is the first package the user runs; a user direction recorded in the ideas spine Decision Log; AI-PILC adopts it at Step 1b on a `new-project` route; change with `HND__ mode`) |
+| **Challenge Window Open Since** | {ISO-date / n/a} |
+| **Pending Digests** | {list of `{stage, path}` / none} |
 
 ## Score (populated after Stage 3)
 | Criterion | Score |

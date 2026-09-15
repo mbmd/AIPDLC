@@ -21,6 +21,17 @@ Two consequences follow directly:
 
 To support this, artifacts carry `status` / `approvedOn` in their provenance front-matter, and the state file records `draftedOn` / `approvedOn`. The gate approval is the moment you confirm the written file — the chat is never the deliverable.
 
+**A third front-matter value, `approvedBy` (`user` | `policy`), records *how* an artifact reached `approved`.** `approvedBy: user` is every gate approved the way this document describes throughout — you reviewed the file and confirmed it. `approvedBy: policy` appears only on a project that has recorded `Gate Policy: risk-tiered` (see *How Gates and Approvals Work* § Per-Project Gate Policy), and only on stages that project's own stage table marks `advisory` — the artifact is still written to disk exactly as Draft-First requires, but the individual pause is replaced by a logged digest instead of a solo review. Every `locked` gate is `approvedBy: user` regardless of policy; a project that never records a `Gate Policy` at all is `approvedBy: user` on every gate, exactly as before this field existed.
+
+```mermaid
+flowchart LR
+    Write["AI writes the artifact:<br/>status = draft"] --> Review["You review the actual file<br/>(never a chat summary)"]
+    Review --> Approve["status = approved<br/>approvedOn / approvedBy recorded"]
+    Approve --> Seam{"Crosses a package boundary?"}
+    Seam -->|"yes"| Trust["Successor trusts only<br/>status: complete"]
+    Seam -->|"no"| Local["Stays as this package's<br/>internal stage-complete record"]
+```
+
 ---
 
 ## Why Draft-First
@@ -37,6 +48,19 @@ Not every stage is "AI produces autonomously, writes, you review." Many need inp
 - **B — Q&A then produce.** The AI asks its questions first, then writes the draft once you have answered.
 - **C — Produce with gaps, ask post-draft.** The AI writes most of the artifact, marks what it cannot fill, asks those questions in chat, and updates the file in place once you answer.
 - **D — Post-review clarification.** You review the draft and provide corrections; the AI revises the file.
+
+```mermaid
+flowchart TD
+    Stage["Stage begins"] --> Which{"Which interaction pattern?"}
+    Which -->|"A: Autonomous"| A["AI has everything,<br/>writes the draft, presents for approval"]
+    Which -->|"B: Q&A then produce"| B["AI asks questions first,<br/>then writes the draft"]
+    Which -->|"C: Produce with gaps"| C["AI writes most of it, marks gaps,<br/>asks post-draft, updates the file in place"]
+    Which -->|"D: Post-review clarification"| D["You review the draft,<br/>provide corrections,<br/>AI revises the file"]
+    A --> Gate["Gate: approval always against the file"]
+    B --> Gate
+    C --> Gate
+    D --> Gate
+```
 
 ---
 
@@ -56,11 +80,22 @@ This makes a partial draft honest and reviewable — the file exists on disk, an
 4. AI-initiated questions after the draft are part of the revision loop; the artifact stays `draft` until all gaps are resolved and you approve.
 5. **No approval without a complete artifact** — the AI must not request gate approval while any `_[USER-INPUT-NEEDED]_` marker remains. All gaps are resolved first, then the artifact is presented.
 
+```mermaid
+flowchart TD
+    Draft["Draft written to disk<br/>with _USER-INPUT-NEEDED_ markers"] --> Check{"Any markers remain?"}
+    Check -->|"yes"| Ask["AI asks those questions,<br/>updates the file in place"]
+    Ask --> Check
+    Check -->|"no: all gaps resolved"| Present["Artifact presented for gate approval"]
+    Present --> Approve["status: approved"]
+```
+
 ---
 
 ## Relationship to Gate Approval at Boundaries
 
 Per-stage gates validate the written document; the seam between packages still trusts `status: complete` and neither sees nor re-checks individual stage drafts. Draft-First refines the per-stage gate — its approval *is* you confirming the written document — without changing what crosses the boundary between packages.
+
+**The gate card — one shape everywhere.** Every package now presents its gates in the same fixed shape: the package and stage, the artifact's path and status, three to five evidence bullets drawn from the artifact itself, any gaps still open (a card with open gaps never asks for approval), the approval verbs, and a provenance line naming what produced it and what it read. At a package's **final** gate the card ends with a hand-off line telling you what happens after you approve — which package is next and whether AI-FLO will present that hand-off to you or start it in a fresh session under your recorded Hand-off Mode — so you see the consequence of the approval before you give it. Under Gate Policy `risk-tiered`, a digest gate renders the same card marked `approvedBy: policy`.
 
 ---
 
@@ -75,10 +110,10 @@ Per-stage gates validate the written document; the seam between packages still t
 
 | Document | Location |
 |----------|----------|
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| Pattern: Gate Before Transition | `knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| Why Spec Before Code Matters | `knowledge_docs/WHY_SPEC_BEFORE_CODE_MATTERS.md` |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| Pattern: Gate Before Transition | [`knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md`](PATTERN_GATE_BEFORE_TRANSITION.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| Why Spec Before Code Matters | [`knowledge_docs/WHY_SPEC_BEFORE_CODE_MATTERS.md`](WHY_SPEC_BEFORE_CODE_MATTERS.md) |
 
-*Knowledge Document | Created: 2026-09-05 | Updated: 2026-09-05 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-09-05 | Updated: 2026-09-08 (added the gate card and its final-gate hand-off line) — prior 2026-09-07 (added the `approvedBy: user | policy` front-matter value) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

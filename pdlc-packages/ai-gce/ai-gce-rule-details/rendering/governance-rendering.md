@@ -16,7 +16,7 @@ Defines how AI-GCE renders its OWN governance layer (compliance rules, hooks, ag
 Automation Engineer mindset (one source, N packagings; deterministic wiring). ADDS a dimension — does NOT replace the primary Compliance/Governance role.
 
 ### Anti-Patterns
-- Do NOT hardcode `.kiro/hooks/` as the only output — render per `platformTargets`
+- Do NOT hardcode `.governance/hooks/` as the only output — render per `platformTargets`
 - Do NOT author governance content in an adapter — adapters wire canonical `.governance/` content
 - Do NOT fake a capability a platform lacks — degrade to CI/CD + advisory, disclose it
 
@@ -58,8 +58,8 @@ GCE derives governance (from DWG workspace, read-only)
 | GCE output | Kiro | Claude Code | Cursor | Codex | Generic |
 |------------|:----:|:-----------:|:------:|:-----:|:-------:|
 | Compliance rules | ✅ steering | ✅ `.claude/rules/` | ⚠️ advisory | ⚠️ advisory | ⚠️ docs |
-| Audit/process agents | ✅ `.kiro/agents/` | ✅ subagents | ❌ → docs | ❌ → docs | ❌ → docs |
-| Automation hooks (block on violation) | ✅ `.kiro/hooks/` | ✅ `settings.json` (exit 2) | ❌ → CI/CD | ❌ → CI/CD | ⚠️ CI/CD |
+| Audit/process agents | ✅ `.governance/agents/` | ✅ subagents | ❌ → docs | ❌ → docs | ❌ → docs |
+| Automation hooks (block on violation) | ✅ `.governance/hooks/` | ✅ `settings.json` (exit 2) | ❌ → CI/CD | ❌ → CI/CD | ⚠️ CI/CD |
 | Drift detection (`DFT__`) | ✅ agent+hook | ✅ subagent+hook | ⚠️ manual+CI | ⚠️ manual+CI | ⚠️ CI |
 | Drift gate enforcement (block on unresolved HARD drift, Step 0) | ✅ hook hard-stop | ✅ `PreToolUse` exit 2 | ⚠️ CI gate | ⚠️ CI gate | ⚠️ CI gate |
 | Compliance log | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -71,9 +71,9 @@ GCE derives governance (from DWG workspace, read-only)
 ## Per-Platform Rendering
 
 ### Kiro
-- **Rules:** `.kiro/steering/*.md` (`inclusion: fileMatch`) referencing `.governance/rules/`
-- **Agents:** `.kiro/agents/{agent}.md` (compliance-audit, drift-detect, session-discipline, …) + `{XXX}__` shortcuts
-- **Hooks:** `.kiro/hooks/*.json` — security-critical on `fileEdited`, advisory on `agentStop`
+- **Rules:** `rules/*.md` (`inclusion: fileMatch`) referencing `.governance/rules/`
+- **Agents:** `.governance/agents/{agent}.md` (compliance-audit, drift-detect, session-discipline, …) + `{XXX}__` shortcuts
+- **Hooks:** `.governance/hooks/*.json` — security-critical on `fileEdited`, advisory on `agentStop`
 - **Enforcement:** automatic, event-driven — hooks can block
 
 ### Claude Code

@@ -2,7 +2,7 @@
 ---
 name: workspace-integrity-agent
 description: >
-  Validates generated workspace completeness — steering file presence and correctness,
+  Validates generated workspace completeness — rule file presence and correctness,
   folder structure alignment with C4 L3 components, config consistency, and provenance integrity
   after AI-DWG generation or reconciliation.
 generatedBy: AI-DWG
@@ -20,7 +20,7 @@ type: audit
 
 ## Purpose
 
-Validates that the development workspace produced by AI-DWG is structurally complete, internally consistent, and ready for AI-GCE governance enforcement and AI-DLC development. Checks steering file presence against what the Architecture Package justifies, folder structure alignment with C4 L3 component decomposition, configuration file consistency, provenance front-matter integrity, and downstream readiness for AI-GCE signal consumption.
+Validates that the development workspace produced by AI-DWG is structurally complete, internally consistent, and ready for AI-GCE governance enforcement and AI-DLC development. Checks rule file presence against what the Architecture Package justifies, folder structure alignment with C4 L3 component decomposition, configuration file consistency, provenance front-matter integrity, and downstream readiness for AI-GCE signal consumption.
 
 ## When to Invoke
 
@@ -40,10 +40,10 @@ Call this agent **after AI-DWG completes generation or reconciliation** — befo
 ## Consequences of Skipping
 
 **Immediate impact:**
-- Missing steering files → AI-GCE cannot derive complete compliance hooks; enforcement has gaps
+- Missing rule files → AI-GCE cannot derive complete compliance hooks; enforcement has gaps
 - Folder structure misaligned with AP → developers create modules in wrong locations, violating architecture
 - Config inconsistencies → build tools, linters, or test runners don't match architecture decisions
-- Broken provenance → steering rules cannot be traced back to architecture decisions; trust erodes
+- Broken provenance → rules cannot be traced back to architecture decisions; trust erodes
 - Incomplete downstream signal → AI-GCE receives a partial workspace state, derives incomplete governance
 
 **Accumulated debt (skipped across multiple projects):**
@@ -59,13 +59,13 @@ If you skipped `WIA__` and the workspace is already in use:
 
 1. Run `WIA__` now — it checks the CURRENT state of the workspace against the source AP
 2. For each gap found:
-   - **Missing steering file:** Determine if the AP justifies it (conditional vs. always-present); if justified, regenerate the specific file using the relevant mapping rule from `ai-dwg-rule-details/mapping/`
+   - **Missing rule file:** Determine if the AP justifies it (conditional vs. always-present); if justified, regenerate the specific file using the relevant mapping rule from `ai-dwg-rule-details/mapping/`
    - **Folder structure gap:** Compare C4 L3 component names against `src/` or equivalent; add missing module directories; log additions in Change Log
    - **Config mismatch:** Cross-reference technology decisions in `adlc-state.md` against generated configs (`.editorconfig`, `docker-compose.yml`, etc.); fix inconsistencies
    - **Provenance missing/broken:** Add or correct the `---` front-matter block; ensure `source:` traces to the correct AP artifact
    - **Downstream signal incomplete:** Re-send the AI-DWG→AI-GCE signal with the corrected workspace state
 3. If AI-GCE has already derived hooks:
-   - Flag which steering files were missing/corrected
+   - Flag which rule files were missing/corrected
    - Request AI-GCE re-derivation for affected compliance rules
 4. If development has already started:
    - Compare existing code module locations against the validated structure
@@ -73,11 +73,11 @@ If you skipped `WIA__` and the workspace is already in use:
 
 ## Checks Performed
 
-### Steering File Completeness (S1–S5)
+### Rule File Completeness (S1–S5)
 
-1. **S1 — Always-present file verification:** Verify all 14 mandatory steering files exist in `rules/`: `workspace-rules.md`, `architecture-principles.md`, `tech-stack.md`, `coding-standards.md`, `security-rules.md`, `api-standards.md`, `module-structure.md`, `testing-strategy.md`, `database-rules.md`, `naming-conventions.md`, `git-workflow.md`, `error-handling.md`, `observability-logging.md`, `observability-sensitive.md`.
-2. **S2 — Conditional file justification:** For each conditional steering file present (`multi-tenancy.md`, `resilience-standards.md`, `frontend-standards.md`, `event-sourcing.md`, `feature-flags.md`, `api-versioning.md`, `observability-tracing.md`, `domain-context.md`), verify the AP contains the architectural justification (extension active, pattern detected, or trigger condition met).
-3. **S3 — No unjustified conditionals:** Verify no conditional steering file exists WITHOUT AP justification. A conditional file without architectural backing = bloat.
+1. **S1 — Always-present file verification:** Verify all 14 mandatory rule files exist in `rules/`: `workspace-rules.md`, `architecture-principles.md`, `tech-stack.md`, `coding-standards.md`, `security-rules.md`, `api-standards.md`, `module-structure.md`, `testing-strategy.md`, `database-rules.md`, `naming-conventions.md`, `git-workflow.md`, `error-handling.md`, `observability-logging.md`, `observability-sensitive.md`.
+2. **S2 — Conditional file justification:** For each conditional rule file present (`multi-tenancy.md`, `resilience-standards.md`, `frontend-standards.md`, `event-sourcing.md`, `feature-flags.md`, `api-versioning.md`, `observability-tracing.md`, `domain-context.md`), verify the AP contains the architectural justification (extension active, pattern detected, or trigger condition met).
+3. **S3 — No unjustified conditionals:** Verify no conditional rule file exists WITHOUT AP justification. A conditional file without architectural backing = bloat.
 4. **S4 — Operational document presence:** Verify `DEFINITION_OF_DONE.md`, `CODEOWNERS`, `info/PROJECT_INSTRUCTIONS.md`, and `README.md` exist at workspace root.
 5. **S5 — Planning template presence:** Verify `templates/` contains planning templates appropriate to team size (sprint-planning, session-planning, standup at minimum for team size > 1).
 
@@ -97,13 +97,13 @@ If you skipped `WIA__` and the workspace is already in use:
 
 ### Provenance Integrity (P1–P3)
 
-14. **P1 — Front-matter presence:** Every generated steering file MUST have the provenance front-matter block (`generatedBy: AI-DWG`, `generatedVersion`, `source`, `generatedOn`, `ownership`).
-15. **P2 — Source traceability:** Every `source:` field must resolve to an actual AP artifact path that exists and informed the steering file's content.
+14. **P1 — Front-matter presence:** Every generated rule file MUST have the provenance front-matter block (`generatedBy: AI-DWG`, `generatedVersion`, `source`, `generatedOn`, `ownership`).
+15. **P2 — Source traceability:** Every `source:` field must resolve to an actual AP artifact path that exists and informed the rule file's content.
 16. **P3 — Ownership correctness:** `ownership: generated` for files produced entirely by AI-DWG; `ownership: hybrid` for reconciled files with team customizations; `ownership: user` never set by AI-DWG.
 
 ### Downstream Readiness (D1–D3)
 
-17. **D1 — AI-GCE signal completeness:** Verify the workspace contains everything AI-GCE needs to derive compliance hooks: steering files present + `rules/workspace-rules.md` as the entry point marker.
+17. **D1 — AI-GCE signal completeness:** Verify the workspace contains everything AI-GCE needs to derive compliance hooks: rule files present + `rules/workspace-rules.md` as the entry point marker.
 18. **D2 — State file consistency:** If `adlc-state.md` is accessible, verify the workspace reflects its declared extensions, containers, and technology decisions.
 19. **D3 — Marker file integrity:** Verify `rules/workspace-rules.md` exists and contains the architecture identity section (system name, tech stack summary, constraint summary) that AI-GCE uses as its detection marker.
 

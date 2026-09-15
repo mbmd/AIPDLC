@@ -1,6 +1,6 @@
-# Lifecycle of a Steering File
+# Lifecycle of a Rule File
 
-**Purpose:** Traces the complete lifecycle of a steering file from generation through customization, reconciliation, and eventual obsolescence — every state it passes through and who triggers each transition.
+**Purpose:** Traces the complete lifecycle of a rule file from generation through customization, reconciliation, and eventual obsolescence — every state it passes through and who triggers each transition.
 
 ---
 
@@ -12,16 +12,31 @@ GENERATED ──→ ACTIVE ──→ CUSTOMIZED ──→ ┬── RECONCILED �
                                           └── OBSOLETE ──→ FLAGGED ──→ REMOVED
 ```
 
+```mermaid
+stateDiagram-v2
+    [*] --> Generated
+    Generated --> Active
+    Active --> Customized: team adds a custom block
+    Customized --> Reconciled: architecture changes,<br/>AI-DWG Mode 2 runs
+    Customized --> ManuallyEdited: developer edits the<br/>generated section directly
+    Customized --> Obsolete: architecture no longer<br/>justifies this file
+    Reconciled --> Active: generated content updated,<br/>customs preserved
+    ManuallyEdited --> Reconciled: next re-derivation<br/>overwrites the edit
+    Obsolete --> Flagged: AI-DWG flags for<br/>human review
+    Flagged --> Removed: human confirms removal
+    Removed --> [*]
+```
+
 ---
 
 ## States
 
 ### 1. Generated (Creation)
 
-**Trigger:** AI-DWG (Workspace Generator) runs (Mode 1 or Mode 3) and produces steering files from the Architecture Package.
+**Trigger:** AI-DWG (Workspace Generator) runs (Mode 1 or Mode 3) and produces rule files from the Architecture Package.
 
 **What happens:**
-- File created in `.kiro/steering/`
+- File created in `rules/`
 - Front-matter set: `generatedBy`, `source`, `generatedOn`, `ownership`
 - Content derived from specific AP artifact(s)
 - Conditional generation evaluated (file only created if trigger met)
@@ -95,18 +110,18 @@ GENERATED ──→ ACTIVE ──→ CUSTOMIZED ──→ ┬── RECONCILED �
 **Trigger:** Human confirms removal after flagging.
 
 **What happens:**
-- File deleted from `.kiro/steering/`
+- File deleted from `rules/`
 - AI-GCE re-derivation runs → rules derived from this file become `deprecated`
 - Hooks referencing this file stop firing
-- Compliance log entry: steering file removed
+- Compliance log entry: rule file removed
 
 **Cascade:** Removal triggers downstream re-derivation (rules become orphaned → flagged → removed).
 
 ---
 
-## Conditional Steering Files (Special Case)
+## Conditional Rule Files (Special Case)
 
-Some steering files have a conditional lifecycle:
+Some rule files have a conditional lifecycle:
 
 ```
 TRIGGER NOT MET → file never created (doesn't exist)
@@ -118,6 +133,13 @@ TRIGGER MET → file generated (enters lifecycle at "Generated")
 TRIGGER REMOVED → file flagged obsolete
 ```
 
+```mermaid
+stateDiagram-v2
+    [*] --> NotCreated: trigger not met
+    NotCreated --> Generated: architecture changes,<br/>trigger now met
+    Generated --> Obsolete: architecture changes again,<br/>trigger no longer met
+```
+
 **Examples:**
 - `multi-tenancy.md`: exists only if AP contains tenancy architecture
 - `resilience-standards.md`: exists only if ≥3 integrations or Resilience extension
@@ -127,7 +149,7 @@ TRIGGER REMOVED → file flagged obsolete
 
 ## Typical Lifecycle Durations
 
-| Steering File | Typical Lifecycle |
+| Rule File | Typical Lifecycle |
 |--------------|-------------------|
 | `workspace-rules.md` | Generated → Customized → Reconciled (many times) → never obsolete |
 | `tech-stack.md` | Generated → Active → Reconciled (on tech changes) → rarely obsolete |
@@ -140,11 +162,11 @@ TRIGGER REMOVED → file flagged obsolete
 
 | Document | Location |
 |----------|----------|
-| How Steering File Loading Works | `knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md` |
-| Anatomy of a Steering File | `knowledge_docs/ANATOMY_OF_A_STEERING_FILE.md` |
-| Pattern: Custom Preservation | `knowledge_docs/PATTERN_CUSTOM_PRESERVATION.md` |
-| Pattern: Conditional Generation | `knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md` |
-| Pattern: Non-Destructive Reconciliation | `knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md` |
-| When to Customize vs Use Steering | `knowledge_docs/WHEN_TO_CUSTOMIZE_VS_USE_STEERING.md` |
+| How Rule File Loading Works | [`knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md`](HOW_STEERING_FILE_LOADING_WORKS.md) |
+| Anatomy of a Rule File | [`knowledge_docs/ANATOMY_OF_A_STEERING_FILE.md`](ANATOMY_OF_A_STEERING_FILE.md) |
+| Pattern: Custom Preservation | [`knowledge_docs/PATTERN_CUSTOM_PRESERVATION.md`](PATTERN_CUSTOM_PRESERVATION.md) |
+| Pattern: Conditional Generation | [`knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md`](PATTERN_CONDITIONAL_GENERATION.md) |
+| Pattern: Non-Destructive Reconciliation | [`knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md`](PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md) |
+| When to Customize vs Use Steering | [`knowledge_docs/WHEN_TO_CUSTOMIZE_VS_USE_STEERING.md`](WHEN_TO_CUSTOMIZE_VS_USE_STEERING.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

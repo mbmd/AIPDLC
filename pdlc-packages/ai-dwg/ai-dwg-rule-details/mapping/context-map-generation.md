@@ -158,7 +158,7 @@ projectId: "{project-id}"
 ---
 generatedBy: AI-DWG
 generatedVersion: "{version}"
-source: "workspace-set-manifest.yaml + team-context-registry.md (derived)"
+source: "workspace-set-manifest.yaml + context-registry.md (derived)"
 generatedOn: "{generation-date}"
 ownership: generated
 projectId: "{project-id}"

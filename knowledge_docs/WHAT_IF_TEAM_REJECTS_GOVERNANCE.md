@@ -28,6 +28,18 @@ Before reacting, identify the root cause:
 | **One vocal objector** | Most team is fine, one person is loudly resistant | Address individually, not systemically |
 | **Legitimate blocker** | A rule genuinely prevents valid work patterns | Fix the rule — the team is right |
 
+```mermaid
+flowchart TD
+    Reject["Team rejects governance"] --> Cause{"Root cause?"}
+    Cause -->|"too much, too fast"| A["Roll back a tier,<br/>reintroduce gradually"]
+    Cause -->|"rules don't match reality"| B["Tune or disable<br/>those specific rules"]
+    Cause -->|"no explanation given"| C["Share COMPLIANCE_README.md,<br/>explain value"]
+    Cause -->|"wrong tier for maturity"| D["Drop to appropriate tier"]
+    Cause -->|"cultural mismatch"| E["Demonstrate value with metrics"]
+    Cause -->|"one vocal objector"| F["Address individually"]
+    Cause -->|"legitimate blocker"| G["Fix the rule: team is right"]
+```
+
 ---
 
 ## Recovery Playbook
@@ -81,6 +93,14 @@ The worst response is removing all governance. That teaches the team: "complain 
 - Let the team participate: "Which rule should we add next?"
 - Show trend: compliance score improving = team getting better, not governance getting heavier
 
+```mermaid
+flowchart TD
+    S1["Step 1: Don't panic,<br/>don't remove everything"] --> S2["Step 2: Acknowledge and diagnose<br/>Day 1"]
+    S2 --> S3["Step 3: Categorize complaints<br/>Day 2-3"]
+    S3 --> S4["Step 4: Take concrete action<br/>Week 1"]
+    S4 --> S5["Step 5: Rebuild trust<br/>Weeks 2-4"]
+```
+
 ---
 
 ## What NOT to Do
@@ -124,9 +144,9 @@ The worst response is removing all governance. That teaches the team: "complain 
 
 | Document | Location |
 |----------|----------|
-| How to Scale Governance as Project Matures | `knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| Why Progressive Governance Matters | `knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
+| How to Scale Governance as Project Matures | [`knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md`](HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| Why Progressive Governance Matters | [`knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md`](WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

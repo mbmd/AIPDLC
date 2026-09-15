@@ -44,6 +44,13 @@ maturityFactor:  New 0.7  ·  Practiced 0.85  ·  Expert 1.0
 
 > The authoritative, tunable default table (and the full rules) live in the AI-POLC rule `strategy/delivery-method-timing.md`. Owners adjust the numbers in their installed copy to match their own observed velocity — the numbers shipped are illustrative starting points, never fixed truth. Named tools (including any external build lifecycle) are examples of a *profile*, not a ranking or an endorsement.
 
+```mermaid
+flowchart LR
+    Tool["Tool x work-class table<br/>(raw_gain)"] --> Formula["effective_multiplier =<br/>1 + (raw_gain - 1) × maturityFactor"]
+    Maturity["maturityFactor:<br/>New 0.7 · Practiced 0.85 · Expert 1.0"] --> Formula
+    Formula --> Blend["Blended project multiplier:<br/>weighted average across the<br/>generic/standard/complex mix"]
+```
+
 ---
 
 ## Where the Work-Complexity Class Comes From
@@ -57,6 +64,13 @@ Each epic is placed in a work-complexity class without asking the user a new que
 
 The architecture package's **Effort Band** (S/M/L/XL) separately sizes the work (S=3 · M=5 · L=8 · XL=13 story points), while the risk flag picks the acceleration column. This reuses signals the chain already produces rather than inventing a parallel estimate.
 
+```mermaid
+flowchart TD
+    Epic["Epic needs a work-complexity class"] --> Check1{"AI-ADLC present?"}
+    Check1 -->|"yes"| ADLC["Use the per-epic Technical Risk flag:<br/>low -> Generic, med -> Standard, high -> Complex"]
+    Check1 -->|"no"| Fallback["Fallback: AI-POLC domain classification<br/>Generic/Platform -> Generic,<br/>Supporting -> Standard, Core -> Complex"]
+```
+
 ---
 
 ## How It Flows Through the Lifecycle
@@ -68,6 +82,14 @@ The architecture package's **Effort Band** (S/M/L/XL) separately sizes the work 
 | **Release slicing (Stage 7)** | Compute the multipliers and per-team velocity; write the `## Velocity Model` and render dual-track release, capacity, and (optionally) roadmap-date figures. |
 | **Acceptance & feedback (Stage 15)** | Reconcile the planned velocity against the actuals reported by the build engine; re-derive if they diverge. |
 | **Any change** | Changing the method, tool, or maturity re-derives every timing artifact through one unified cascade. |
+
+```mermaid
+flowchart TD
+    S1["Intake, Stage 1:<br/>capture delivery method + tool + maturity<br/>(manual is the default)"] --> S5["Epic decomposition, Stage 5:<br/>each epic gets its work-complexity class"]
+    S5 --> S7["Release slicing, Stage 7:<br/>compute multipliers + velocity,<br/>render dual-track figures"]
+    S7 --> S15["Acceptance & feedback, Stage 15:<br/>reconcile planned vs actual velocity,<br/>re-derive if they diverge"]
+    Change["Any change to method, tool, or maturity"] -.->|"re-derives"| S7
+```
 
 The captured profile lives in the product state's `## Velocity Model` section, which is the single source both the capacity-planning view and the dual-calc figures read.
 

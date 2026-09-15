@@ -64,7 +64,7 @@ If you missed `SDC__` for multiple sessions:
 1. **Spec-before-code:** Are there specification documents for work currently in progress? (Checks for user stories, design docs, or task specs before implementation files)
 2. **Session sizing:** Is the current task appropriately scoped? (Not too large for a single session, not too vague)
 3. **Correction escalation:** If previous sessions had corrections, was the escalation protocol followed? (point → pattern → design → restart)
-4. **Context front-loading:** Were relevant steering files, architecture docs, and prior session notes loaded before starting?
+4. **Context front-loading:** Were relevant rule files, architecture docs, and prior session notes loaded before starting?
 5. **Q&A completeness:** Were ambiguous requirements clarified before implementation began?
 6. **Continuity mechanisms:** Is session state being preserved for handoff? (session notes, state files, open items logged)
 

@@ -40,6 +40,19 @@ When you activate AI-UXD (type `_UXD_` (activate UX Design) or say *"Using AI-UX
 
 In **chain mode**, AI-UXD detects predecessor markers automatically — `pilc-state.md` for project context and `adlc-state.md` for technical constraints. You don't point it at files; it finds them. In **standalone mode**, you describe the product and users in conversation. Either way, you reach the same UXP.
 
+```mermaid
+flowchart TD
+    Start["Activate AI-UXD"] --> Mode{"What do you have?"}
+    Mode -->|"PIP + Architecture Package"| A["[A] Full chain:<br/>reads markers, fewest questions"]
+    Mode -->|"PIP only"| B["[B] Initiation-enriched:<br/>reads scope, asks architecture-relevant questions"]
+    Mode -->|"Product/brand brief"| C["[C] Standalone:<br/>full questionnaire"]
+    Mode -->|"Existing design system"| D["[D] Brownfield:<br/>audits, finds gaps, governs incrementally"]
+    A --> UXP["Same UXP either way"]
+    B --> UXP
+    C --> UXP
+    D --> UXP
+```
+
 ---
 
 ## The Process (16 Stages, 5 Phases)
@@ -92,6 +105,30 @@ In **chain mode**, AI-UXD detects predecessor markers automatically — `pilc-st
 | 14. AI-POLC Handoff | Package personas + journeys to match AI-POLC's consumer contract | Confirm handoff is complete |
 | 15. AI-DWG / AI-GCE Handoff | Package design system + tokens + components (DWG); accessibility baseline (GCE) | Confirm handoff packages complete |
 | 16. Package Assembly & UXP README | Assemble UXP, generate `UXP_README.md`, install governance agent | Final approval — UXP ready |
+
+```mermaid
+flowchart TD
+    subgraph P1["Phase 1: Discover"]
+        S1["1. Workspace Detection"] --> S2["2. Research Planning & Synthesis"] --> S3["3. Persona Definition"]
+    end
+    G1{{"Gate: personas approved"}}
+    subgraph P2["Phase 2: Define"]
+        S4["4. Journey Mapping"] --> S5["5. Information Architecture"] --> S6["6. User Flow Design"]
+    end
+    G2{{"Gate: flows approved"}}
+    subgraph P3["Phase 3: Design"]
+        S7["7. Wireframe & Screen Inventory"] --> S8["8. Design System Foundation"] --> S9["9. Component Library"] --> S10["10. Multi-Brand Theming"]
+    end
+    G3{{"Gate: component library approved"}}
+    subgraph P4["Phase 4: Validate"]
+        S11["11. Accessibility Baseline"] --> S12["12. Usability Validation Plan"] --> S13["13. Design QA Framework"]
+    end
+    G4{{"Gate: QA framework approved"}}
+    subgraph P5["Phase 5: Assemble"]
+        S14["14. AI-POLC Handoff"] --> S15["15. AI-DWG / AI-GCE Handoff"] --> S16["16. Package Assembly & UXP README"]
+    end
+    P1 --> G1 --> P2 --> G2 --> P3 --> G3 --> P4 --> G4 --> P5
+```
 
 ---
 
@@ -225,6 +262,14 @@ Your UXP feeds the next packages in the chain:
 | **AI-GCE** | Accessibility baseline → derives `accessibility-compliance` enforcement rule |
 | **AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle)** | (runtime) sends usability/accessibility feedback back to AI-UXD for design iteration |
 
+```mermaid
+flowchart LR
+    UXP["UX Design Package<br/>uxd-state.md"] --> POLC["AI-POLC: personas + journeys<br/>-> backlog prioritization"]
+    UXP --> DWG["AI-DWG: design system, tokens,<br/>component inventory"]
+    UXP --> GCE["AI-GCE: accessibility baseline<br/>-> compliance rule"]
+    DLC["AI-DLC (runtime)"] -.->|"usability/accessibility feedback"| UXD2["AI-UXD"]
+```
+
 The handoff is automatic — successor packages detect `uxd-state.md` and read what they need. The `ux-consistency-agent` (`UXC__`) installed at Stage 16 lets you re-validate the UXP's traceability and consistency on demand at any time.
 
 ---
@@ -233,11 +278,11 @@ The handoff is automatic — successor packages detect `uxd-state.md` and read w
 
 | Document | Location |
 |----------|----------|
-| How the UX Design Lifecycle Works | `knowledge_docs/HOW_UX_DESIGN_LIFECYCLE_WORKS.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| How to Manage Product Backlog | `knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
+| How the UX Design Lifecycle Works | [`knowledge_docs/HOW_UX_DESIGN_LIFECYCLE_WORKS.md`](HOW_UX_DESIGN_LIFECYCLE_WORKS.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| How to Manage Product Backlog | [`knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md`](HOW_TO_MANAGE_PRODUCT_BACKLOG.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
 
 *Knowledge Document | Created: 2026-06-13 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

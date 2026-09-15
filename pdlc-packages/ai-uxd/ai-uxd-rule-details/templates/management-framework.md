@@ -52,12 +52,12 @@ Defines how AI-UXD contributes to the **shared governance spine** — the consol
    → CREATE management_framework/ at the project root ({project_root}/management_framework/).
    → Generate the index file (MANAGEMENT_FRAMEWORK.md) using the standard template.
    → Generate the 4 registers from the schemas below.
-   → This package operates exactly as standalone (/).
+   → This package operates exactly as standalone.
 ```
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `UXD-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 

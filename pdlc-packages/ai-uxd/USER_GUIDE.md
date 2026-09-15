@@ -28,7 +28,7 @@ AI-UXD is an injectable UX design lifecycle that guides you from user research t
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Start a session** — Say: *"Using AI-UXD, design the UX for this product"*
 3. **Provide context** — A PIP, Architecture Package, or verbal description of the product
 4. **Approve at gates** — Every stage produces deliverables requiring your sign-off

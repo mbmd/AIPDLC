@@ -9,6 +9,52 @@ The Mode 3 entry (purpose + trigger) lives in `core-engine.md` (the always-loade
 
 ---
 
+## Wedge Entry (design item L5) — No AI-DWG Workspace Required
+
+**This is the one AI-GCE entry point that does not require a real AI-DWG workspace.** Every other mode (1, 2, 3 above, 4) reads a workspace AI-DWG already generated. The wedge exists so a CTO — or anyone else — can point AI-GCE at a raw repository with **no PDLC design of any kind** and get a real answer in minutes, not after running the full AI-PILC → AI-ADLC → AI-DWG chain first.
+
+**Trigger:** no `.governance/`, no `rules/workspace-rules.md`, no Architecture Package reachable anywhere, AND the user points AI-GCE directly at a repository ("scan this repo," "what would governance find here," "show me drift with no design yet").
+
+### Bootstrap Steps
+
+1. **Compute the candidates.** Follow AI-DWG's `mapping/context-candidates.md` directly against the repository — the four evidence signals (folder/import-graph clustering, git co-change, CODEOWNERS, schema-write footprint), producing `context-candidates.yaml` under `{repositoryPath}/.governance-candidate/` (never `.governance/` — that path is reserved for a real, installed compliance layer). Skip this step if the file already exists from an earlier run against this same repository state.
+2. **Compute the candidate baseline.** Follow AI-DWG's `baseline/baseline-generation.md` §Candidate Baseline Variant directly, producing `{repositoryPath}/.governance-candidate/baselines/v1/baseline-manifest.yaml` (`provenance: inferred-from-code` on every element, `locked: false` throughout). Skip if it already exists and the repository state (commit) hasn't changed.
+3. **Proceed with Mode 3 as below**, but reading the candidate baseline (from `.governance-candidate/`) instead of a designed one, and running STEP 2 in its **candidate variant** (see below) rather than the standard rule-category scan — there are no derived rule categories to scan against yet, since no AI-DWG workspace ever ran.
+4. **Disclose the wedge nature loudly**, at every output surface: the baseline summary, the acknowledge-debt report, and the final output banner all state plainly that this is a **code-inferred candidate**, not an installed compliance layer, and name the next step (run the full chain, or at minimum AI-ADLC Stage 5, to make it real).
+
+### STEP 2 (Candidate Variant): Baseline Scan Against Candidate Contexts
+
+Instead of scanning code against rule categories that don't exist yet (no AP means no derived naming/API/security rules), run AI-GCE's drift-detection machinery (`drift/drift-detection-engine.md` + `drift/element-comparators.md`) against the candidate baseline's `component-boundary` (and, where present, `data-model`) elements — the same comparators a real drift scan would use, just against a code-inferred baseline instead of a designed one. Group findings **by candidate context**, not by rule category — this is the framing that makes the wedge report land: not "12 naming issues," but "your `payments` context imports 6 times from inside `orders/internal/` — a boundary neither of you asked for."
+
+Every finding is **ADVISORY only**, unconditionally — see `drift/element-comparators.md` §Extensibility. A candidate baseline can never produce a BLOCK-severity finding; there is nothing yet for it to block.
+
+### Wedge Output (replaces the normal STEP 8 banner for this path)
+
+```
+🔍 AI-GCE WEDGE SCAN — CANDIDATE COMPLIANCE READ (no PDLC design present)
+
+📦 Repository: {repositoryPath}
+⚠️  This is a CODE-INFERRED CANDIDATE, not an installed compliance layer.
+    Nothing here is enforced. Nothing here blocks anything. Confirm it to make it real.
+
+📊 Candidate contexts found: {n} ({p} boundary question(s) flagged — see context-candidates.yaml)
+
+📋 Findings by candidate context:
+   • {candidateName}: {n} boundary violation(s) — {one-line evidence}
+   • ...
+
+🔗 To make this real:
+   1. Run AI-ADLC Stage 5 (Container Design) against this repository to confirm the
+      candidate contexts into a real `context-registry.md`
+   2. Run AI-DWG to generate a full development workspace from the confirmed architecture
+   3. Re-run AI-GCE against that workspace for an installed, enforced compliance layer
+
+This wedge scan produced NO files under `.governance/` — only `.governance-candidate/`,
+which nothing else in the chain reads as authoritative.
+```
+
+---
+
 ## What Brownfield Means for Compliance
 
 When a workspace has `brownfield-patterns.md` in its steering, it signals:
@@ -36,7 +82,7 @@ When a workspace has `brownfield-patterns.md` in its steering, it signals:
 ```
 STEP 1: READ WORKSPACE + BROWNFIELD SIGNALS
 ─────────────────────────────────────────────
-Read all steering files (same as Mode 1 STEP 1)
+Read all rule files (same as Mode 1 STEP 1)
 ADDITIONALLY read:
 • brownfield-patterns.md → understand characterization test requirements,
   strangler-fig boundaries, legacy API compatibility rules, data migration guardrails
@@ -50,6 +96,10 @@ From brownfield-patterns.md, determine:
 
 STEP 2: RUN BASELINE SCAN
 ────────────────────────────
+(This is the STANDARD variant — a real AI-DWG workspace and its derived rule categories
+exist. For the Wedge Entry path, no such workspace exists yet — use the Candidate Variant
+of this step, described in §Wedge Entry above, instead.)
+
 Perform a non-blocking catalog of current state:
 For each rule category (that would be generated in Mode 1):
 • Scan existing code patterns for rule violations

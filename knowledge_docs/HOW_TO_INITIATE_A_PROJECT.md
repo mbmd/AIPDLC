@@ -70,6 +70,30 @@ Project managers, product owners, or team leads who have a new initiative and ne
 
 **Gate:** Charter approval = project is formally initiated. PIP is complete.
 
+**The full 13-stage, 4-phase flow:**
+
+```mermaid
+flowchart TD
+    subgraph P1["Phase 1: Inception"]
+        S1["1. Workspace Detection"] --> S2["2. Source Ingestion"] --> S3["3. Requirement Structuring"]
+    end
+    G1{{"Gate: requirements correctly captured?"}}
+    subgraph P2["Phase 2: Assessment"]
+        S4["4. Feasibility Analysis"] --> S5["5. Stakeholder Analysis"] --> S6["6. Risk Assessment"]
+    end
+    G2{{"Gate: feasibility + risk register approved?"}}
+    subgraph P3["Phase 3: Planning"]
+        S7["7. Delivery Approach"] --> S8["8. Resource Planning"] --> S9["9. Budget Estimation"] --> S10["10. Quality Planning"]
+    end
+    G3{{"Gate: delivery approach + resource/budget plan approved?"}}
+    subgraph P4["Phase 4: Definition"]
+        S11["11. Scope Definition"] --> S12["12. Project Charter"] --> S13["13. Governance Setup"]
+    end
+    G4{{"Gate: charter approved — PIP complete"}}
+
+    P1 --> G1 --> P2 --> G2 --> P3 --> G3 --> P4 --> G4
+```
+
 ---
 
 ## Choosing Your Depth Level
@@ -98,6 +122,15 @@ AI-PILC handles whatever you have:
 | **Brownfield** | "We're extending system X" | Focuses on delta requirements, existing constraints, extend-vs-replace decisions |
 
 You don't format your input — AI-PILC meets you where you are.
+
+```mermaid
+flowchart LR
+    A["Structured document<br/>(requirements doc, PRD, brief)"] --> Intake["AI-PILC adaptive intake"]
+    B["Raw / verbal<br/>(meeting notes, email, description)"] --> Intake
+    C["Approved Idea Brief<br/>(AI-ILC)"] --> Intake
+    D["Brownfield context<br/>('we're extending system X')"] --> Intake
+    Intake --> Out["Structured requirements<br/>(Stage 3)"]
+```
 
 ---
 
@@ -159,16 +192,24 @@ Your PIP feeds the next packages in the chain:
 
 The handoff is automatic — successor packages detect `pilc-state.md` and read what they need.
 
+```mermaid
+flowchart LR
+    PIP["Project Initiation Package<br/>(pilc-state.md)"] --> ADLC["AI-ADLC:<br/>requirements, constraints,<br/>charter objectives, risk register, depth"]
+    PIP --> POLC["AI-POLC:<br/>requirements, stakeholder register,<br/>scope statement"]
+    PIP --> UXD["AI-UXD:<br/>requirements, stakeholder register<br/>(for personas), scope"]
+    PIP --> PPM["AI-PPM:<br/>charter, budget, timeline<br/>(portfolio roll-up)"]
+```
+
 ---
 
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| How PILC Workflow Engine Works | `knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| Why Project Initiation Matters | `knowledge_docs/WHY_PROJECT_INITIATION_MATTERS.md` |
+| How PILC Workflow Engine Works | [`knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md`](HOW_PILC_WORKFLOW_ENGINE_WORKS.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| Why Project Initiation Matters | [`knowledge_docs/WHY_PROJECT_INITIATION_MATTERS.md`](WHY_PROJECT_INITIATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

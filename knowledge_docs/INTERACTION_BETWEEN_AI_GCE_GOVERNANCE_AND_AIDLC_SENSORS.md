@@ -46,6 +46,16 @@ An AI-DLC sensor has two ways of firing:
 - The **only** thing that blocks a *phase transition* is an AI-DLC gate-fired sensor.
 - These are different granularities guarding different risks. They do not overlap, and neither makes the other redundant.
 
+```mermaid
+flowchart TD
+    Write["A file is about to be written"] --> Secret{"Secrets/PII check,<br/>opt-in blocking configured?"}
+    Secret -->|"yes, platform supports it"| Block["Blocks the write<br/>before it lands"]
+    Secret -->|"no"| Report["Write lands; AI-GCE / sensor<br/>reports pass/fail/warn"]
+    Report --> Gate{"Sensor is gate-fired<br/>at a phase transition?"}
+    Gate -->|"yes, and it fails"| BlockPhase["Blocks the phase transition<br/>not the individual write"]
+    Gate -->|"no"| Proceed["Work proceeds; you correct<br/>on the next turn"]
+```
+
 ---
 
 ## What Maps Where — AI-GCE's Rules Inside an AI-DLC Workspace
@@ -56,11 +66,18 @@ When AI-DWG generates an AI-DLC workspace, AI-GCE's governance does not disappea
 - **About half** become **behavioural rules** in AI-DLC's own `memory/` files — the constraints an AI-DLC agent reads before it works.
 - **About one fifth** have **no AI-DLC equivalent at all** and remain AI-GCE-exclusive value running alongside.
 
+```mermaid
+flowchart TD
+    Rules["AI-GCE's rules"] --> Sensors["~1/3: become AI-DLC sensor manifests<br/>deterministic, file-content checks"]
+    Rules --> Behavioral["~1/2: become AI-DLC behavioural rules<br/>in memory/ files"]
+    Rules --> Exclusive["~1/5: no AI-DLC equivalent,<br/>remain AI-GCE-exclusive"]
+```
+
 ### Rules that become AI-DLC sensors (deterministic, file-content checks)
 
 | AI-GCE rule area | Becomes an AI-DLC sensor because… |
 |------------------|-----------------------------------|
-| Security patterns (e.g. no hardcoded secrets, auth present) | These are pattern-matchable in file content |
+| Security patterns (no hardcoded secrets, auth present, injection patterns) | These are pattern-matchable in file content |
 | Architecture conformance (import direction, forbidden dependencies) | Layer and dependency rules can be checked deterministically |
 | Naming conventions | File/class/method naming is a regex check |
 | Test-coverage threshold | Coverage above a threshold is a numeric check *(owned by AI-TGE, not AI-GCE)* |
@@ -107,7 +124,7 @@ When AI-DWG generates an AI-DLC workspace, AI-GCE's governance does not disappea
 | **Learning-loop integration** — a correction at a gate can become a new sensor automatically | AI-GCE re-derives from steering; it doesn't turn a single correction into a permanent new check on its own |
 | **Per-stage binding** — fine-grained control over which check fires on which AI-DLC stage | AI-GCE checks fire by file pattern or event, not by AI-DLC workflow stage |
 | **Start-up validation** — an unknown sensor id makes the workflow fail to start | An AI-GCE hook can fail silently if misconfigured |
-| **Upgrade-safety** — project-tier sensors survive AI-DLC framework upgrades automatically | AI-GCE re-derivation can overwrite non-custom content |
+| ⚠️ **Upgrade-safety — corrected 2026-09-14.** PDLC sensors are **plugin-delivered**, and engine replacement restores the stock stage graph, so they do **NOT** survive an AI-DLC framework upgrade automatically: `aidlc plugin sync` MUST be re-run after **every** upgrade or the sensors silently revert to unbound. *(This row previously claimed project-tier sensors survive automatically — true of the retired project-tier emission model, false of the plugin model that replaced it.)* | AI-GCE re-derivation can overwrite non-custom content |
 | **Native inline feedback** — sensor results appear directly in AI-DLC's own flow and audit trail | AI-GCE runs as a companion layer beside AI-DLC, not inside its stage output |
 
 ---
@@ -135,6 +152,16 @@ One practical note that prevents a common mix-up: what enforcement mechanisms ar
 
 Sensors are available whenever the build method is AI-DLC, on any harness. Hooks are available whenever the harness supports them, regardless of build method. So a workspace on a hook-capable harness *and* using AI-DLC gets **both** hooks and sensors; a workspace on a harness with no hook support but using AI-DLC still gets sensors (they are portable), and so on. The two axes are orthogonal — read them separately.
 
+```mermaid
+flowchart TD
+    Harness["Axis 1: Harness<br/>platformTargets in manifest"] --> Hooks{"Harness supports hooks?"}
+    Hooks -->|"yes"| HooksAvail["Hooks available"]
+    Hooks -->|"no"| NoHooks["No hooks"]
+    BuildMethod["Axis 2: Build method<br/>buildProfile in manifest"] --> Sensors2{"buildProfile: aidlc?"}
+    Sensors2 -->|"yes"| SensorsAvail["AI-DLC sensors available<br/>portable across harnesses"]
+    Sensors2 -->|"no"| NoSensors["No sensors"]
+```
+
 ---
 
 ## Related Documents
@@ -143,7 +170,7 @@ Sensors are available whenever the build method is AI-DLC, on any harness. Hooks
 |----------|--------------|
 | [`INTERACTION_BETWEEN_THE_PDLC_CHAIN_AND_AIDLC.md`](INTERACTION_BETWEEN_THE_PDLC_CHAIN_AND_AIDLC.md) | The broader picture — how the whole PDLC chain feeds AI-DLC, where AI-DWG sources each piece, and how AI-GCE and AI-TGE run alongside AI-DLC |
 | [`HOW_AIDLC_V2_SUPPORT_WORKS.md`](HOW_AIDLC_V2_SUPPORT_WORKS.md) | The mechanics of the AI-DLC v2 build method — the `aidlc/` tree, sensor manifests, and the `buildProfile` switch |
-| [`HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) | How AI-GCE derives its rules, hooks, and agents from workspace steering |
+| [`HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) | How AI-GCE derives its rules, hooks, and agents from workspace rules |
 | [`HOW_GCE_COMPLIANCE_AUDIT_WORKS.md`](HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) | How AI-GCE runs audits, scores compliance, and tracks violations |
 | [`HOW_HOOK_GENERATION_WORKS.md`](HOW_HOOK_GENERATION_WORKS.md) | How AI-GCE turns rules into hooks, including the debounce classes |
 | [`HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) | The progressive-tier model that is AI-GCE-exclusive |

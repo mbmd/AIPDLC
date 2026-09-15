@@ -9,7 +9,7 @@ ownership: generated
 
 # Agent Derivation Logic — Process & Audit Agents from Steering
 
-**Purpose:** Derive and generate process/audit agents from workspace steering files. This is the agent-generation counterpart to `hooks-from-steering.md`. While hooks handle automatic, real-time enforcement, agents handle milestone-based governance that requires human-triggered invocation.
+**Purpose:** Derive and generate process/audit agents from workspace rule files. This is the agent-generation counterpart to `hooks-from-steering.md`. While hooks handle automatic, real-time enforcement, agents handle milestone-based governance that requires human-triggered invocation.
 
 **Design Principle:** "Can the user trigger this themselves with a keyword instead of it firing automatically?" If yes → agent, not hook. Process governance checks are milestone-based — only the user knows when a sprint boundary, a review, or a release is happening.
 
@@ -26,13 +26,13 @@ ownership: generated
 
 ### What This Generator Reads
 
-| Steering File | Agent(s) Derived | Trigger | Content Extracted |
+| Rule File | Agent(s) Derived | Trigger | Content Extracted |
 |---------------|-----------------|---------|-------------------|
 | `session-governance.md` | `session-discipline-agent` | `SDC__` | Session methodology rules, correction escalation, context protocol |
 | `project-governance.md` | `sprint-governance-agent`, `change-management-agent` | `SGV__`, `CMG__` | Sprint cadence, gate criteria, release governance |
 | `git-workflow.md` + `role-isolation.md` | `code-review-agent` | `CRV__` | Review requirements, trust spectrum, role separation |
 | `TEAM_AGREEMENTS.md` | `code-review-agent`, `sprint-governance-agent` | `CRV__`, `SGV__` | Team-specific agreements on review, sprint ceremonies |
-| Self-derived (all `rules/`) | `steering-quality-agent` | `SQC__` | Meta-governance (checks the steering files themselves) |
+| Self-derived (all `rules/`) | `steering-quality-agent` | `SQC__` | Meta-governance (checks the rule files themselves) |
 | `DEFINITION_OF_DONE.md` | `dod-gate-agent` | `DOD__` | DoD checklist items, acceptance criteria patterns |
 | `testing-strategy.md` | `dod-gate-agent` | Test evidence requirements |
 
@@ -61,7 +61,7 @@ ELSE
    (Review governance is universal for teams ≥ 2)
 
 FOR steering-quality-agent:
-   → ALWAYS generate (Tier 2) — it checks the steering files themselves
+   → ALWAYS generate (Tier 2) — it checks the rule files themselves
 
 IF project-governance.md EXISTS AND mentions "release" or "deployment" or "go-live"
    → Generate change-management-agent (Tier 3)
@@ -92,14 +92,14 @@ Replace `{placeholder}` values with project-specific content:
 | `{project_name}` | From `PROJECT_INSTRUCTIONS.md` or workspace root folder name |
 
 **For steering-enriched content:**
-- Extract SPECIFIC rules, criteria, and thresholds from the steering file
+- Extract SPECIFIC rules, criteria, and thresholds from the rule file
 - Replace generic check descriptions with project-specific ones
 - Add project-specific DoD items, review requirements, sprint expectations
 
 ### Step 4: Install Agents
 
 ```
-Install to:.governance/agents/{agent-name}.md
+Install to: .governance/agents/{agent-name}.md
 ```
 
 Rules:
@@ -118,7 +118,7 @@ Populate with:
 - Actual rule IDs from generated rules
 
 ```
-Install to:.governance/AGENT-GUIDE.md
+Install to: .governance/AGENT-GUIDE.md
 ```
 
 ### Step 6: Generate AGENT_REGISTRY.md
@@ -132,7 +132,7 @@ Populate with:
 - Preserve `<!-- custom -->` section from existing registry (if re-deriving)
 
 ```
-Install to:.governance/AGENT_REGISTRY.md
+Install to: .governance/AGENT_REGISTRY.md
 ```
 
 ### Step 7: Register Shortcuts in Workspace Rules
@@ -157,7 +157,7 @@ This avoids needing to re-edit workspace-rules on every tier upgrade.
 
 ## Re-Derivation Behavior (Mode 2)
 
-When steering files change and AI-GCE re-derives:
+When rule files change and AI-GCE re-derives:
 
 1. **Read existing agents** — check front-matter for `ownership`
 2. **If `ownership: generated`** — safe to overwrite with updated derivation

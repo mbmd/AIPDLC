@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives naming convention rules (NC-*) from `naming-conventions.md`. 100% steering-derived — naming is entirely project-specific based on technology and team decisions.
+Derives naming convention rules (NC-*) from `naming-conventions.md`. 100% rules-derived — naming is entirely project-specific based on technology and team decisions.
 
 ---
 

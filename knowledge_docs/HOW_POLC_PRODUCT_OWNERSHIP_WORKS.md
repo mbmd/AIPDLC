@@ -33,6 +33,14 @@ PRODUCT BACKLOG PACKAGE (PBP)
 └── polc-state.md (marker)
 ```
 
+```mermaid
+flowchart LR
+    Input["PIP, AI-PILC + AP, AI-ADLC"] --> Lifecycle["AI-POLC LIFECYCLE<br/>VISION -> DISCOVERY -> DECOMPOSITION -><br/>PRIORITIZATION -> RELEASE"]
+    Lifecycle --> PBP["Product Backlog Package (PBP)"]
+    PBP --> DWG["AI-DWG (workspace enrichment)"]
+    PBP --> DLC["AI-DLC (implementation)"]
+```
+
 ---
 
 ## Identity and Scope
@@ -96,6 +104,12 @@ AI-DWG reads the PBP to enrich workspace generation:
 During delivery, AI-POLC and AI-DLC exchange continuously:
 - **POLC → DLC:** Stories with acceptance criteria, priority order, DoR compliance
 - **DLC → POLC:** Implementation feedback (stories that need splitting, discovered complexity, technical debt)
+
+```mermaid
+flowchart LR
+    POLC["AI-POLC"] -->|"stories + acceptance criteria,<br/>priority order, DoR compliance"| DLC["AI-DLC"]
+    DLC -->|"implementation feedback:<br/>splitting needs, discovered complexity,<br/>technical debt"| POLC
+```
 
 This is the only bidirectional flow in the family — both packages read from and write to each other throughout delivery.
 
@@ -167,14 +181,48 @@ Stories that don't pass DoR are sent back to refinement — they don't enter AI-
 
 ---
 
+## The Outcome Loop: Every Epic Carries a Bet
+
+An epic that passes AI-POLC's quality gate has always needed acceptance criteria — a testable definition of "built correctly." It has not always needed a stated answer to a different, harder question: "built correctly, but was it actually the right thing to build?" A feature can meet every acceptance criterion and still fail the product goal it was meant to serve, and nothing in a criteria-only backlog would ever notice.
+
+AI-POLC closes that gap by requiring four fields on every epic, alongside its acceptance criteria:
+
+| Field | What it captures |
+|---|---|
+| **Hypothesis** | What outcome is expected, and for whom |
+| **Validation method** | How you'll know — an interview, a smoke test, a usage signal, an adoption metric, or a deliberately recorded **accepted risk** (a choice to proceed without evidence, stated honestly rather than left unexamined) |
+| **Success criterion** | The result that confirms the hypothesis |
+| **Kill criterion** | The result that means the bet was wrong and the approach should change |
+
+This is required, not optional — an epic missing any of the four fails the same readiness gate that already checks for acceptance criteria. Once a release ships and the outcome becomes knowable, AI-POLC records what actually happened against what was expected. When the measured result misses the target, that divergence is treated exactly like any other design drift: it is flagged, routed back to product ownership, and resolved through the same Conform/Amend/Waive decision every other kind of drift uses (see *How Drift Intake Works*).
+
+Tracked over time and across a project's decisions, the ratio of Amend-because-the-design-was-wrong to Amend-for-other-reasons (the world moved, or a stakeholder deliberately changed the requirement) becomes a single, honest measure of how often upfront design turned out to be mistaken — the number every product team wants and few ever compute, because nothing was recording the bet in the first place.
+
+```mermaid
+flowchart TD
+    Epic["Epic: acceptance criteria +<br/>Hypothesis, Validation method,<br/>Success criterion, Kill criterion"] --> Ship["Release ships"]
+    Ship --> Measure["Outcome becomes knowable,<br/>measured result recorded"]
+    Measure --> Check{"Result matches<br/>the hypothesis?"}
+    Check -->|"yes"| Confirmed["Bet confirmed"]
+    Check -->|"no, misses target"| Drift["Treated as design drift:<br/>flagged, routed to product ownership,<br/>resolved via Conform/Amend/Waive"]
+```
+
+## Reading Delivery Progress by Contract, Not by Guessing
+
+When AI-POLC is chained with AI-DLC, it needs to know what got built, what's blocked, and how fast the team is moving — the raw material for the acceptance-and-feedback stage above. Rather than assuming a fixed folder name for that information (which breaks the moment the build engine's own layout changes), AI-POLC resolves the current build method from the workspace's own declaration and reads that method's actual progress records. If the resolution fails — the declared location genuinely isn't there — AI-POLC says so plainly rather than quietly reporting stale or guessed numbers as if they were current. On a multi-team program, this read happens once per team, so progress is never attributed to the wrong owner.
+
+---
+
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How to Initiate a Project | `knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md` |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How to Initiate a Project | [`knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md`](HOW_TO_INITIATE_A_PROJECT.md) |
+| How Drift Intake Works | [`knowledge_docs/HOW_DRIFT_INTAKE_WORKS.md`](HOW_DRIFT_INTAKE_WORKS.md) |
+| How AI-DLC v2 Support Works | [`knowledge_docs/HOW_AIDLC_V2_SUPPORT_WORKS.md`](HOW_AIDLC_V2_SUPPORT_WORKS.md) |
 
-*Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-08 (added the outcome hypothesis/Amend-rate loop and the contract-based progress read) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

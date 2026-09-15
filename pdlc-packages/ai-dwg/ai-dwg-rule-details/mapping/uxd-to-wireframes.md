@@ -11,7 +11,7 @@ Carries **per-screen wireframe specifications** from the UX Design Package into 
 
 **Cluster:** UX — belongs exclusively to the UXD input cluster.
 
-**Type:** Reference document (NOT a steering file). Per-screen implementation blueprints.
+**Type:** Reference document (NOT a rule file). Per-screen implementation blueprints.
 
 ---
 

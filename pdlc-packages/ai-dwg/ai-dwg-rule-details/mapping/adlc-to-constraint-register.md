@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Carries the **full constraint register** from the Architecture Package into the generated workspace as a reference document. Steering rules reference individual constraints by ID (C-01, C-03, etc.) but developers need the complete set for novel decisions not yet covered by existing steering.
+Carries the **full constraint register** from the Architecture Package into the generated workspace as a reference document. rules reference individual constraints by ID (C-01, C-03, etc.) but developers need the complete set for novel decisions not yet covered by existing steering.
 
 **Output:** `{workspace-root}/architecture/constraint-register.md`
 
@@ -11,7 +11,7 @@ Carries the **full constraint register** from the Architecture Package into the 
 
 **Cluster:** Tech — belongs exclusively to the ADLC input cluster.
 
-**Type:** Reference document (NOT a steering file). Does not influence AI behavior per code change. Provides human-readable lookup material.
+**Type:** Reference document (NOT a rule file). Does not influence AI behavior per code change. Provides human-readable lookup material.
 
 ---
 
@@ -56,7 +56,7 @@ The only DWG addition is the front-matter metadata block. No other modifications
 If the AP does not contain a constraint register, SKIP this output entirely. Do NOT fabricate constraints.
 
 ### Rule 4: Reference, Not Steering
-This file is for human lookup. It does NOT generate AI steering rules — those are handled by existing mappings (`security-to-steering.md`, `api-to-steering.md`, etc.) which distill constraints into enforceable rules.
+This file is for human lookup. It does NOT generate AI rules — those are handled by existing mappings (`security-to-steering.md`, `api-to-steering.md`, etc.) which distill constraints into enforceable rules.
 
 ---
 
@@ -85,4 +85,4 @@ This file is for human lookup. It does NOT generate AI steering rules — those 
 - [ ] File exists at `architecture/constraint-register.md`
 - [ ] Content is verbatim from AP (no paraphrase)
 - [ ] Provenance front-matter present with correct source path
-- [ ] Constraint IDs match those referenced in steering files
+- [ ] Constraint IDs match those referenced in rule files

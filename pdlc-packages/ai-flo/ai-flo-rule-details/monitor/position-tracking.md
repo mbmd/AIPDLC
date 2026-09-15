@@ -53,7 +53,8 @@ Compare current marker state against recorded position:
 For each detected change:
 - Update `flo-state.md` project entry: Current Package, Status, Next Hop, Last Activity
 - Append to Position History
-- If advance triggers a routing decision → queue for Stage 6 (Handoff)
+- If advance triggers a routing decision → queue for Stage 6 (Handoff). Stage 6 resolves the project's recorded `handoffMode` itself: `manual` → the hand-off card waits for the operator; `autonomous` → the validated hop is executed and its record written (Stage 6 Step 2a). Tracking never executes a hop — it only queues.
+- If an open hand-off record (`_FLO_/handoffs/HO-*`, `dispatched`) has no target marker yet → report it as **awaiting start** (the successor starts at the next session; see Stage 6 §Resume rule) — not a stall, not a regression.
 
 ### Step 4: Stall Detection
 

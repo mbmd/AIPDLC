@@ -28,8 +28,8 @@ Naming conventions mean agreeing on a single, consistent pattern for how things 
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Developers spend 5-10% of their time on name-related friction (searching, guessing, resolving conflicts). On a team of 8, that's 20-40 hours per month of pure waste. |
-| Timeline | Naming debates in code review add 15-30 minutes per PR when conventions aren't established. Automated enforcement eliminates the debate entirely. |
+| Cost | Developers lose time to name-related friction — searching, guessing, resolving conflicts. It is nearly invisible per incident, which is exactly why it accumulates unchallenged across a team. |
+| Timeline | Naming debates add time to every code review when conventions aren't established. Automated enforcement eliminates the debate entirely — the convention stops being a matter of opinion once it is a check. |
 | Quality | Inconsistent naming correlates with inconsistent architecture — teams that don't enforce names often don't enforce boundaries either. Naming is the canary. |
 | Team | "You named it wrong" feedback feels personal without a documented convention. "The naming hook caught this" feels objective. Conventions depersonalize code style discussions. |
 | Risk | API naming inconsistency creates documentation gaps, confuses consumers, and makes automated tooling (SDK generation, API testing) harder to implement. |
@@ -40,11 +40,17 @@ Naming conventions mean agreeing on a single, consistent pattern for how things 
 
 | Package | Feature | Prevention Mechanism |
 |---------|---------|---------------------|
-| **AI-DWG (Workspace Generator)** | `naming-conventions.md` steering | Generates a naming conventions steering file derived from the chosen tech stack — specific patterns for the project's language and framework. |
-| **AI-GCE (Governance & Compliance Engine)** | NAME-* enforcement rules | Derives naming rules from the steering file. Hooks fire in real-time when files, classes, or APIs violate the convention. |
+| **AI-DWG (Workspace Generator)** | `naming-conventions.md` steering | Generates a naming conventions rule file derived from the chosen tech stack — specific patterns for the project's language and framework. |
+| **AI-GCE (Governance & Compliance Engine)** | NAME-* enforcement rules | Derives naming rules from the rule file. Hooks fire in real-time when files, classes, or APIs violate the convention. |
 | **AI-GCE** | Tier 1 inclusion | Naming enforcement is a Tier 1 (foundational) rule — active from day one. Basic enough that no one objects, impactful enough to prevent drift. |
 | **AI-ADLC (Architecture Design Life Cycle)** | API naming in Stage 10 | API architecture stage defines URL structure, resource naming, and versioning pattern. Conventions are locked at design time. |
 | **AI-DWG** | Folder structure generation | Generated folder names follow the convention. Physical structure establishes the pattern by example. |
+
+```mermaid
+flowchart LR
+    ADLC["AI-ADLC Stage 10:<br/>locks API naming pattern"] --> DWG["AI-DWG: generates<br/>naming-conventions.md + folder structure"]
+    DWG --> GCE["AI-GCE: NAME-* rules,<br/>Tier 1, real-time hooks"]
+```
 
 ---
 
@@ -58,9 +64,9 @@ Naming inconsistency doesn't cause outages or security breaches. It causes chron
 
 | Document | Location |
 |----------|----------|
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| Why API Contract First Matters | `knowledge_docs/WHY_API_CONTRACT_FIRST_MATTERS.md` |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| Why API Contract First Matters | [`knowledge_docs/WHY_API_CONTRACT_FIRST_MATTERS.md`](WHY_API_CONTRACT_FIRST_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -14,17 +14,17 @@ Tech leads, DevOps engineers, or engineering managers who want automated governa
 
 **You need:**
 - AI-GCE installed in your AI workspace (see `ai-gce/setup/INSTALL.md`)
-- A workspace with `.kiro/steering/` files (from AI-DWG, or manually created)
+- A workspace with `rules/` files (from AI-DWG, or manually created)
 
 **Two entry paths:**
 
 | Path | Your Situation | What AI-GCE Does |
 |------|---------------|-----------------|
-| **Chain path** | AI-DWG generated your workspace | Reads all steering files, derives comprehensive governance |
-| **Standalone path** | Existing codebase, no AI-DWG | You create/provide steering files, AI-GCE derives from whatever exists |
+| **Chain path** | AI-DWG generated your workspace | Reads all rule files, derives comprehensive governance |
+| **Standalone path** | Existing codebase, no AI-DWG | You create/provide rule files, AI-GCE derives from whatever exists |
 
 **You do NOT need:**
-- All steering files perfectly written (AI-GCE works with whatever exists)
+- All rule files perfectly written (AI-GCE works with whatever exists)
 - The full chain to have run (standalone works fine)
 - All governance active on day one (progressive tiers handle this)
 
@@ -73,6 +73,12 @@ AI-GCE doesn't dump all rules on your team at once. It uses progressive tiers:
 
 **Activate when:** Project approaching or in production, team has maintained Tier 2 at >85% compliance.
 
+```mermaid
+flowchart TD
+    T1["Tier 1: Foundational<br/>author != approver, spec-first,<br/>naming, basic security<br/>activate immediately"] --> T2["Tier 2: Standard<br/>architecture boundaries, API contracts,<br/>PR governance, test coverage<br/>activate: Tier 1 >90% for 2+ weeks"]
+    T2 --> T3["Tier 3: Advanced<br/>performance budgets, accessibility,<br/>contract testing, deployment governance<br/>activate: Tier 2 >85%, approaching production"]
+```
+
 ---
 
 ## The Derivation Process
@@ -81,9 +87,9 @@ AI-GCE doesn't dump all rules on your team at once. It uses progressive tiers:
 
 AI-GCE reads your workspace from two sources:
 
-**Source 1: Steering Files (project-specific)**
+**Source 1: Rule Files (project-specific)**
 ```
-.kiro/steering/
+rules/
 ├── tech-stack.md         → Technology-specific rules
 ├── api-standards.md      → API contract enforcement
 ├── security-rules.md     → Security governance
@@ -92,13 +98,13 @@ AI-GCE reads your workspace from two sources:
 ├── testing-strategy.md   → Test coverage rules
 ├── role-isolation.md     → Team topology rules
 ├── session-governance.md → Session discipline
-└── ... (all available steering files)
+└── ... (all available rule files)
 ```
 
 **Source 2: Built-In Baseline (methodology floor)**
-- 10 universal rules that apply to ANY project, regardless of steering content
+- 10 universal rules that apply to ANY project, regardless of rule content
 - Covers: separation of duties, spec-first, session structure, review requirements
-- Active even if no steering files mention these topics
+- Active even if no rule files mention these topics
 
 ### What AI-GCE Produces
 
@@ -137,7 +143,7 @@ AI-GCE reads your workspace from two sources:
 ### Step 1: Run Initial Derivation
 
 1. Point AI-GCE at your workspace
-2. It scans `.kiro/steering/` and identifies all derivable rules
+2. It scans `rules/` and identifies all derivable rules
 3. Select starting tier (Tier 1 recommended)
 4. AI-GCE generates rules, hooks, and agents for that tier
 5. Review everything before activation
@@ -168,25 +174,33 @@ AI-GCE reads your workspace from two sources:
 - When Tier 1 compliance is stable at >90% → consider Tier 2 activation
 - Repeat: activate → observe → tune → graduate
 
+```mermaid
+flowchart TD
+    S1["1. Run initial derivation<br/>scan steering, select tier, generate,<br/>review before activation"] --> S2["2. Review generated governance<br/>check hooks + rules for fit"]
+    S2 --> S3["3. Activate and observe<br/>1-2 weeks, track compliance score"]
+    S3 --> S4["4. Tune and graduate<br/>adjust, disable with rationale,<br/>graduate at >90%"]
+    S4 -.->|"repeat"| S3
+```
+
 ---
 
 ## Standalone Adoption (No AI-DWG)
 
 If you have an existing codebase without AI-DWG-generated steering:
 
-1. **Create minimal steering files:**
+1. **Create minimal rule files:**
    ```
-   .kiro/steering/
+   rules/
    ├── workspace-rules.md      ← Required (AI-GCE's marker detection)
    ├── tech-stack.md           ← Your technology choices
    └── naming-conventions.md   ← Your naming standards
    ```
 
 2. **Run AI-GCE** — it derives from whatever steering exists + built-in baseline
-3. **Add more steering files over time** — each addition triggers re-derivation with richer rules
+3. **Add more rule files over time** — each addition triggers re-derivation with richer rules
 4. **Progressive enrichment:** start thin, add depth as governance matures
 
-The minimum viable governance is just `workspace-rules.md` + built-in baseline. You get meaningful enforcement even with one steering file.
+The minimum viable governance is just `workspace-rules.md` + built-in baseline. You get meaningful enforcement even with one rule file.
 
 ---
 
@@ -194,7 +208,7 @@ The minimum viable governance is just `workspace-rules.md` + built-in baseline. 
 
 AI-GCE re-derives when:
 - Architecture changes (AI-DWG reconciles workspace → signals AI-GCE)
-- You add/modify steering files manually
+- You add/modify rule files manually
 - You request tier upgrade
 - A compliance audit identifies gaps
 
@@ -230,6 +244,23 @@ Re-derivation is **non-destructive:**
 4. Modifies API → API contract hook checks: does the OpenAPI spec reflect this change?
 5. Attempts to merge own PR → separation-of-duties rule blocks: different approver required
 
+```mermaid
+sequenceDiagram
+    participant Dev as Developer
+    participant Gov as Governance hooks
+
+    Dev->>Gov: Opens a new AI session
+    Gov-->>Dev: Session hook: "Reference your spec first"
+    Dev->>Gov: Writes code
+    Gov-->>Dev: Naming hook validates in real-time
+    Dev->>Gov: Creates a PR
+    Gov-->>Dev: PR hook: reviewers, template, linked issue
+    Dev->>Gov: Modifies API
+    Gov-->>Dev: API contract hook checks the OpenAPI spec
+    Dev->>Gov: Attempts to merge own PR
+    Gov-->>Dev: Blocked: a different approver is required
+```
+
 **None of this requires meetings, audits, or manual checklists.** The governance is embedded in the workflow — it happens automatically, consistently, every time.
 
 ---
@@ -238,10 +269,10 @@ Re-derivation is **non-destructive:**
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

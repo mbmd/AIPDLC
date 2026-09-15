@@ -6,6 +6,77 @@ Repository: [mbmd/AIPDLC](https://github.com/mbmd/AIPDLC) · Part of [AIFLC](htt
 
 ---
 
+## v0.1.0-beta.7 — 2026-09-15
+
+**Multi-team programmes get a governed second layer; every programme gets a shorter feedback
+loop.** This is the largest release since the family's first publication. Two themes run through
+it: organizations that design around multiple teams now get a real, governed second layer instead
+of one workspace stretched thin, and every programme — single-team or many — gets tighter feedback
+between what was decided and what actually happened.
+
+**For a multi-team programme.** AI-ADLC can now model team types, interaction modes, and how they
+align to the architecture, minting shared team / bounded-context / service identities the rest of
+the chain references. AI-DWG builds a Layer-2 control plane — a shared contract registry and
+workspace-set index — plus one clean workspace per team, carrying only the contracts that team
+actually produces or consumes. AI-GCE gained a fifth mode, Set Governance, that reads every team's
+workspace and writes one cross-team compliance, drift, and contract-conformance summary without
+ever writing back into a team's own workspace. Guardrails pushed into each team's workspace are now
+version-stamped and re-pushed automatically on change; a workspace whose copy has gone stale is
+stopped at session start, not merely warned. Cross-team learnings surface as candidates for the
+normal architecture or product-ownership review — never applied automatically — and, once adopted,
+travel only as far as they need to. Contract tests are derived per contract and consumer and owned
+by the consuming team, because a producer's own green suite says nothing about a consumer pinned to
+an older shape. All of this is opt-in: a single-team project sees none of it.
+
+**For every programme.** Every epic now carries a stated hypothesis, a validation method, a success
+criterion and a kill criterion — a bet with a name, checked later against what actually shipped, so
+a design change gets tagged as "the original decision was wrong" only when it actually was, not
+whenever the world moved. An idea's supporting evidence now travels forward from AI-ILC into
+AI-PILC instead of being re-asked for. Drift detection for seven governed element types plus two
+cross-team rules is now computed by small, dependency-free scripts you can read yourself, rather
+than judged — the same project scanned twice now produces the same register, and every scan reports
+what it could not measure instead of letting "clear" and "unchecked" look identical. A workspace
+that ends up with governance rules but no way to enforce them now raises a blocking finding rather
+than sitting invisible in a manifest field.
+
+**Three parameters, asked once.** AI-PILC (or AI-POLC, when PILC is skipped) now offers to record a
+Program Profile (single- or multi-team), a Program Type (build, COTS, brownfield, regulated,
+data-ml, SaaS-platform, migration), and a Gate Policy (`full`, or a lighter `risk-tiered` review for
+decisions that don't themselves commit funding, architecture boundaries, or a contract). All three
+default to today's behaviour and are inherited automatically by every package that needs them.
+
+**A single entry point, and something to hand a stakeholder.** The always-loaded session
+orchestrator now answers "continue" (or "where was I") from anywhere: it rescans every installed
+package's state and opens the next one, showing what's blocking release and what's still open along
+the way. A new governance dashboard "Gov" tab and a self-contained CTO scorecard — no external
+references, opens from a plain file — report drift-by-disposition, the cause-split rate of design
+changes that were actually wrong, and gate latency, always distinguishing "not measured yet" from a
+genuine zero. Three one-page quick-starts (CTO, product owner, project manager) and a `wedge`
+installer bundle mean the documented fast paths can actually run, and a worked four-team example
+(`examples/parcel-network/`) is deliberately not all green, because a demonstration where everything
+passes teaches you to expect agreement.
+
+**Licensing.** The `LICENSE` file now carries the full, unmodified Apache License 2.0 text (earlier
+releases shipped only the short header). The former "Attribution Addendum" — which asked for a
+visible "Built on AIFLC" notice in derivative products — is withdrawn; saying *Built with AIFLC*
+remains welcome and voluntary, never required. A new `TRADEMARK_POLICY.md` explains permitted uses
+of the AIFLC name.
+
+**Fixed.** AI-DLC v2's thirteen governance sensor checks — previously published in a form the
+engine never actually executed — now bind into a generated project automatically through AI-DLC's
+own extension mechanism. Gate-latency and digest-ratio dashboard figures, previously computed from
+only half the chain, are now emitted by all six staged packages. A recorded hand-off election
+(`manual`/`autonomous`) could silently stop carrying forward for two packages; both now write the
+field their own check reads. The scorecard under-reported every drift decision due to a field-name
+mismatch between the governance data and its readers — caught by the worked example added in this
+release, which is the first fixture to carry real dispositions. Ten broken or internal-only links
+across the README and package documentation are fixed.
+
+See [CHANGELOG.md](./CHANGELOG.md) for the full structured list, including the licensing rewrite
+details and every fixed cross-reference.
+
+---
+
 ## v0.1.0-beta.6-r2 — 2026-09-05
 
 **Documentation additions + published-surface cleanup (patch).** Two new knowledge documents
@@ -105,10 +176,10 @@ yet validated.
 
 ### License
 
-**Apache License 2.0 with Attribution Addendum** — free for personal, commercial, educational,
-and organizational use; modify and redistribute freely. One condition: any distributed product
-substantially based on this work must credit *"Built on AIFLC by Mohammad Maheri."* See
-[LICENSE](./LICENSE) and [NOTICE](./NOTICE) for full terms.
+**Apache License 2.0** — free for personal, commercial, educational, and organizational use;
+modify and redistribute freely. Redistributions keep the copyright and attribution notices in
+[NOTICE](./NOTICE) (Apache 2.0 Section 4(d)); a visible *Built with AIFLC* credit is welcome and
+voluntary (see [TRADEMARK_POLICY.md](./TRADEMARK_POLICY.md)). See [LICENSE](./LICENSE) for full terms.
 
 ---
 

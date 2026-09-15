@@ -16,12 +16,12 @@ ownership: generated
 **Type:** {feature / bugfix / refactor}
 **Module(s):** {affected modules from module-structure.md}
 
-## Steering Files to Load
+## Rule Files to Load
 - [ ] workspace-rules.md (always)
 - [ ] module-structure.md (always)
 - [ ] domain-context.md (always)
 - [ ] coding-standards.md (always)
-- [ ] {additional relevant steering files for this task}
+- [ ] {additional relevant rule files for this task}
 
 ## Acceptance Criteria
 1. {criterion from ticket}

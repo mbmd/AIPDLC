@@ -3,7 +3,7 @@
 
 ## Purpose
 
-When the **Event Sourcing/CQRS** extension was active in AI-ADLC, this mapping enriches existing steering files AND forces generation of a new conditional file.
+When the **Event Sourcing/CQRS** extension was active in AI-ADLC, this mapping enriches existing rule files AND forces generation of a new conditional file.
 
 **Trigger:** `adlc-state.md` → Enabled Extensions includes `event-sourcing-cqrs`
 
@@ -46,7 +46,7 @@ A good output from this activity sounds like:
 
 | File | Normal Trigger | With Event Sourcing Extension |
 |------|---------------|:-----------------------------:|
-| `event-sourcing.md` | — (no normal trigger) | ✅ GENERATED — full event sourcing steering file |
+| `event-sourcing.md` | — (no normal trigger) | ✅ GENERATED — full event sourcing rule file |
 
 ---
 

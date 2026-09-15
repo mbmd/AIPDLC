@@ -13,7 +13,7 @@ Guarantee the data surface is always schema-conformant. No invalid file ever rea
 ## Logic
 
 1. Resolve the file's schema:
-   - per-package data → `.kiro/{family}/ai-{pkg}-rule-details/data-schema/{pkg}-data.schema.json`
+   - per-package data → `.aiflc/{family}/ai-{pkg}-rule-details/data-schema/{pkg}-data.schema.json`
    - demand output → the DFE-owned aggregation schema in `{family}-ws/data/` (e.g. `dashboard-data.schema.json`)
 2. Validate the metadata envelope (`$schema`, `$schemaVersion`, `$generatedBy`, `$generatedOn`, `$family`, `$package`, `data`) and the payload against the schema.
 3. Check `$schemaVersion` matches the schema's version; on mismatch → trigger re-discovery (1.2) for that package.

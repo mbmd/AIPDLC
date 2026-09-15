@@ -1,7 +1,7 @@
 # CONTRIBUTORS
 
 **Project:** AIFLC (AI Full Life Cycle)  
-**License:** Apache License 2.0 with Attribution Addendum  
+**License:** Apache License 2.0  
 **CLA Required:** Yes — see `CLA.md`
 
 ---
@@ -13,7 +13,7 @@ All contributions to AIFLC require a signed Contributor License Agreement (CLA) 
 By contributing, you agree that:
 1. Your contributions are your original work (or you have the right to submit them)
 2. You grant the Licensor a perpetual, irrevocable license to use your contributions
-3. You understand the Attribution Addendum applies to derivative works
+3. You understand that redistributions of the project, and of derivative works, keep the copyright and attribution notices in `NOTICE` (Apache License 2.0, Section 4(d))
 
 ---
 
@@ -35,11 +35,9 @@ After your CLA is accepted and your first contribution is merged:
 
 ---
 
-## Attribution Notice
+## Attribution
 
-All distributed products substantially based on AIFLC must include:
-
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
+Redistributions of AIFLC, or of works derived from it, keep the copyright and attribution notices in `NOTICE`, as Apache License 2.0 Section 4(d) requires. A visible credit line — *Built with AIFLC* — is welcome and voluntary; see `TRADEMARK_POLICY.md` for the line, the badge, and the showcase.
 
 See `LICENSE` and `NOTICE` for full terms.
 
@@ -53,4 +51,4 @@ See `LICENSE` and `NOTICE` for full terms.
 
 ---
 
-*Last updated: 2026-06-13*
+*Last updated: 2026-09-07*

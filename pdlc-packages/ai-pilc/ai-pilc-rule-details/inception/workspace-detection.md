@@ -58,8 +58,10 @@ Scan for the AI-ILC predecessor marker `ilc-state.md` in common locations:
 1. Read the `Route` field — confirm it targets `project` (or a value that resolves to AI-PILC)
 2. Read the `Status` field — confirm it shows "Approved" or "Complete"
 3. If both confirm → flag for Mode E intake at Stage 2: "AI-ILC brief detected. Stage 2 will offer the AI-ILC Brief intake mode."
-4. Store in session context: `predecessor_detected: AI-ILC`, `ilc_state_path: {path}`
-5. Proceed to Step 2
+4. **Evidence Brief detection (A4):** look in the idea's subfolder for `*_Evidence_Brief.md` (AI-ILC's Stage 5 output — `ai-ilc-rule-details/idea-lifecycle/approve.md`). If present, load it and store `evidence_brief_path: {path}` in session context — Stage 6 (Feasibility Assessment, Step 1a) will read it rather than re-running the evidence rubric from scratch. If absent (an older ILC run, or ILC skipped the rubric), note it as a gap for Stage 6 to fill directly.
+5. **Adopt the hand-off election:** read `Handoff Mode` from `ilc-state.md`. If present, **adopt** it — record a `PILC-{ABBREV}-D-{N}` Decision Log row in the project spine ("Hand-off mode `{value}` adopted from idea {ideaId}") when the spine is created (Step 6) and mirror it into `pilc-state.md` (Step 7). Do NOT re-ask at Stage 2/3 — the user answered once, at the idea. If absent (an older ILC run), Stage 2/3's intake asks once as usual.
+6. Store in session context: `predecessor_detected: AI-ILC`, `ilc_state_path: {path}`
+7. Proceed to Step 2
 
 **If NOT found → proceed to Step 2** (normal — AI-ILC is optional; its absence is the default path)
 
@@ -242,6 +244,11 @@ Create `{output_root}/pilc-state.md` with initial content:
 | Workflow Depth | _[To be determined at Stage 2]_ |
 | Delivery Method | _[optional — set at Stage 2/3 if known; default manual]_  (how code is built — flows to AI-POLC velocity model) |
 | AI Tool | _[n/a unless an AI delivery method is set]_ |
+| Program Profile | _[optional — set at Stage 2/3 if known; default single-team]_  (single-team \| multi-team — shared intake; AI-ADLC may derive it later at Stage 5) |
+| Program Profile Source | _[n/a until set — declared \| derived]_ |
+| Program Type | _[optional — set at Stage 2/3 if known; default build]_  (build \| cots \| brownfield \| regulated \| data-ml \| saas-platform \| migration) |
+| Gate Policy | _[optional — set at Stage 2/3 if known; default full]_  (full \| risk-tiered — user-directed, spine-logged) |
+| Handoff Mode | _[adopted from ilc-state.md at Step 1b, else set at Stage 2/3 intake; default manual]_  (manual \| autonomous — user-directed, spine-logged; read by AI-FLO; change with `HND__ mode`) |
 | Output Structure | numbered |
 | Output Root | {output_root}  (= {project_root}/pip/) |
 | Source Document | _[To be provided at Stage 2]_ |

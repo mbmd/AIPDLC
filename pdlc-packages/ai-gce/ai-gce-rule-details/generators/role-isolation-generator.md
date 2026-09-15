@@ -35,14 +35,14 @@ A good output from this activity sounds like:
 | File | What to Extract |
 |------|----------------|
 | `role-isolation.md` | Roles defined, MUST NOT lists, segregation table, approval chains, AI role boundaries, scaling rules |
-| `CODEOWNERS` | Module → owner mapping, steering file ownership, contract ownership |
+| `CODEOWNERS` | Module → owner mapping, rule file ownership, contract ownership |
 | `TEAM_AGREEMENTS.md` | PR approval requirements, review process commitments |
 
 ---
 
 ## Built-in Baseline (Always Generated)
 
-These rules exist regardless of steering content:
+These rules exist regardless of rule content:
 
 | Rule ID | Statement | Rationale |
 |---------|-----------|-----------|
@@ -56,7 +56,7 @@ These rules exist regardless of steering content:
 
 ### From `role-isolation.md` → Roles Table
 
-For each role defined in the steering file's roles table, generate:
+For each role defined in the rule file's roles table, generate:
 - One rule confirming role existence in RACI (GOV-ROLE-001)
 - One rule per "MUST NOT" entry (GOV-ROLE-003)
 

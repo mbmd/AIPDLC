@@ -24,7 +24,7 @@ ownership: generated
 
 - Async-first: document decisions in ADRs/tickets
 - Blockers: escalate within {hours}
-- Architecture questions: check steering files first
+- Architecture questions: check rule files first
 
 ## Quality Standards
 

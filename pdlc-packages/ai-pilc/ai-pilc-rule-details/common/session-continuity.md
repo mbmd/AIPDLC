@@ -38,6 +38,13 @@ In the standard multi-project layout, `{output_root}` = `{project_root}/pip/` wh
 | Workflow Depth | {Minimal / Standard / Comprehensive} |
 | Delivery Method | {manual / ai-assisted / ai-driven / hybrid / unknown}  (optional; how code is built — flows to AI-POLC velocity model) |
 | AI Tool | {tool name / n/a}  (when an AI delivery method is set) |
+| Program Profile | {single-team (default) / multi-team}  (shared intake — `project-intake@1.0`, `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`; may be auto-derived by AI-ADLC at Stage 5) |
+| Program Profile Source | {declared / derived / n/a}  (n/a until Program Profile is set) |
+| Program Type | {build (default) / cots / brownfield / regulated / data-ml / saas-platform / migration} |
+| Gate Policy | {full (default) / risk-tiered}  (user-directed policy — Workflow-Discipline rule 3; mirrored from the governance spine `Decision_Log`) |
+| Challenge Window Open Since | {ISO-date / n/a}  (set the moment the first digest gate under `gatePolicy: risk-tiered` opens; cleared once the challenge window closes at the next locked gate) |
+| Pending Digests | {list of `{stage, path}` / none}  (advisory-tier stages logged under `gatePolicy: risk-tiered` since the window opened; presented together at the next locked gate per `GATE_PROTOCOL.md` §21.11; always empty under `gatePolicy: full`) |
+| Handoff Mode | {manual (default) / autonomous}  (user direction; authority is the spine `Decision_Log` latest `handoffMode` row, mirrored here; adopted from `ilc-state.md` or asked once at Stage 2/3; read by AI-FLO to decide whether it executes or presents the hand-off after Stage 16) |
 | Output Structure | numbered |
 | Output Root | {path}  (= {project_root}/pip/) |
 | Source Document | {path or "inline"} |
@@ -315,3 +322,29 @@ Users may request to:
 - **Stop early** → Generate partial package with completeness report noting what's missing
 
 All customizations are logged in the Decision Log.
+
+---
+
+## Gate Policy Behavior
+
+Full mechanism: `GATE_PROTOCOL.md` §21.11. This package's stage table (`core-workflow.md` WORKFLOW STAGE INDEX) declares each stage's `gateTier` (`locked` | `advisory` | `—`).
+
+**Under `Gate Policy: full` (the default):** nothing here changes. Every gate behaves exactly as the rest of this file describes, regardless of a stage's `gateTier`.
+
+**Under `Gate Policy: risk-tiered`:** at an `advisory`-tier stage, write the draft artifact exactly as always (Draft-First is never skipped), then instead of pausing for individual approval: write a digest file (`{output_root}/gates/digest-stage-{N}.md` — stage, artifact path, a 3–5 bullet summary), set `approvedBy: policy` in the artifact's front matter, log a Decision Log row citing the digest, append the stage to `Pending Digests` (setting `Challenge Window Open Since` if this is the first pending digest), and continue to the next stage without waiting. At the next `locked`-tier gate (Business Case, Charter, or Scope Definition), present every pending digest together, immediately before that gate's own ordinary approval step; once approved, clear `Pending Digests` and `Challenge Window Open Since`. A `locked`-tier stage is never digested — it behaves exactly as under `full`, regardless of policy.
+
+As the originating package for `Gate Policy` (captured at intake, per `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`), AI-PILC is also where a user's `GTP__ policy full|risk-tiered` direction is first recorded — one Decision Log entry, never reopening an already-approved artifact.
+
+---
+
+## Hand-off Mode Behavior
+
+Full mechanism: AI-FLO `route/handoff-execution.md` (Step 2a — elected hand-off) and the session orchestrator's Hand-off Intake; the parameter: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` (`handoffMode`). A **user direction** (Workflow-Discipline rule 3), never a package's or FLO's decision.
+
+**Elicitation.** AI-PILC is the default originator, so it is where the election is usually recorded: **adopted** from `ilc-state.md` at Step 1b when an idea preceded the project, otherwise asked once at Stage 2/3 intake alongside the other shared parameters. Read first, ask only if absent, never re-ask.
+
+**Under `Handoff Mode: manual` (the default):** nothing here changes. After Stage 16 (Package Assembly) sets `pilc-state.md` to complete, AI-FLO presents the hand-off to the successor(s) for the user's confirmation.
+
+**Under `Handoff Mode: autonomous`:** nothing *inside* AI-PILC changes — every gate, `locked` or `advisory`, runs exactly as under `Gate Policy`. The Stage 16 gate card ends with the hand-off line (`GATE_PROTOCOL.md` §21.12) so the user sees, before approving, that FLO will start the successor in a fresh session. After approval FLO executes the validated hop, writes the hand-off record, and this session ends here; the successor never loads into it.
+
+**Change at any time:** `HND__ mode manual | autonomous` — one `PILC-{ABBREV}-D-{N}` row (or the active package's own prefix), mirrored here, effective at the next hand-off, reopening nothing.

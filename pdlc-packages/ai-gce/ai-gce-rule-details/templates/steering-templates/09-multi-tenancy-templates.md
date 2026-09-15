@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Multi-Tenancy Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate multi-tenancy steering files
+> **Purpose:** Used by the project-init-agent to generate multi-tenancy rule files
 > in the target project's `rules/` folder. These templates encode tenant isolation patterns,
 > data partitioning strategy, and cross-tenant protection rules derived from `multi-tenancy.md`
 > (conditional — only if multi-tenant architecture exists).
@@ -18,7 +18,7 @@ ownership: generated
 ## multi-tenancy-core.md (Always — within multi-tenant scope)
 
 **Generates**: `rules/multi-tenancy-core.md`
-**Condition**: Generated only IF `multi-tenancy.md` exists in workspace steering
+**Condition**: Generated only IF `multi-tenancy.md` exists in workspace rules
 **Derived From**: multi-tenancy.md + security-rules.md + database-rules.md
 
 ```markdown

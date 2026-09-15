@@ -17,6 +17,13 @@ SOURCE 1: Project-Specific              SOURCE 2: Built-In Baseline
           (rules, requirements, scores)
 ```
 
+```mermaid
+flowchart TD
+    S1["Source 1: Project-specific<br/>steering, AP, or config"] --> Combine["COMBINE"]
+    S2["Source 2: Built-in baseline<br/>universal minimums, always present"] --> Combine
+    Combine --> Output["Derived output:<br/>rules, requirements, scores"]
+```
+
 **One sentence:** Always derive from what the project provides, but never leave gaps when the project provides nothing — the baseline fills the silence.
 
 ---
@@ -25,7 +32,7 @@ SOURCE 1: Project-Specific              SOURCE 2: Built-In Baseline
 
 | Package | Source 1 (Project-Specific) | Source 2 (Baseline) | Output |
 |---------|---------------------------|---------------------|--------|
-| **AI-GCE (Governance & Compliance Engine)** | `.kiro/steering/` files | 10 universal methodology rules | Compliance rules + hooks |
+| **AI-GCE (Governance & Compliance Engine)** | `rules/` files | 10 universal methodology rules | Compliance rules + hooks |
 | **AI-TGE (Test Governance Engine)** | AP artifacts (API contracts, ADRs, security) | Universal test minimums (every function tested, error paths covered) | Test requirements register |
 | **AI-ILC (Idea Life Cycle)** | Configurable evaluation rubric (org-specific weights) | Universal thresholds (feasibility < 2/5 = auto-defer) | Evaluation scores |
 | **AI-GCE Audit** | Project-specific rules (derived from steering) | Baseline violation tracking (brownfield) | Compliance score |
@@ -42,6 +49,15 @@ When both sources provide guidance on the same topic:
 | Source 1 is silent | Baseline rules stand alone (still get governance) |
 | Source 1 contradicts baseline | Source 1 WINS (project has authority over methodology) |
 | No Source 1 at all (empty steering) | Baseline-only mode (minimum viable governance) |
+
+```mermaid
+flowchart TD
+    Topic["Topic in question"] --> Check{"What does Source 1 say?"}
+    Check -->|"provides specifics"| Enrich["Source 1 rules enriched,<br/>overrides baseline on this topic"]
+    Check -->|"silent"| BaselineAlone["Baseline rules stand alone"]
+    Check -->|"contradicts baseline"| S1Wins["Source 1 WINS:<br/>project has authority"]
+    Check -->|"no Source 1 at all"| BaselineOnly["Baseline-only mode:<br/>minimum viable governance"]
+```
 
 **Key principle:** Project authority always wins over baseline. The baseline is a floor, not a ceiling. It prevents zero-governance gaps — it doesn't cap what the project can define.
 
@@ -145,8 +161,8 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How TGE Test Governance Works | `knowledge_docs/HOW_TGE_TEST_GOVERNANCE_WORKS.md` |
-| How ILC Idea Lifecycle Works | `knowledge_docs/HOW_ILC_IDEA_LIFECYCLE_WORKS.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How TGE Test Governance Works | [`knowledge_docs/HOW_TGE_TEST_GOVERNANCE_WORKS.md`](HOW_TGE_TEST_GOVERNANCE_WORKS.md) |
+| How ILC Idea Lifecycle Works | [`knowledge_docs/HOW_ILC_IDEA_LIFECYCLE_WORKS.md`](HOW_ILC_IDEA_LIFECYCLE_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

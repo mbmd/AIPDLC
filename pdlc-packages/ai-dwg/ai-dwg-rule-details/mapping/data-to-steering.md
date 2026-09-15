@@ -3,7 +3,7 @@
 
 ## Purpose
 
-This mapping rule transforms the **Data Architecture & Schema** document (AP artifact) into a steering file that governs all database access, schema design, migrations, caching, and data lifecycle decisions.
+This mapping rule transforms the **Data Architecture & Schema** document (AP artifact) into a rule file that governs all database access, schema design, migrations, caching, and data lifecycle decisions.
 
 **Output:** `rules/database-rules.md`
 

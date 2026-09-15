@@ -47,13 +47,49 @@ The richness of `domain-topology-map.md` depends on the Tier 2 state at derivati
 ### Rule 1: Team Extraction
 
 For each epic file in `epics/EPIC-NNN_*.md`:
-- Read `Owning Team` field → primary assignment (a **first-class epic field** — `TEAM-*` from the AI-ADLC `team-context-registry` when the `team-topologies` feature is active; else team name; else "unassigned")
+- Read `Owning Team` field → primary assignment (a **first-class epic field** — `TEAM-*` from AI-ADLC's `context-registry.md` when team data exists (team-topologies active, or CODEOWNERS/MS-01 ownership); else team name; else "unassigned")
 - Read `Secondary Domains` or `Co-Owner` field → shared ownership (if present)
 - Read `Story Points` or `Size` field → SP value (map S=3, M=5, L=8, XL=13 if textual sizing)
 - Read `Release` field → release assignment
-- Read `Bounded Context` field → BC assignment (a **first-class epic field** — `BC-*` from the registry / DDD context map when present)
+- Read `Bounded Context` field → BC assignment (a **first-class epic field** — `BC-*` from `context-registry.md`, minted for every project X3 — or from the DDD context map when the registry predates a project)
 
 > **Governed, not free-text (2026-09-03).** `Owning Team` / `Bounded Context` are now first-class fields in `templates/epic-definition.md` + `strategy/epic-decomposition.md` Step 5.2 (they carry the `TEAM-*`/`BC-*` identity when the topology feature is active). This makes `team-epic-distribution.md` (by `TEAM-*`) and `domain-topology-map.md` (by `BC-*`) the **governed** partition source AI-DWG reads — no longer a heuristic read of undefined fields.
+
+### Rule 1b: Team Type Recognition (C5)
+
+**Source: `team-topology-map.md`**, the artifact that mints team types (`stream-aligned` / `platform` / `enabling` / `complicated-subsystem`, rule TT-01). It is present whenever teams are modelled at all — the Team Topologies extension is **profile-gated on `multi-team`**, so a multi-team programme always has it. `context-registry.md` carries the `TEAM-*` **identity** but not the **type**; read the type from the topology map and do not duplicate it into the registry, or the two will disagree.
+
+**When no topology map exists** (a `single-team` project, or teams known only from CODEOWNERS), every team is treated as `stream-aligned`. That is the historical behaviour and remains exactly right: without a declared topology there is no basis for treating one team differently from another, and guessing from a team's name would be worse than not knowing.
+
+Three of the four types run the four artifacts unchanged. The two that follow are the exceptions, and they matter because handling them like stream-aligned teams produces confidently wrong planning views.
+
+#### `platform` — a real product backlog, whose customers are other teams
+
+A platform team's work is a product. It has epics, users, a roadmap, and outcomes that either materialise or do not. **It therefore runs the ordinary POLC flow with nothing removed** — no separate mode, no lighter template. Three things are read differently:
+
+| Aspect | Stream-aligned team | Platform team |
+|--------|---------------------|---------------|
+| Who the epic's user is | an end user or customer | **a named consuming `TEAM-*`** — a platform epic with no consuming team named is an epic with no customer, and that is a finding, not a formatting gap |
+| What the outcome measures | a business or user result | **adoption and relief of the consuming teams** — how many teams took it up, what it removed from their work |
+| Where the load shows up | this team's own delivery | this team's delivery **and** as demand on the consuming teams' side (AI-PPM E4 — see below) |
+
+The epic's `Owning Team` stays the platform team. What changes is that its outcome set (`po.outcomes[]`, required for every epic since) is written against the **consuming** teams' experience, because a platform capability nobody adopts has not delivered value however finished it is.
+
+#### `enabling` — engagements with an end date, not a backlog
+
+An enabling team's job is to make another team capable and then leave (TT-07). It has no product backlog, so:
+
+- **Do not generate `team-epic-distribution.md` rows for it.** It has no epics; an empty row reads as an idle team.
+- **Do not include it in `capacity-planning-matrix.md`.** Rule 4's utilisation figure would compute `0 / capacity = 0%` and flag it *underutilised* — a confident, precise, and completely wrong statement about a team that is doing exactly what it exists to do. **This is the reason Rule 1b exists at all**: the failure is not that the number is missing, it is that the number is present and misleading.
+- **Do** list it in the artifacts' "teams not shown, and why" note, so its absence is a stated decision rather than an omission a reader has to notice.
+
+Its lifecycle lives where it belongs — the **Enabling Engagement Register** (`ai-adlc/…/extensions/team-topologies/team-topologies.md`, TT-07), which tracks each engagement's exit condition and review date.
+
+#### `complicated-subsystem`
+
+Runs unchanged as stream-aligned. Its distinguishing property is the specialist knowledge it needs, not a different relationship to a backlog.
+
+---
 
 ### Rule 2: Domain Classification (Tier 2 ON only)
 
@@ -86,6 +122,10 @@ From `polc-state.md` → `## Velocity Model` section:
 - **Dual render:** when an AI method is set, `capacity-planning-matrix.md` shows both tracks (manual baseline vs chosen method); the effective velocity's multiplier comes from `strategy/delivery-method-timing.md`.
 
 **Graceful skip:** If the Velocity Model section does not exist in `polc-state.md`, do NOT generate `capacity-planning-matrix.md`. Generate the other 3 artifacts only.
+
+**Enabling teams are excluded from this matrix entirely (Rule 1b).** They carry no epics, so `committed_SP` is zero and the utilisation formula returns `0%` — which would then trip the *underutilised* flag on a team that has no backlog by design. Exclude the row and name the team in the matrix's exclusion note; do not compute a figure and then explain it away.
+
+**Platform teams stay in the matrix**, and their utilisation is read alongside the demand they generate on consuming teams (AI-PPM E4). A platform team at 95% utilisation is a different situation depending on whether the consuming teams are blocked waiting on it, and the matrix alone cannot say which.
 
 ### Rule 5: Release Relevance
 

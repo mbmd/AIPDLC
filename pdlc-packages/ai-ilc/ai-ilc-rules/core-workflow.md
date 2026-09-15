@@ -129,7 +129,7 @@ When the idea's **subject domain** emerges during shaping, the sub-role above ma
 | Licensing, IP, commercial strategy | _(no sub-role)_ | `#persona-ip-licensing-counsel` |
 | Project management, PMO governance | `#persona-subrole-change-manager` | `#persona-pmo-project-manager` |
 
-**Resolution rule:** Lead = stage default; Sub-role = stage-specific (table above) OR idea's domain (when more relevant at Approve/Route); capped at primary + one sub-role. See `.kiro/steering/persona-loading-guide.md` → "Dynamic / Stage-Based Selection" for full resolution logic.
+**Resolution rule:** Lead = stage default; Sub-role = stage-specific (table above) OR idea's domain (when more relevant at Approve/Route); capped at primary + one sub-role.
 
 ---
 
@@ -216,8 +216,8 @@ AI-ILC is the optional first entry point. It accepts raw ideas in any format —
 
 ### I Produce (Successors: AI-PILC / AI-POLC / AI-FLO / AI-DLC / AI-PPM)
 - **Marker:** `ilc-state.md`. **Output:** `pdlc-ws/ideas/` (fixed; shared artifacts flat, per-idea artifacts under `{NNN}-{idea-slug}/`).
-- **Guaranteed output** (relative to marker): `ilc-state.md` (✅ always), Idea Register entry (✅ always), Decision Log entry (✅ always), `{NNN}-{slug}/*_GoNoGo_Decision_Record.md` (✅ always). **Conditional briefs:** `*_Approved_Idea_Brief.md` when `Route = new-project`; `*_Change_Request_Brief.md` when `Route = change-request`; `*_Feature_Brief.md` when `Route = feature`. Exactly one brief is produced per approved idea, keyed off the route.
-- **State fields successors read:** `Status` (must be `Routed` for handoff — terminal success), `Route` (`new-project` / `change-request` / `feature` / `portfolio-inform`), `Brief File` (relative path to the brief in the per-idea subfolder), `Depth Level`, `Idea Name`, `Project ID` (if targeting an existing project — for AI-PPM correlation).
+- **Guaranteed output** (relative to marker): `ilc-state.md` (✅ always), Idea Register entry (✅ always), Decision Log entry (✅ always), `{NNN}-{slug}/*_GoNoGo_Decision_Record.md` (✅ always), `{NNN}-{slug}/*_Evidence_Brief.md` (✅ always, any decision A4). **Conditional briefs:** `*_Approved_Idea_Brief.md` when `Route = new-project`; `*_Change_Request_Brief.md` when `Route = change-request`; `*_Feature_Brief.md` when `Route = feature`. Exactly one route-brief is produced per approved idea, keyed off the route; the Evidence Brief is separate and always produced (see `idea-lifecycle/approve.md` Step 6a).
+- **State fields successors read:** `Status` (must be `Routed` for handoff — terminal success), `Route` (`new-project` / `change-request` / `feature` / `portfolio-inform`), `Brief File` (relative path to the brief in the per-idea subfolder), `Evidence Brief File` (relative path to `*_Evidence_Brief.md` — AI-PILC's Stage 1/6 read this), `Depth Level`, `Idea Name`, `Project ID` (if targeting an existing project — for AI-PPM correlation).
 
 ### Successor detection (forward-compatible)
 - **`new-project`:** AI-FLO dispatches to AI-PILC (if available) → fallback: AI-PILC directly reads `ilc-state.md` and consumes the Approved Idea Brief via Mode E intake.
@@ -239,16 +239,18 @@ On `new-project`, AI-ILC may also set `portfolio-inform` so AI-PPM (if present) 
 
 Six stages, one governed pipeline. Each stage produces its primary artifact behind an approval gate. **Load the stage's detail file before executing it** — the detail file holds the full step-by-step instructions, depth adaptation, gate, transition message, and edge cases.
 
-| # | Stage | Exec | Lead persona · sub-role | Primary output / gate | Detail file |
-|:-:|-------|------|-------------------------|-----------------------|-------------|
-| 1 | **Capture** | ALWAYS | Product/Innovation Mgr | Idea registered + state file · gate: capture summary confirmed | `idea-lifecycle/capture.md` |
-| 2 | **Shape** | ALWAYS (adaptive) | PM · business-analyst | Idea Statement (working doc) · gate: shaped idea approved | `idea-lifecycle/shape.md` |
-| 3 | **Evaluate** | ALWAYS (adaptive) | PM · financial-analyst | Score /35 + Value Analysis · gate: Proceed/Park/Reject confirmed | `idea-lifecycle/evaluate.md` |
-| 4 | **Scope** | CONDITIONAL (if Proceed) | process-designer · resource-planner | In/out + effort estimate · gate: scope agreed | `idea-lifecycle/scope.md` |
-| 5 | **Approve** | CONDITIONAL (if Scoped) | PM · risk-analyst | Go/No-Go Decision Record · gate: explicit APPROVE/PARK/REJECT | `idea-lifecycle/approve.md` |
-| 6 | **Route & Handoff** | CONDITIONAL (if Approved) | PM · change-manager | Brief (Approved Idea / Change Request / Feature) · no forward gate (final) | `idea-lifecycle/route-handoff.md` |
+| # | Stage | Exec | Lead persona · sub-role | Primary output / gate | gateTier | Detail file |
+|:-:|-------|------|-------------------------|-----------------------|:--------:|-------------|
+| 1 | **Capture** | ALWAYS | Product/Innovation Mgr | Idea registered + state file · gate: capture summary confirmed | advisory | `idea-lifecycle/capture.md` |
+| 2 | **Shape** | ALWAYS (adaptive) | PM · business-analyst | Idea Statement (working doc) · gate: shaped idea approved | advisory | `idea-lifecycle/shape.md` |
+| 3 | **Evaluate** | ALWAYS (adaptive) | PM · financial-analyst | Score /35 + Value Analysis · gate: Proceed/Park/Reject confirmed | advisory | `idea-lifecycle/evaluate.md` |
+| 4 | **Scope** | CONDITIONAL (if Proceed) | process-designer · resource-planner | In/out + effort estimate · gate: scope agreed | advisory | `idea-lifecycle/scope.md` |
+| 5 | **Approve** | CONDITIONAL (if Scoped) | PM · risk-analyst | Go/No-Go Decision Record · gate: explicit APPROVE/PARK/REJECT | locked | `idea-lifecycle/approve.md` |
+| 6 | **Route & Handoff** | CONDITIONAL (if Approved) | PM · change-manager | Brief (Approved Idea / Change Request / Feature) · no forward gate (final) | — | `idea-lifecycle/route-handoff.md` |
 
 **Stage gates:** never auto-progress past a gate without explicit user approval. Park/Reject at Evaluate or Approve is a valid, governed early exit (clean close with audit trail). Depth changes are user-controllable at any gate — see `common/session-continuity.md`.
+
+**`gateTier` applies only when `gatePolicy: risk-tiered`** (a project parameter set once at intake — see `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`); under the default `gatePolicy: full`, every gate above behaves identically to today regardless of this column. `locked` = the stage's artifact commits a decision or seeds a governed element (Stage 5's Go/No-Go); every other stage is `advisory`; `—` marks a gateless row. See `GATE_PROTOCOL.md` §21.11.
 
 ---
 

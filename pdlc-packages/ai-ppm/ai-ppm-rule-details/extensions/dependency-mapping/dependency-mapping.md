@@ -128,4 +128,43 @@ If a provider project deteriorates (🟢→🟡 or 🟡→🔴), alert for all c
 
 ---
 
+## Programme Cadence (C6) — profile-gated to `multi-team`
+
+**This is deliberately lighter than a scaled agile framework.** No PI planning ceremony, no release train, no new roles. A programme with several teams whose work depends on other teams' work needs exactly three recurring moments, and each one is **derived from the dependency graph above** rather than scheduled because a framework says so. If the graph is empty, none of them are needed and none should be run.
+
+### The three moments
+
+| # | Moment | Frequency | Derived from | What it decides |
+|:-:|--------|-----------|--------------|-----------------|
+| 1 | **Increment planning** | once per increment (the programme's own planning horizon — commonly 6–12 weeks) | the dependency graph's **critical path** | which cross-project dependencies are committed for this increment, by whom, and by when |
+| 2 | **Integration cadence** | the shortest interval at which two dependent projects can prove they still fit — often weekly | every **edge** in the graph | whether each committed dependency's contract still holds, before the consuming team builds further on it |
+| 3 | **Cross-context release coordination** | at each release boundary | edges whose provider and consumer **release separately** | release order, and which contract versions ship together |
+
+### Sizing each one from the graph — not from a template
+
+- **No cross-project edges → no programme cadence at all.** Projects that do not depend on each other do not need to synchronise, and a standing meeting for them is pure cost. This is the case a framework adopted wholesale gets wrong.
+- **The integration cadence is set by the shortest edge, not the average.** Two teams integrating monthly while a third needs weekly signal means the third is the constraint. Averaging produces a rhythm that is too slow for one pair and wasteful for the others.
+- **Only edges that cross a release boundary need release coordination.** A provider and consumer that ship together have already coordinated by shipping.
+- **A dependency with no named date is not on the cadence** — it is on the register as an unscheduled dependency, which is a finding for increment planning to resolve, not something to route around.
+
+### The one output
+
+```markdown
+## Programme Cadence
+
+**Increment:** {N} weeks, {start} → {end}   **Integration cadence:** {interval}   **Set by:** {the shortest edge — name it}
+
+| Committed dependency | Provider | Consumer | Due | Contract | Integration proof | Release together? |
+|----------------------|----------|----------|-----|----------|-------------------|-------------------|
+| {edge} | {project} | {project} | {date} | {ref@version} | {the check that shows it still fits} | {yes / no — order} |
+
+**Unscheduled dependencies** ({N}): {list} — no committed date; resolve at the next increment planning.
+```
+
+**"Integration proof" is a column, not a note.** A dependency that is coordinated in a meeting and never exercised between meetings is a dependency whose breakage is discovered at the release boundary. Where the programme runs per-team workspaces, the proof already exists: it is the consumer-owned contract test AI-TGE derives for that seam (`ai-tge/…/strategy/test-requirement-derivation.md` Step 4b), and the column should point at it rather than describe something new.
+
+**Cadence changes are decisions, and belong in the governance spine** (`PPM-D-{NNN}`). A programme whose integration cadence quietly stretched from weekly to monthly has made a real change to how early it finds problems, and it should be as visible as any other portfolio decision.
+
+---
+
 *This extension makes invisible inter-project dependencies visible — preventing the #1 cause of portfolio-level schedule failure.*

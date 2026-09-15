@@ -28,8 +28,8 @@ API-contract-first means publishing a machine-readable contract (OpenAPI spec, G
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Integration defects average 3–5x the cost of specification-stage defects. A 2-hour contract review prevents 2–3 weeks of integration debugging across multiple teams. |
-| Timeline | Projects with undocumented APIs average 4–8 weeks of unplanned "integration hardening" before release. Contract-first projects integrate in days because both sides already conform. |
+| Cost | An integration defect costs far more to resolve than the same misunderstanding caught at specification time, because by then two teams have built against incompatible assumptions. A contract review is a short conversation; reconciling two shipped implementations is not. |
+| Timeline | Projects with undocumented APIs discover an unplanned "integration hardening" phase before release. Contract-first projects do not, because both sides were already conforming to the same agreed shape. |
 | Quality | Without contracts, error handling is inconsistent — each endpoint returns errors differently. Consumers build fragile parsing logic. Production incidents cascade because error propagation was never designed. |
 | Team | Producer-consumer friction ("you changed the API without telling us") erodes trust. Contract-first makes changes visible, negotiable, and versioned — disagreements become design conversations, not blame. |
 | Risk | Security vulnerabilities concentrate at API boundaries (injection, auth bypass, data exposure). Without an explicit contract, security review has no surface to inspect — reviewers must read implementation to find the interface. |
@@ -42,7 +42,7 @@ API-contract-first means publishing a machine-readable contract (OpenAPI spec, G
 |---------|---------|---------------------|
 | **AI-ADLC (Architecture Design Life Cycle)** | Stage 10 — API Architecture | Dedicated stage that produces API contracts, versioning strategy, and error-handling standards BEFORE implementation. Gate prevents proceeding without defined interfaces. |
 | **AI-ADLC** | ADR for API decisions | Technology choices (REST vs. GraphQL vs. gRPC), versioning approach (URL vs. header vs. content-type), and auth strategy each produce an ADR with consequences documented. |
-| **AI-DWG (Workspace Generator)** | API standards steering file | Generates `api-standards.md` steering file from AI-ADLC's API architecture decisions — embedding contract-first rules into the development workspace so AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle) enforces them during build. |
+| **AI-DWG (Workspace Generator)** | API standards rule file | Generates `api-standards.md` rule file from AI-ADLC's API architecture decisions — embedding contract-first rules into the development workspace so AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle) enforces them during build. |
 | **AI-GCE (Governance & Compliance Engine)** | API compliance rules | Derives enforcement hooks that block implementation without corresponding contract: no endpoint code without OpenAPI spec entry, no breaking changes without version bump, no undocumented error codes. |
 | **AI-ADLC** | Integration design (Stage 11) | Maps all integration points, data flows, and contract dependencies. Produces integration contracts that define exactly what crosses each boundary — not just "Service A calls Service B" but the full data shape, auth mechanism, and failure mode. |
 
@@ -72,6 +72,13 @@ API-contract-first means publishing a machine-readable contract (OpenAPI spec, G
    └─ Breaking changes require contract version bump + migration
 ```
 
+```mermaid
+flowchart TD
+    S1["1. Define the contract<br/>OpenAPI/GraphQL/AsyncAPI/Protobuf,<br/>reviewed by producer AND consumer"] --> S2["2. Generate artifacts from contract<br/>client SDKs, server stubs,<br/>mock servers, validation middleware"]
+    S2 --> S3["3. Implement against the contract<br/>producer fills stubs, consumer uses SDK"]
+    S3 --> S4["4. Contract becomes the test oracle<br/>contract tests + consumer tests,<br/>breaking changes need a version bump"]
+```
+
 The contract is the single source of truth. Code that contradicts it is a bug — in the code, not the contract.
 
 ---
@@ -98,9 +105,9 @@ API contracts are the load-bearing interfaces of distributed systems. Without th
 
 | Document | Location |
 |----------|----------|
-| How ADLC Progressive Decomposition Works | `knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
+| How ADLC Progressive Decomposition Works | [`knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md`](HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -19,7 +19,7 @@ type: process
 
 ## Purpose
 
-Validates that the Project Initiation Package (PIP) produced by AI-PILC meets professional PMO quality standards. Checks deliverable completeness across all 16 stages, phase-gate compliance (no auto-progression without user approval), stakeholder coverage adequacy, management register integrity, and cross-reference consistency between artifacts.
+Validates that the Project Initiation Package (PIP) produced by AI-PILC meets professional PMO quality standards. Checks deliverable completeness across all 16 core stages — plus stage 13b (Migration Workstream) when the project's `programType` is `migration` or `brownfield`, and confirms its **absence** otherwise — phase-gate compliance (no auto-progression without user approval), stakeholder coverage adequacy, management register integrity, and cross-reference consistency between artifacts.
 
 ## When to Invoke
 
@@ -118,7 +118,7 @@ If you skipped `IQA__` and the PIP is already in use:
 
 ## Related
 
-- **Workflow source:** `ai-pilc-rules/core-workflow.md` (defines the 16 stages and gates)
+- **Workflow source:** `ai-pilc-rules/core-workflow.md` (defines the 16 core stages, conditional stage 13b, and the gates)
 - **Process overview:** `ai-pilc-rule-details/common/process-overview.md`
 - **Content validation:** `ai-pilc-rule-details/common/content-validation.md`
 - **Management framework:** `ai-pilc-rule-details/templates/management-framework.md`

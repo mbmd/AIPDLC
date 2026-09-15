@@ -26,6 +26,9 @@ ownership: generated
 | **Last Updated** | {ISO timestamp} |
 | **Engine Version** | AI-TGE v{version} |
 | **Initialized** | {ISO timestamp — first creation} |
+| **Gate Policy** | {full (default) / risk-tiered} (shared intake — mirrored from `pilc-state.md`/`polc-state.md`) |
+| **Challenge Window Open Since** | {ISO-date / n/a}  (set the moment the first digest gate under `gatePolicy: risk-tiered` opens; cleared once the challenge window closes at the next locked gate) |
+| **Pending Digests** | {list of `{stage, path}` / none}  (advisory-tier stages logged under `gatePolicy: risk-tiered` since the window opened; presented together at the next locked gate per `GATE_PROTOCOL.md` §21.11; always empty under `gatePolicy: full`) |
 
 ---
 

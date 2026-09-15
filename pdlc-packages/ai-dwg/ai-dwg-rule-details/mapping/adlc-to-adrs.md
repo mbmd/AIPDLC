@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Carries the **Architecture Decision Records (ADRs)** from the Architecture Package into the generated workspace as a reference document. Steering rules reference ADRs by number (ADR-001, ADR-004, etc.) but developers need the full rationale — options considered, decision drivers, and consequences — when questioning "why" behind a rule.
+Carries the **Architecture Decision Records (ADRs)** from the Architecture Package into the generated workspace as a reference document. rules reference ADRs by number (ADR-001, ADR-004, etc.) but developers need the full rationale — options considered, decision drivers, and consequences — when questioning "why" behind a rule.
 
 **Output:** `{workspace-root}/architecture/architecture-decision-records.md`
 
@@ -11,7 +11,7 @@ Carries the **Architecture Decision Records (ADRs)** from the Architecture Packa
 
 **Cluster:** Tech — belongs exclusively to the ADLC input cluster.
 
-**Type:** Reference document (NOT a steering file). Provides the "why" behind architecture rules that steering enforces as "what."
+**Type:** Reference document (NOT a rule file). Provides the "why" behind architecture rules that steering enforces as "what."
 
 ---
 
@@ -59,7 +59,7 @@ If AP has individual ADR files (`ADR-001.md`, `ADR-002.md`, etc.), merge them in
 If the AP does not contain ADRs, SKIP. Do NOT fabricate architectural decisions.
 
 ### Rule 4: Reference, Not Steering
-This file answers "why." Steering files answer "what must be done." Both are needed; they serve different purposes.
+This file answers "why." Rule files answer "what must be done." Both are needed; they serve different purposes.
 
 ---
 
@@ -87,6 +87,6 @@ This file answers "why." Steering files answer "what must be done." Both are nee
 
 - [ ] File exists at `architecture/architecture-decision-records.md`
 - [ ] Content is verbatim from AP
-- [ ] ADR IDs match those referenced in steering files
+- [ ] ADR IDs match those referenced in rule files
 - [ ] Provenance front-matter present
 - [ ] If consolidated from multiple files, each ADR clearly separated

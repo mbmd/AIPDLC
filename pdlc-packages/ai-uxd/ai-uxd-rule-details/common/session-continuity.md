@@ -144,4 +144,28 @@ All artifacts are persisted as markdown files in the UXP folder. They survive be
 
 ---
 
+## Hand-off Mode Behavior
+
+Full mechanism: AI-FLO `route/handoff-execution.md` (Step 2a — elected hand-off) and the session orchestrator's Hand-off Intake; the parameter: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` (`handoffMode`). A **user direction** (Workflow-Discipline rule 3), never a package's or FLO's decision.
+
+**Elicitation.** Stage 1 Step 5a (`discover/workspace-detection.md`) runs the ask-once resolve protocol: inherit from a predecessor marker or the spine's latest row; present → continue; absent → check this project's PPM dispatch authorization (`dispatch-authorizations/{project-id}.md`, if AI-PPM registered this project) for a `Handoff Mode Default`; present and not `not set` → adopt it, record a `UXD-{ABBREV}-D-{N}` row noting the portfolio origin, and mirror it into `uxd-state.md`; absent (AI-UXD ran first, no portfolio, or the portfolio default is `not set`) → ask once, record a `UXD-{ABBREV}-D-{N}` row and mirror it into `uxd-state.md`. Never re-asked. (§2a R-3 — full mechanism: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` `handoffMode` row, "Portfolio-level default" note.)
+
+**Under `Handoff Mode: manual` (the default):** nothing here changes. When the final stage sets `uxd-state.md` complete, AI-FLO presents the hand-off (toward AI-ADLC / AI-DWG per the bindings) for the user's confirmation.
+
+**Under `Handoff Mode: autonomous`:** nothing *inside* AI-UXD changes — every gate runs exactly as under `Gate Policy`. The final gate card ends with the hand-off line (`GATE_PROTOCOL.md` §21.12); after approval FLO validates the hop and, for the AI-DWG fan-in, starts it only once readiness is satisfied. This session ends at the final gate either way; the successor never loads into it.
+
+**Change at any time:** `HND__ mode manual | autonomous` — one Decision Log row, effective at the next hand-off, reopening nothing.
+
+---
+
+## Gate Policy Behavior
+
+Full mechanism: `GATE_PROTOCOL.md` §21.11. This package's stage table (`core-workflow.md` WORKFLOW STAGE INDEX) declares each stage's `gateTier` (`locked` | `advisory` | `—`).
+
+**Under `Gate Policy: full` (the default):** nothing here changes. Every gate behaves exactly as the rest of this file describes, regardless of a stage's `gateTier`.
+
+**Under `Gate Policy: risk-tiered`:** at an `advisory`-tier stage, write the draft artifact exactly as always (Draft-First is never skipped), then instead of pausing for individual approval: write a digest file (`{output_root}/gates/digest-stage-{N}.md` — stage, artifact path, a 3–5 bullet summary), set `approvedBy: policy` in the artifact's front matter, log a Decision Log row citing the digest, append the stage to `Pending Digests` (setting `Challenge Window Open Since` if this is the first pending digest), and continue to the next stage without waiting. At the next `locked`-tier gate (Design System Foundation, Component Library, Multi-Brand Theming, Accessibility Baseline, or either Assemble-phase handoff), present every pending digest together, immediately before that gate's own ordinary approval step; once approved, clear `Pending Digests` and `Challenge Window Open Since`. A `locked`-tier stage is never digested — it behaves exactly as under `full`, regardless of policy.
+
+---
+
 *Part of AI-UXD v1.0.0 | Reference: core-workflow.md § State Management*

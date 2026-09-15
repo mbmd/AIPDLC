@@ -44,7 +44,11 @@
 | `producerVersion` | 1 | Configuration table → `Producer Version` row value |
 | `route` | 1 | Configuration table → `Route` row value |
 | `derivedFrom` | 1 | Configuration table → `derivedFrom` row value |
-| `progress[]` | 1 | Progress table → one object per row: `{ stage, name, status, completed, notes }` |
+| `progress[]` | 1 | Progress table → one object per row: `{ stage, name, status, completed, notes, approvedBy }`. `approvedBy` (`user` \| `policy`) is read from that stage's own artifact front matter (`GATE_PROTOCOL.md` §21.3); `null` for a completed stage whose artifact predates §21.3 adoption. |
+| `gatePolicy` | 1 | Configuration table → `Gate Policy` row value (`full` default \| `risk-tiered`) |
+| `handoffMode` | 1 | Configuration table → `Handoff Mode` row value (`manual` default \| `autonomous`) |
+| `challengeWindowOpenSince` | 1 | Configuration table → `Challenge Window Open Since` row value (ISO-date or `null`) |
+| `pendingDigests[]` | 1 | Configuration table → `Pending Digests` row value, parsed into `{ stage, path }` objects; empty array if "none" |
 | `registerCounts` | 1 | Register Counts table → `{ decisions, changes, issues, actions, assumptions, lessons }` |
 | `decisions[]` | 2 | One object per table row: `{ id, date, summary, status }` |
 | `changes[]` | 3 | One object per table row: `{ id, date, description, status }` |

@@ -40,7 +40,7 @@ Build from Component Design (C4 L3) module ownership.
 
 1. Every module folder has an owner
 2. Shared kernel requires architect review
-3. Steering files require architect review
+3. Rule files require architect review
 4. If owners unknown: use `# TODO: Assign team ownership`
 
 ---

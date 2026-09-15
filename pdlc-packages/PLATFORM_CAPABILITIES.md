@@ -44,7 +44,7 @@ However, some features depend on **platform-specific infrastructure** that not a
 |---------|:----:|:-----------:|:---------:|:------:|:-----:|:--------:|:-------:|:---------:|
 | Workspace generation | ✅ | ✅ | ❌⁴ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | File creation (multi-file) | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Steering file output | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Rule file output | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 > ⁴ AI-DWG is a file generator — it needs to write ~30+ files. Not possible in a web chat context.
 
@@ -55,9 +55,9 @@ However, some features depend on **platform-specific infrastructure** that not a
 | Feature | Kiro | Claude Code | claude.ai | Cursor | Cline | Amazon Q | Copilot | Codex CLI |
 |---------|:----:|:-----------:|:---------:|:------:|:-----:|:--------:|:-------:|:---------:|
 | Rule generation (`.governance/rules/`) | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Hook generation (`.kiro/hooks/`) | ✅ Native | ⚠️ Generated but inert | ❌ | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert |
+| Hook generation (`.governance/hooks/`) | ✅ Native | ⚠️ Generated but inert | ❌ | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert |
 | **Hook execution (auto-enforcement)** | ✅ Native | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Agent generation (`.kiro/agents/`) | ✅ Native | ⚠️ Generated but inert | ❌ | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert |
+| Agent generation (`.governance/agents/`) | ✅ Native | ⚠️ Generated but inert | ❌ | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert | ⚠️ Generated but inert |
 | **Agent shortcut triggers (`SDC__` (Session Discipline), etc.)** | ✅ Native | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Compliance logging (JSONL) | ✅ Auto | ⚠️ Manual | ❌ | ⚠️ Manual | ⚠️ Manual | ⚠️ Manual | ⚠️ Manual | ⚠️ Manual |
 | Tier activation (progressive) | ✅ Auto | ⚠️ Manual | ❌ | ⚠️ Manual | ⚠️ Manual | ⚠️ Manual | ⚠️ Manual | ⚠️ Manual |
@@ -213,7 +213,7 @@ Codex CLI is the most important OpenAI-ecosystem target. It has full workspace f
 | What Doesn't Work | Why | Workaround |
 |-------------------|-----|------------|
 | Hook auto-execution | No event bus in Codex | Append critical rules to root `AGENTS.md` as "always check" instructions |
-| Agent shortcuts (`SDC__`, etc.) | No `.kiro/agents/` runtime | Paste the agent's prompt directly, or include it in `AGENTS.md` |
+| Agent shortcuts (`SDC__`, etc.) | No `.governance/agents/` runtime | Paste the agent's prompt directly, or include it in `AGENTS.md` |
 | Automatic compliance logging | Logging is triggered by hooks | Ask Codex to log manually |
 | Re-derivation auto-trigger | Requires fileEdited events | Say "re-derive governance" manually |
 | Tier auto-progression | Hook reads `.compliance-state.json` | Say "Activate next compliance tier" manually |

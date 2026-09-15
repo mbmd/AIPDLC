@@ -78,7 +78,7 @@ Operating rules agreed by the team — how work is organized, reviewed, and comm
 ## Communication
 - Async-first: decisions documented in ADRs/tickets — not in chat
 - Blockers: escalate within {hours}
-- Questions about architecture: check steering files first, then ask architect
+- Questions about architecture: check rule files first, then ask architect
 
 ## Quality Standards
 - "Done" means: passes DEFINITION_OF_DONE.md — no negotiation
@@ -110,7 +110,7 @@ inclusion: always
 | Role | Responsibilities | Boundaries (MUST NOT) |
 |------|-----------------|----------------------|
 | Architect | Define architecture, approve ADRs, review boundary changes | Write feature code, skip ADR for significant changes |
-| Developer | Implement features per steering rules, write tests | Make architecture decisions without ADR, violate module boundaries |
+| Developer | Implement features per rules, write tests | Make architecture decisions without ADR, violate module boundaries |
 | QA / Tester | Define test scenarios, verify acceptance criteria | Skip security testing, approve without running tests |
 | Security | Review auth/authz changes, validate security rules | Block non-security PRs, override architect decisions |
 | PM / Product | Define requirements, prioritize backlog, accept deliverables | Dictate technical approach, skip acceptance testing |
@@ -119,7 +119,7 @@ inclusion: always
 
 | AI MUST | AI MUST NOT |
 |---------|------------|
-| Follow ALL steering files | Invent new patterns outside steering rules |
+| Follow ALL rule files | Invent new patterns outside rules |
 | Ask when steering is unclear | Assume intent when rules conflict |
 | Produce code matching coding-standards.md | Use patterns from other projects/memory |
 | Respect module boundaries | Create cross-module dependencies without flagging |
@@ -130,7 +130,7 @@ inclusion: always
 - Architecture decisions: Architect approves
 - Code changes: Developer peer + CODEOWNER
 - Security-sensitive changes: Security role reviews
-- Steering file changes: Architect/Tech Lead only
+- Rule file changes: Architect/Tech Lead only
 - DoD exceptions: Tech Lead only (documented)
 ```
 
@@ -262,11 +262,11 @@ inclusion: always
 
 | Rule | Description |
 |------|-------------|
-| SG-01 | NEVER write code without checking relevant steering files first |
+| SG-01 | NEVER write code without checking relevant rule files first |
 | SG-02 | One task per session — complete before starting next |
 | SG-03 | Verify against DEFINITION_OF_DONE.md before declaring task complete |
-| SG-04 | If steering rules conflict or are unclear → ask, don't assume |
-| SG-05 | Log any deviation from steering rules with justification |
+| SG-04 | If rules conflict or are unclear → ask, don't assume |
+| SG-05 | Log any deviation from rules with justification |
 | SG-06 | Read module-structure.md before creating files in any module |
 | SG-07 | Read domain-context.md before naming any entity, variable, or endpoint |
 ```

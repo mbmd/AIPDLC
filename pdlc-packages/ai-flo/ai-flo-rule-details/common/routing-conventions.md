@@ -20,7 +20,7 @@ FLO identifies packages by their **marker files** — non-negotiable filenames t
 | AI-ADLC | `adlc-state.md` | State file | Project |
 | AI-UXD | `uxd-state.md` | State file | Project |
 | AI-POLC | `polc-state.md` | State file | Project |
-| AI-DWG | `.kiro/steering/workspace-rules.md` | Generated file | Project |
+| AI-DWG | `.governance/workspace-manifest.yaml` (legacy fallback: `rules/workspace-rules.md`) | Generated file | Project |
 | AI-GCE | `.compliance-state.json` | Engine state | Project |
 | AI-TGE | _(TBD — pending TGE build)_ | — | Project |
 

@@ -126,7 +126,7 @@ When `sessionDedup: true`, only the LAST event per `hook` + `file path` within a
   "type": "rederivation",
   "id": "rdr-{YYYYMMDD}-{HHmmss}-{seq}",
   "projectId": "{project-id}",
-  "trigger": "{list of changed steering files}",
+  "trigger": "{list of changed rule files}",
   "rulesUpdated": {count},
   "hooksUpdated": {count},
   "newArtifacts": {count},
@@ -140,7 +140,7 @@ When `sessionDedup: true`, only the LAST event per `hook` + `file path` within a
 ## Key Rules
 
 1. **Append-only:** Log files MUST NEVER be edited or deleted (GOV-LOG-002)
-2. **Git-committed:** compliance-log/ MUST NOT be in.gitignore (GOV-LOG-009)
+2. **Git-committed:** compliance-log/ MUST NOT be in .gitignore (GOV-LOG-009)
 3. **IDs are unique:** Format ensures no collisions (date + time + sequence)
 4. **Severity SLAs:** Critical = 24h remediation, High = 14d, Medium = 28d
 5. **Exception expiry:** Critical = max 30 days, High = max 90 days, Medium = max 180 days

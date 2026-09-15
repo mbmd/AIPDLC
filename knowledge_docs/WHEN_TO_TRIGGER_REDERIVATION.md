@@ -21,7 +21,22 @@
 | Sprint completed | ❌ No | N/A — run audit instead |
 | Tier graduation requested | ⚠️ Partial | Medium — activate dormant rules |
 | Bug fixed in existing code | ❌ No | N/A — existing rules still valid |
-| New steering file added manually | ✅ Yes | Medium — derive rules for new file |
+| New rule file added manually | ✅ Yes | Medium — derive rules for new file |
+
+```mermaid
+flowchart TD
+    Start{"What changed?"} --> Arch["Architecture-level<br/>(ADR revised, container added/removed,<br/>extension activated/deactivated)"]
+    Start --> Steer["Steering-level<br/>(manual edit to a rule file)"]
+    Start --> NoArch["No architecture change<br/>(refactor, bug fix, new team member,<br/>sprint completed)"]
+    Start --> Judgment["Depends on enforcement<br/>(team agreements, new tooling,<br/>CI/CD, performance requirements)"]
+
+    Arch --> Yes(["Re-derive — governance is stale"])
+    Steer --> Yes
+    NoArch --> No(["Don't re-derive — existing rules still valid"])
+    Judgment --> Maybe{"Is it enforced by hooks<br/>or Tier 3 governance?"}
+    Maybe -->|"yes"| Yes
+    Maybe -->|"no"| No
+```
 
 ---
 
@@ -29,7 +44,7 @@
 
 ### Architecture-Level Changes (Always Re-Derive)
 
-These changes mean your steering files and/or governance rules are stale:
+These changes mean your rule files and/or governance rules are stale:
 
 | Change | Pipeline | What Gets Updated |
 |--------|----------|-------------------|
@@ -42,14 +57,14 @@ These changes mean your steering files and/or governance rules are stale:
 
 ### Steering-Level Changes (GCE Re-Derivation Only)
 
-If you manually edit a steering file:
+If you manually edit a rule file:
 
 | Change | Action |
 |--------|--------|
 | Added new rules to `api-standards.md` | AI-GCE re-derives API-* category |
 | Modified `naming-conventions.md` | AI-GCE re-derives NAME-* category |
-| Created new steering file (e.g., `performance-budgets.md`) | AI-GCE derives entirely new rule category |
-| Deleted a steering file | AI-GCE flags derived rules as orphaned |
+| Created new rule file (e.g., `performance-budgets.md`) | AI-GCE derives entirely new rule category |
+| Deleted a rule file | AI-GCE flags derived rules as orphaned |
 
 ---
 
@@ -91,7 +106,7 @@ Step 1: Identify what changed
         └── ADR revision? Steering edit? Extension change?
 
 Step 2: Run AI-DWG Mode 2 (if architecture changed)
-        └── Updates steering files to match new architecture
+        └── Updates rule files to match new architecture
         └── Sends downstream signal to AI-GCE
 
 Step 3: Run AI-GCE re-derivation
@@ -103,6 +118,13 @@ Step 4: Post-re-derivation audit
         └── Quick compliance scan against new rules
         └── Baseline new violations (if new rules find existing issues)
         └── Communicate changes to team
+```
+
+```mermaid
+flowchart TD
+    S1["Step 1: Identify what changed<br/>(ADR revision? steering edit? extension change?)"] --> S2["Step 2: Run AI-DWG Mode 2<br/>(if architecture changed)<br/>updates rule files + signals AI-GCE"]
+    S2 --> S3["Step 3: Run AI-GCE re-derivation<br/>reads the signal, proposes a rule diff,<br/>you approve or reject"]
+    S3 --> S4["Step 4: Post-re-derivation audit<br/>compliance scan, baseline new violations,<br/>communicate to team"]
 ```
 
 ---
@@ -135,10 +157,10 @@ If no one ran re-derivation and you're unsure:
 
 | Document | Location |
 |----------|----------|
-| Pattern: Downstream Signaling | `knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md` |
-| Pattern: Non-Destructive Reconciliation | `knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
-| What If Architecture Changes Break Governance | `knowledge_docs/WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md` |
+| Pattern: Downstream Signaling | [`knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md`](PATTERN_DOWNSTREAM_SIGNALING.md) |
+| Pattern: Non-Destructive Reconciliation | [`knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md`](PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
+| What If Architecture Changes Break Governance | [`knowledge_docs/WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md`](WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

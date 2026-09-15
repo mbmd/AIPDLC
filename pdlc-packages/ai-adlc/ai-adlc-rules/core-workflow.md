@@ -197,12 +197,12 @@ AI-ADLC is the **third node** in the AI-* PDLC Family sequential chain (POLC →
 - **PBP (AI-POLC):** product vision, prioritized epics, roadmap timing, DoR/DoD → what to optimize for, capacity/phasing, quality attributes. *If present.*
 - **UXP (AI-UXD):** personas, user flows, IA, design tokens, accessibility baseline, platform decisions → API surface, auth/role model, frontend constraints, deployment topology. *If present.*
 - **Standalone:** PRD/spec document, verbal interview, or existing architecture (brownfield).
-- **Detection:** scan `pdlc-ws/projects/*/` for `pip/pilc-state.md`, `backlog/polc-state.md`, `ux/uxd-state.md`. Load **ALL** present — ADLC synthesizes, it does not pick one "mode." Absence never blocks (graceful degradation,); UXD/POLC frequently complete *after* ADLC, so a non-destructive reconciliation pass is offered if a UXP/PBP appears or changes after the AP exists.
+- **Detection:** scan `pdlc-ws/projects/*/` for `pip/pilc-state.md`, `backlog/polc-state.md`, `ux/uxd-state.md`. Load **ALL** present — ADLC synthesizes, it does not pick one "mode." Absence never blocks (graceful degradation); UXD/POLC frequently complete *after* ADLC, so a non-destructive reconciliation pass is offered if a UXP/PBP appears or changes after the AP exists.
 
 ### I Produce (Successor: AI-DWG)
 - **Marker:** `adlc-state.md` — non-negotiable filename; how AI-DWG detects ADLC output.
 - **Output root:** `{project_root}/architecture/` (numbered). The AP is consumed by AI-DWG.
-- **Guaranteed files:** `adlc-state.md`, `Architecture_Workbook.md`, `01_Architecture_Vision.md`, `02_System_Context_C4L1.md`, `03_Container_Diagram_C4L2.md`, `04_Technology_Stack.md`, `06_Security_Identity_Architecture.md`, `07_Data_Architecture.md`, `08_API_Architecture.md`, `09_Integration_Architecture.md`, `10_Infrastructure_Deployment.md`, `11_Component_Diagram_C4L3.md`, `ADR/ADR-000_Template.md` + all `ADR/ADR-{NNN}_*.md`, the 4 spine registers (`management_framework/{Decision,Change,Issue,Lessons}_*.md`), `ARCHITECTURE_PACKAGE_README.md`. **Conditional:** `05_MultiTenancy_Architecture.md` (multi-tenant systems only).
+- **Guaranteed files:** `adlc-state.md`, `Architecture_Workbook.md`, `01_Architecture_Vision.md`, `02_System_Context_C4L1.md`, `03_Container_Diagram_C4L2.md`, `context-registry.md` (X3 — `BC-*` minted for every project, regardless of profile or team data), `04_Technology_Stack.md`, `06_Security_Identity_Architecture.md`, `07_Data_Architecture.md`, `08_API_Architecture.md`, `09_Integration_Architecture.md`, `10_Infrastructure_Deployment.md`, `11_Component_Diagram_C4L3.md`, `ADR/ADR-000_Template.md` + all `ADR/ADR-{NNN}_*.md`, the 4 spine registers (`management_framework/{Decision,Change,Issue,Lessons}_*.md`), `ARCHITECTURE_PACKAGE_README.md`. **Conditional:** `05_MultiTenancy_Architecture.md` (multi-tenant systems only); `architecture/glossary/{BC-slug}.md` (one per bounded context, only when strategic design is active — `programProfile: multi-team` or ≥2 `BC-*` rows).
 
 ### Detection Strategy
 Detect by marker (`adlc-state.md`), not by path: (1) user-provided path → use directly; (2) scan `pdlc-ws/projects/*/architecture/adlc-state.md` then legacy locations (`./adlc-state.md`, `./architecture/adlc-state.md`, `./{system}_Architecture/adlc-state.md`); (3) ask the user if not found.
@@ -220,23 +220,25 @@ AI-ADLC implements the `drift-intake@1.0` interface (`contracts/DRIFT_INTAKE_CON
 
 Five phases, 13 stages. Each stage produces one primary deliverable behind an approval gate. **Load the stage's detail file before executing it** — the detail file holds the full step-by-step instructions, depth adaptation, gate, and (where applicable) the phase/final completion message.
 
-| # | Phase | Stage | Exec | Primary output / gate | Detail file |
-|:-:|-------|-------|------|-----------------------|-------------|
-| 1 | 🔵 FOUNDATION | Workspace Detection & Context Loading | ALWAYS | State + folders + spine + registry · auto-proceeds to Stage 2 | `foundation/workspace-detection.md` |
-| 2 | 🔵 FOUNDATION | Requirements Ingestion | ALWAYS (adaptive) | Architecture Requirements Summary · gate: requirements confirmed | `foundation/requirements-ingestion.md` |
-| 3 | 🔵 FOUNDATION | Architecture Vision & Principles | ALWAYS | Architecture Vision · gate: vision + principles approved | `foundation/architecture-vision.md` |
-| 4 | 🟠 DECOMPOSITION | System Context — C4 Level 1 | ALWAYS | System Context (boundary + externals) · gate: boundary confirmed | `decomposition/system-context.md` |
-| 5 | 🟠 DECOMPOSITION | Container Design — C4 Level 2 | ALWAYS | Container Diagram (deployable units) · gate: decomposition confirmed | `decomposition/container-design.md` |
-| 6 | 🟡 DECISIONS | Technology Stack Selection | ALWAYS | Technology Stack + ADRs · gate: stack approved | `decisions/technology-stack.md` |
-| 7 | 🟡 DECISIONS | Multi-Tenancy & Data Isolation | CONDITIONAL (multi-tenant) | Multi-Tenancy Architecture + ADR · gate: isolation approved | `decisions/multi-tenancy.md` |
-| 8 | 🟡 DECISIONS | Security & Identity Architecture | ALWAYS | Security & Identity Architecture + ADRs · gate: security approved | `decisions/security-identity.md` |
-| 9 | 🟢 DESIGN | Data Architecture & Schema | ALWAYS | Data Architecture + ADRs · gate: data approved | `design/data-architecture.md` |
-| 10 | 🟢 DESIGN | API Architecture & Contracts | ALWAYS | API Architecture + ADRs · gate: API approved | `design/api-architecture.md` |
-| 11 | 🟢 DESIGN | Integration & Infrastructure | ALWAYS | Integration + Infrastructure/Deployment + ADRs · gate: approved | `design/integration-infrastructure.md` |
-| 12 | 🟢 DESIGN | Component Design — C4 Level 3 | ALWAYS | Component Design · gate: components approved | `design/component-design.md` |
-| 13 | 🚀 ASSEMBLY | Architecture Package Assembly | ALWAYS | Final AP + README + quality score (no gate — final) (+ final completion msg) | `assembly/package-assembly.md` |
+| # | Phase | Stage | Exec | Primary output / gate | gateTier | Detail file |
+|:-:|-------|-------|------|-----------------------|:--------:|-------------|
+| 1 | 🔵 FOUNDATION | Workspace Detection & Context Loading | ALWAYS | State + folders + spine + registry · auto-proceeds to Stage 2 | — | `foundation/workspace-detection.md` |
+| 2 | 🔵 FOUNDATION | Requirements Ingestion | ALWAYS (adaptive) | Architecture Requirements Summary · gate: requirements confirmed | advisory | `foundation/requirements-ingestion.md` |
+| 3 | 🔵 FOUNDATION | Architecture Vision & Principles | ALWAYS | Architecture Vision · gate: vision + principles approved | advisory | `foundation/architecture-vision.md` |
+| 4 | 🟠 DECOMPOSITION | System Context — C4 Level 1 | ALWAYS | System Context (boundary + externals) · gate: boundary confirmed | locked | `decomposition/system-context.md` |
+| 5 | 🟠 DECOMPOSITION | Container Design — C4 Level 2 | ALWAYS | Container Diagram (deployable units) + Context Registry (`BC-*` minted, X3) · gate: decomposition confirmed | locked | `decomposition/container-design.md` |
+| 6 | 🟡 DECISIONS | Technology Stack Selection | ALWAYS | Technology Stack + ADRs · gate: stack approved | locked | `decisions/technology-stack.md` |
+| 7 | 🟡 DECISIONS | Multi-Tenancy & Data Isolation | CONDITIONAL (multi-tenant) | Multi-Tenancy Architecture + ADR · gate: isolation approved | locked | `decisions/multi-tenancy.md` |
+| 8 | 🟡 DECISIONS | Security & Identity Architecture | ALWAYS | Security & Identity Architecture + ADRs · gate: security approved | locked | `decisions/security-identity.md` |
+| 9 | 🟢 DESIGN | Data Architecture & Schema | ALWAYS | Data Architecture + ADRs · gate: data approved | locked | `design/data-architecture.md` |
+| 10 | 🟢 DESIGN | API Architecture & Contracts | ALWAYS | API Architecture + ADRs · gate: API approved | locked | `design/api-architecture.md` |
+| 11 | 🟢 DESIGN | Integration & Infrastructure | ALWAYS | Integration + Infrastructure/Deployment + ADRs · gate: approved | locked | `design/integration-infrastructure.md` |
+| 12 | 🟢 DESIGN | Component Design — C4 Level 3 | ALWAYS | Component Design · gate: components approved | advisory | `design/component-design.md` |
+| 13 | 🚀 ASSEMBLY | Architecture Package Assembly | ALWAYS | Final AP + README + quality score (no gate — final) (+ final completion msg) | — | `assembly/package-assembly.md` |
 
 **Phase focus:** 🔵 FOUNDATION = WHAT are the drivers/constraints · 🟠 DECOMPOSITION = WHAT is the system shape (boundaries → containers) · 🟡 DECISIONS = WHAT technology & patterns (years-long choices) · 🟢 DESIGN = HOW it works inside · 🚀 ASSEMBLY = IS IT COMPLETE & consistent.
+
+**`gateTier` applies only when `gatePolicy: risk-tiered`**; under the default `gatePolicy: full`, every gate above behaves identically to today regardless of this column. `locked` = the stage's artifact seeds a governed element or contract (design §21.5's own list names Stages 4/5/6/8/9/10/11; Stage 7's isolation model is added here on the same rationale — a hard architectural/security boundary, conditional execution does not change its tier when it runs); Stage 12 (component internals) is `advisory` — it operates within boundaries already locked upstream. Extension activation can flip an `advisory` stage to `locked` for a specific run (e.g., `team-topologies` seeding governed `TEAM-*` assignments) — see §21.11. See `GATE_PROTOCOL.md` §21.11.
 
 **Phase gates:** never auto-progress past a gate without explicit user approval. C4 discipline is binding — never detail internals (L3) before boundaries (L1→L2) are defined and stable. Skipping, reordering (within DESIGN), depth changes, and stopping early are user-controllable — see Skipping & Customization above.
 
@@ -244,7 +246,7 @@ Five phases, 13 stages. Each stage produces one primary deliverable behind an ap
 
 ## Extensions (opt-in, v1.1)
 
-Eleven advanced architecture patterns are available as **opt-in** extensions — Event Storming, Domain Storytelling, DDD Tactical, Microservices, BFF Pattern, Event Sourcing / CQRS, Resilience Patterns, Feature Flags, Wardley Mapping, Threat Modeling (deep), and Team Topologies (team classification, interaction modes, Conway alignment + the shared `TEAM-*`/`BC-*`/`SVC-*` identity — Stage 5). Only their lightweight `*.opt-in.md` prompts are scanned at workflow start; the full rules file (`{name}.md`) loads ONLY when the user opts in at the relevant stage (4, 5, 6, 8, 9, 11, or 12). Once active, extension rules become **blocking constraints** verified at stage completion, and enabled extensions are tracked in `adlc-state.md`. Core workflow is 100% functional with zero extensions. Full mechanism + catalogue: `extensions/README.md`.
+Eleven advanced architecture patterns exist as extensions — most **opt-in** (a question the user answers), two **profile-gated** (they load automatically, without a question, once `programProfile: multi-team` is recorded X2/X5): Team Topologies (team classification, interaction modes, Conway alignment + the shared `TEAM-*`/`BC-*`/`SVC-*` identity — Stage 5) and, at Standard/Comprehensive depth, Event Storming (the default discovery method ahead of Stage 5; Domain Storytelling remains the opt-in alternative). `single-team` projects see the unchanged opt-in offer for both. Strategic DDD (context relationships, ACLs, per-context glossaries) is core, not an extension, whenever the profile is `multi-team` or the context registry holds 2+ `BC-*` rows — see `decomposition/ddd-strategic.md`; tactical DDD (aggregates, value objects, domain events) stays an opt-in extension. Only the opt-in extensions' lightweight `*.opt-in.md` prompts are scanned at workflow start; the full rules file (`{name}.md`) loads when the user opts in (or the profile gate fires) at the relevant stage (4, 5, 6, 8, 9, 11, or 12). Once active, extension rules become **blocking constraints** verified at stage completion, and enabled extensions are tracked in `adlc-state.md`. Core workflow is 100% functional with zero extensions active. Full mechanism + the three-state activation catalogue (ALWAYS / profile-gated / opt-in): `extensions/README.md`.
 
 ---
 

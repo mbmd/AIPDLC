@@ -64,7 +64,7 @@ AI-UXD exchanges with AI-POLC at the strategy stage — personas and journeys in
 
 AI-UXD doesn't produce deliverables that sit in a design tool. Its output feeds directly into:
 - **AI-POLC** — personas and journeys inform product strategy and backlog prioritization
-- **AI-DWG** — design tokens become workspace steering files (spacing, typography, color system)
+- **AI-DWG** — design tokens become workspace rule files (spacing, typography, color system)
 - **AI-GCE** — accessibility baseline becomes governance rules (enforcement, not just documentation)
 
 ### 2. Parallel, Not Sequential

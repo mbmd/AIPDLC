@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Transforms quantified performance requirements (p95/p99 SLOs, throughput targets) from Quality Attributes into a steering file governing response time budgets, measurement, and optimization rules.
+Transforms quantified performance requirements (p95/p99 SLOs, throughput targets) from Quality Attributes into a rule file governing response time budgets, measurement, and optimization rules.
 
 **Output:** `rules/performance-standards.md`
 

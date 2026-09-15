@@ -38,6 +38,8 @@ For each **installed** package (detected by the presence of `.aiflc/pdlc/ai-{cod
 | **M9** | Workspace HTML publishing (browsable shadow site) | whole workspace (tool-level) | Active |
 | **M10** | Build-method migration (bring a workspace to another build method's output shape) | DWG, GCE, TGE | Active |
 | **M11** | Team-topology workspace-set (single → per-team multi-workspace, opt-in) | ADLC, POLC, UXD, DWG, GCE | Active |
+| **M12** | Project-parameter back-fill (`programProfile` / `programType` / `gatePolicy` / `handoffMode`) | PILC, POLC, ADLC, DWG (+ ILC, UXD, FLO for `handoffMode`) | Active |
+| **M13** | Context registry for every project (`context-registry.md`, `BC-*` always minted) | ADLC, POLC, UXD, DWG | Active |
 
 ### Ownership handling (applies to every migration)
 
@@ -121,7 +123,7 @@ All transforms are **additive** — wrap existing code text in a link, add an an
 
 ## M5 — Companion placement correction (GCE/TGE → Layer 3)
 
-**Feature.** AI-GCE and AI-TGE are Layer-3 (Execute) companions — they belong in the AI-DWG-generated project workspace (`{slug}-workspace/`), not the Layer-2 design workspace. This migration detects workspaces where they were co-installed for use in Layer 2 (the legacy `full` install model) and offers to convert them to the correct two-workspace topology. [OI-204]
+**Feature.** AI-GCE and AI-TGE are Layer-3 (Execute) companions — they belong in the AI-DWG-generated project workspace (`{slug}-workspace/`), not the Layer-2 design workspace. This migration detects workspaces where they were co-installed for use in Layer 2 (the legacy `full` install model) and offers to convert them to the correct two-workspace topology.
 
 **Applies to.** Any `pdlc-ws/` workspace that has AI-GCE or AI-TGE **installed for use** alongside the design chain in a Layer-2 design workspace (i.e., the orchestrator routes `_GCE_`/`_TGE_` and the `packages[]` manifest list contains `ai-gce`/`ai-tge`).
 
@@ -135,7 +137,7 @@ All transforms are **additive** — wrap existing code text in a link, add an an
 1. **Convert to provisioning source:** move `ai-gce` and `ai-tge` from `packages[]` to `provisioningSource[]` in the manifest (add `role: provisioning-source`).
 2. **Strip routing rows from the orchestrator:** remove `_GCE_`/`_TGE_` activation rows + detection/path-map rows matching `ai-(gce|tge)-rules` from the deployed orchestrator. Insert the "Layer-3 companions staged inert" note (marker-guarded `AIFLC-COMPANION-NOTE`).
 3. **Inform about provisioning:** display guidance: "AI-GCE and AI-TGE are now staged as provisioning sources. When you next run `_DWG_` (or re-run DWG in reconciliation mode), answer Q3 = Yes to provision them into your project workspace. Or install the `governance` bundle directly into an existing project repo."
-4. **Non-destructive on existing outputs:** never delete or move any `.governance/`, `.kiro/hooks/`, or `.tge/` content the user already generated. Those are the team's outputs. This migration only adjusts the **package presence + routing**, not any derived governance artifacts.
+4. **Non-destructive on existing outputs:** never delete or move any `.governance/`, `.governance/hooks/`, or `.tge/` content the user already generated. Those are the team's outputs. This migration only adjusts the **package presence + routing**, not any derived governance artifacts.
 
 **Idempotency.** If `packages[]` does not contain `ai-gce`/`ai-tge` (already in `provisioningSource[]` or absent), migration is not pending. If the orchestrator already lacks the companion rows, skip step 2.
 
@@ -249,12 +251,12 @@ All transforms are **additive** — wrap existing code text in a link, add an an
 
 ## M11 — Team-topology workspace-set (single → per-team multi-workspace, opt-in)
 
-**Feature.** A project designed with the AI-ADLC `team-topologies` extension (a `TEAM-*`/`BC-*`/`SVC-*` identity in `team-context-registry.md`) can be regenerated as a **per-team workspace set** — a Layer-2 control plane (`{slug}-management/`: set-manifest + authoritative contract registry + roll-up) plus N clean Layer-3 per-team workspaces (`{slug}-workspaces/{team}/`), instead of one monorepo workspace. **Fully opt-in and default-safe:** a workspace stays single unless the team explicitly chooses per-team at AI-DWG Config Gate Q4. The split is **team-granular, never per-service.**
+**Feature.** A project designed with the AI-ADLC `team-topologies` extension (a `TEAM-*`/`SVC-*` identity riding alongside the always-minted `BC-*` in `context-registry.md`, formerly `team-context-registry.md`) can be regenerated as a **per-team workspace set** — a Layer-2 control plane (`{slug}-management/`: set-manifest + authoritative contract registry + roll-up) plus N clean Layer-3 per-team workspaces (`{slug}-workspaces/{team}/`), instead of one monorepo workspace. **Fully opt-in and default-safe:** a workspace stays single unless the team explicitly chooses per-team at AI-DWG Config Gate Q4. The split is **team-granular, never per-service.**
 
 **Applies to.** AI-ADLC (mints the identity), AI-POLC (first-class `Owning Team`/`Bounded Context` epic fields), AI-UXD (BC-*/TEAM-* tags), AI-DWG (emits the set), AI-GCE (cross-workspace GOV-TT roll-up).
 
 **Detection — is it pending?** Only relevant when the upgrade is *wanted* (opt-in, never forced):
-- The AP has `team-topologies` active + ≥2 teams in `team-context-registry.md`, AND the workspace is still a single monorepo (`.governance/workspace-manifest.yaml` has no `setMembership` and no sibling `{slug}-management/`), AND the team requests per-team topology → **pending (offered, not auto-applied)**.
+- The AP has `team-topologies` active + ≥2 teams in `context-registry.md`, AND the workspace is still a single monorepo (`.governance/workspace-manifest.yaml` has no `setMembership` and no sibling `{slug}-management/`), AND the team requests per-team topology → **pending (offered, not auto-applied)**.
 - No `team-topologies` identity, or one team owns everything, or the team keeps the single workspace → **not pending** (single workspace is a valid, supported end state).
 - Epic files carry `Owning Team`/`Bounded Context` as old free-text "Context-Aware Notes" rather than first-class fields → sub-migration: promote to first-class fields (POLC template alignment) before slicing.
 
@@ -263,6 +265,47 @@ All transforms are **additive** — wrap existing code text in a link, add an an
 **Idempotency.** Detection compares the topology recorded in the manifest (`workspaceTopology` + presence of `setMembership`/`{slug}-management/`) against what exists on disk, so a completed migration reports not-pending. Re-running is a safe no-op. Reverting to single is a separate, explicit choice (not auto-applied).
 
 **Ownership handling.** The set-manifest, authoritative contract registry, per-member manifests, and `TEAM_CHARTER.md` are generated — apply directly. Canonical `rules/` are byte-identical across members (guardrail-sync); team-specific `<!-- custom -->` rules are hybrid — preserved. Source code and spec folders are user-owned — never touched. Design-system tokens + accessibility baseline are shared across all members (never carved up per team).
+
+---
+
+## M12 — Project-parameter back-fill (`programProfile` / `programType` / `gatePolicy` / `handoffMode`)
+
+**Feature.** A pre-existing project's state file predates the shared project-parameter intake (`contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`) and lacks `Program Profile` / `Program Type` / `Gate Policy` / `Handoff Mode` fields. Back-fill them so downstream reads (profile-gated conversions, gate-policy behaviour, program-type-mode defaults, FLO's hand-off execution) find a value instead of an absent field. *(`handoffMode` added 2026-09-08,.)*
+
+**Applies to.** AI-PILC (`pilc-state.md`), AI-POLC (`polc-state.md`, PILC-absent projects), AI-ADLC (`adlc-state.md`), AI-DWG (projects the back-filled `programProfile`/`programType`/`gatePolicy` into both manifests on next reconciliation — `handoffMode` is **not** projected, it is a Layer-2 concern); for `handoffMode` additionally AI-ILC (`ilc-state.md`), AI-UXD (`uxd-state.md`), and AI-FLO (`flo-state.md` project block).
+
+**Detection — is it pending?** The originator state file (`pilc-state.md` or `polc-state.md`) lacks the `Program Profile` key entirely → **pending**. Key present (even if `single-team`, the explicit default) → **not pending** — a completed migration reports not-pending, the same idempotency test as every other migration in this catalogue.
+
+**Transform.** Default `programProfile: single-team` / `programType: build` / `gatePolicy: full`, **unless** `adlc-state.md` shows the `team-topologies` extension enabled with ≥ 2 teams recorded in `context-registry.md` — in that case propose `programProfile: multi-team` (with `Program Profile Source: derived`) for the user to confirm, following the same propose-not-apply rule as the live Stage-5 derivation (Step 8d). Record `Program Profile Source: declared` if the back-fill instead finds an unambiguous prior signal (e.g. `Scale: multi-team` already recorded in `polc-state.md`'s Context Factors); otherwise `derived` or leave unset per the confirmation outcome.
+
+**Transform (`handoffMode`).** Default `handoffMode: manual` — always, with no derivation and no proposal: an election to let FLO run hand-offs is a user direction that must be made, never inferred from a pre-existing project. Write the mirror row as `Handoff Mode: manual` and, if the project spine has no `handoffMode` decision row, leave the spine untouched (absence resolves to `manual`; the first package the user runs next will still not re-ask, because the mirror is now present).
+
+**Idempotency.** Re-run is a no-op once the four fields are present — detection is presence-based, not version-based. A single-team, manual-mode fixture back-fills to the explicit defaults and produces no other output change.
+
+**Ownership handling.** The four fields are generated (state-file marker fields) — apply directly, no `<!-- custom -->` preservation concern. Never overwrites a field the user or an earlier session already set.
+
+---
+
+## M13 — Context registry for every project (`context-registry.md`, `BC-*` always minted)
+
+**Feature.** (2026-09-07) made the context registry a **core, ALWAYS** artifact (design conversion X3) — every project gets a `context-registry.md` with at least one `BC-*` row minted from its container/context boundaries at Stage 5, regardless of `programProfile` or team data. Before this, the registry (then named `team-context-registry.md`) existed only for projects that opted into the `team-topologies` extension. This is what makes AI-ADLC's context map real for **every** project (design C1), not only multi-team ones.
+
+**Applies to.** AI-ADLC (mints `BC-*` at container-design; strategic design — `decomposition/ddd-strategic.md` — populates §3/§4 when 2+ contexts exist), AI-POLC (`Bounded Context` epic field reads it unconditionally), AI-UXD (`BC-*` tag on flows/journeys/wireframes reads it unconditionally X9), AI-DWG (module→workspace and relevance-map joins prefer it over name-matching whenever it exists).
+
+**Detection — is it pending?**
+- The project has an Architecture Package (`adlc-state.md` exists) but no `context-registry.md` and no legacy `team-context-registry.md` → **pending**.
+- The project has `team-context-registry.md` (the pre name, feature-gated) but not yet `context-registry.md` → **pending** (rename + backfill, not a fresh mint).
+- `context-registry.md` already exists → **not pending**.
+
+**Transform.**
+1. If a legacy `team-context-registry.md` exists: copy its `TEAM-*`/`BC-*`/`SVC-*` rows forward into `context-registry.md` verbatim (rename, not regenerate) — the identity is already correct, only the filename and the "opt-in" framing change.
+2. Otherwise: derive `BC-*` candidates from the AP's container/context diagram (Stage 5 output), one row per confirmed context (same discipline as the live Step 8a — confirm with the architect, do not silently mint), and write `context-registry.md` with those rows. No `TEAM-*`/`SVC-*` rows are invented — those stay absent unless team data or the `microservices` extension already exists.
+3. Leave §3 (Context Relationships) and §4 (Per-Context Glossary) as "N/A — single bounded context" unless the migrated/derived registry holds 2+ `BC-*` rows or `programProfile: multi-team` — in that case, offer (propose, never auto-apply) to run `decomposition/ddd-strategic.md` retroactively.
+4. Downstream readers (POLC epics, UXD tags, DWG joins) switch to reading `context-registry.md`; the legacy filename, if present, is left in place as a redirect stub for one release (not deleted by this migration).
+
+**Idempotency.** Detection is presence-based (`context-registry.md` exists on disk) — re-running once present is a no-op. A single-team, single-context project back-fills to exactly one `BC-*` row and produces no other output change; a project that already had `team-topologies` active back-fills its rows unchanged (rename only).
+
+**Ownership handling.** `context-registry.md` is a generated artifact (`ownership: generated`) — apply directly, no `<!-- custom -->` preservation concern. The migration never removes the legacy `team-context-registry.md` file itself (that removal is a separate, later cleanup once the corpus-wide reference sweep — confirms zero live readers of the old name).
 
 ---
 

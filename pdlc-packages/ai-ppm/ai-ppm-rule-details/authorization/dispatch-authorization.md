@@ -69,6 +69,10 @@ For each authorized project, capture execution constraints:
 
 > **Delivery-method-aware timeline (when reported).** If the project reports an AI delivery method with a dual timeline (manual baseline vs AI-method) via the roll-up (`monitoring/rollup-ingestion.md` → `planned_vs_baseline`), set the timeline ceiling against the **chosen-method** figure, with the manual baseline noted for transparency. A manual-only project (or one reporting no method) uses its single baseline. This keeps the enforced deadline consistent with the delivery method the project is actually using — never a stale manual baseline. This is *how code is produced* — distinct from the agile delivery methodology.
 
+### Step 6.3a: Carry the Portfolio Handoff Mode Default, if one is set (§2a R-3)
+
+Read `ppm-state.md` → Engine Status → `Handoff Mode Default`. Copy its current value (`manual` / `autonomous` / `not set`) into the dispatch authorization's Authorization Summary — **always write the field, even when the value is `not set`**, so the activated package can tell "no portfolio default exists" apart from "the default is manual" without inferring it from an absent row. This is a **fallback value only** — it is never this project's own `handoffMode` election, and it is copied as-is at the moment of dispatch, never re-read afterward (a later `HND__ portfolio-default` change applies to the *next* dispatch, not this one).
+
 ### Step 6.4: Produce Dispatch Authorization
 
 Generate one document per project in `dispatch-authorizations/`:
@@ -94,6 +98,7 @@ ownership: generated
 | **Authorization Type** | {Admit / Resume} |
 | **Governance Decision** | PGD-{NNN} |
 | **Authorized On** | {ISO-date} |
+| **Handoff Mode Default** | {manual \| autonomous \| not set}  (portfolio fallback only; read by the activated package's own `handoffMode` elicitation, never a decision this authorization makes) |
 
 ## Scope
 

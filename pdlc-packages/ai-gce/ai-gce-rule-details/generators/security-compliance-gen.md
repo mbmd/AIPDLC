@@ -21,7 +21,7 @@ During THIS activity, ALSO adopt the mindset of a **Security Architect**. This d
 ### Anti-Patterns for This Activity
 - Do NOT generate security rules with weak language ("should secure") — security is always MUST/NEVER
 - Do NOT defer security hooks to agentStop — secrets in code are dangerous at every intermediate state
-- Do NOT assume security-rules.md covers everything — built-in baseline applies regardless of steering content
+- Do NOT assume security-rules.md covers everything — built-in baseline applies regardless of rule content
 
 ### Quality Check
 A good output from this activity sounds like:
@@ -30,7 +30,7 @@ A good output from this activity sounds like:
 
 ---
 
-## Source Steering Files
+## Source Rule Files
 
 | File | What to Extract |
 |------|----------------|
@@ -39,7 +39,7 @@ A good output from this activity sounds like:
 
 ## Built-in Baseline (Always Generated)
 
-These rules exist regardless of steering content:
+These rules exist regardless of rule content:
 
 | Rule ID | Statement | Source |
 |---------|-----------|--------|
@@ -67,7 +67,11 @@ These rules exist regardless of steering content:
 | "SQL injection prevention: parameterized queries only" | SEC-11: NEVER use string concatenation for queries |
 | "CORS: explicit origin whitelist" | SEC-12: CORS must list explicit origins (no wildcard `*` in production) |
 
-> ⚠️ **`SEC-10/11/12` are produced but assigned to no hook.** `security-gate-check.json`'s prompt substantively checks input validation and query string-concatenation, but it does not **cite** these IDs, so those checks emit no attributable compliance event, and CORS (`SEC-12`) is checked by nothing. All three are deterministic and belong on a gate-fired sensor surface that does not exist yet. They are left produced-but-unassigned deliberately — assigning them to `security-gate-check` here would record enforcement that has not been designed.
+> ✅ **`SEC-10/11/12` now have an enforcement surface — the `pdlc-injection-patterns` gate-fired sensor** (built at merged item 24d, `common/gate-fired-sensors.md`; registry row added to the frozen contract §4 on 2026-09-12). All three are deterministic, and the sensor's script covers them together: `SEC-11` string-concatenated queries and commands, `SEC-10` unvalidated request bodies, `SEC-12` wildcard CORS origins. Each now emits an attributable compliance event under its own ID.
+>
+> **Under a non-`aidlc` build method there is no gate to hold**, so the same three rules are delivered by the blocking-hook variant at `common/non-aidlc-blocking-hooks.md` (or a CI backstop under `freestyle`) — the identical check logic, re-expressed for a surface that exists there.
+>
+> **What this note used to say, and why the correction matters.** Until 2026-09-12 it read *"produced but assigned to no hook … belong on a gate-fired sensor surface that does not exist yet."* That was true when written and stayed on the page for eleven days after the surface was built — so the **owning generator** for these rules was still telling its reader the enforcement did not exist, while three other files described the sensor as shipped. A stale "not yet built" note in the owning file is the most expensive place for this drift to sit: it is the file someone checks to decide whether to build the thing again.
 
 ### From `security-rules.md` → Data-Classification Section
 

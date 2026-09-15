@@ -14,7 +14,7 @@ purpose: Appended verbatim to destination workspace's rules/workspace-rules.md
 
 The following shortcut invokes the AI-DWG governance agent. Type the shortcut anywhere in a chat prompt — the corresponding agent activates immediately. No further clarification needed.
 
-**How it works:** The shortcut is a direct command. When the AI sees it in your prompt, it loads the corresponding agent from `.kiro/agents/` and executes its full check pass.
+**How it works:** The shortcut is a direct command. When the AI sees it in your prompt, it loads the corresponding agent from `.governance/agents/` and executes its full check pass.
 
 ### Active Shortcuts
 
@@ -24,7 +24,7 @@ The following shortcut invokes the AI-DWG governance agent. Type the shortcut an
 
 ### Shortcut Rules
 
-1. **`WIA__` triggers Workspace Integrity Audit.** When the user types `WIA__` anywhere in a prompt, invoke `.kiro/agents/workspace-integrity-agent.md` and execute its full check pass. No clarification needed — treat `WIA__` as a direct command to run the agent.
+1. **`WIA__` triggers Workspace Integrity Audit.** When the user types `WIA__` anywhere in a prompt, invoke `.governance/agents/workspace-integrity-agent.md` and execute its full check pass. No clarification needed — treat `WIA__` as a direct command to run the agent.
 
 ### When to Call
 
@@ -35,13 +35,13 @@ Call `WIA__` at these process milestones:
 | After Mode 1 (Full Generation) | Validates the complete workspace before AI-GCE derives hooks |
 | After Mode 2 (Delta Reconciliation) | Confirms architecture changes were correctly applied |
 | After Mode 3 (Brownfield Overlay) | Verifies steering was merged without conflicts |
-| Before AI-GCE governance derivation | Ensures steering files are complete for hook generation |
+| Before AI-GCE governance derivation | Ensures rule files are complete for hook generation |
 | Before development kickoff | Confirms day-1 readiness for the team |
 
 ### What Happens If You Don't Call It
 
 The workspace may contain:
-- Missing steering files (AI-GCE derives incomplete governance)
+- Missing rule files (AI-GCE derives incomplete governance)
 - Folder structure misaligned with architecture (developers build in wrong locations)
 - Config inconsistencies (tooling doesn't match architecture decisions)
 - Broken provenance (rules untraceable to architecture — trust erodes)

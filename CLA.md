@@ -2,7 +2,7 @@
 
 ## Individual Contributor License Agreement
 
-Thank you for your interest in contributing to AIFLC (AI Full Life Cycle), owned by Mohammad Maheri / Mohammad Maher Management Consultancy Company ("Licensor").
+Thank you for your interest in contributing to AIFLC (AI Full Life Cycle), owned by Mohammad Maheri ("Licensor").
 
 By submitting a contribution (code, documentation, or other materials) to the AIFLC project, you agree to the following terms:
 
@@ -21,7 +21,7 @@ By submitting a contribution (code, documentation, or other materials) to the AI
 You hereby grant to the Licensor a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to:
 
 - Reproduce, prepare derivative works of, publicly display, publicly perform, sublicense, and distribute your Contributions and such derivative works.
-- Distribute your Contributions under the Apache License 2.0 with Attribution Addendum, or any future license the Licensor adopts for the Project.
+- Distribute your Contributions under the Apache License 2.0, or any future license the Licensor adopts for the Project.
 
 ---
 
@@ -48,7 +48,7 @@ You understand that:
 
 - The Licensor is not obligated to use or include your Contribution.
 - The decision to include or exclude Contributions is at the sole discretion of the Licensor.
-- Your Contribution may be distributed under the Apache License 2.0 with Attribution Addendum (or any future license the Licensor adopts for the Project).
+- Your Contribution may be distributed under the Apache License 2.0 (or any future license the Licensor adopts for the Project).
 
 ---
 
@@ -86,4 +86,4 @@ Questions about this CLA? [Contact via LinkedIn](https://www.linkedin.com/in/moh
 ---
 
 *Based on the Apache Software Foundation Individual CLA*  
-*Last Updated: 2026-06-13*
+*Last Updated: 2026-09-07*

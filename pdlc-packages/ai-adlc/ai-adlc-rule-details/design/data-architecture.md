@@ -104,6 +104,62 @@ For each functional domain (from Stage 2), identify the primary entities:
 
 ---
 
+### Step 3b: Data Ownership — system of record, seam contracts, lineage (D5)
+
+**Execution:** ALWAYS. Step 3's `Ownership` column already names the owning module; this step turns that into a **governed** statement — one that AI-DWG can extract as a `data-ownership` element and AI-GCE can measure against the code. The cross-team rows (marked ⛓) are **profile-gated to `programProfile: multi-team`**.
+
+Step 3's rule "if two domains reference the same concept → identify the owning domain" is the right instinct and it is not enforceable as written, because it names a *domain* while the thing reality can be checked against is a **writer of a table**. This step closes that gap.
+
+#### (a) System of record per entity
+
+```markdown
+## System of Record
+
+| Entity | System of record (BC-* / container) | Writers | Readers | Read mechanism |
+|--------|-------------------------------------|---------|---------|----------------|
+| {entity} | BC-{slug} | BC-{slug} only | BC-{slug}, BC-{slug} | {published contract / read replica / API call} |
+```
+
+**Exactly one system of record per entity. No exceptions, no "shared".** If two contexts both need to write an entity, the model is wrong in one of three specific ways and the answer is to say which: the entity is really *two* entities with the same name (split them and give each an owner), or one context is performing an operation that belongs to the other (move the operation, not the table), or the boundary between the contexts is in the wrong place (fix the boundary in `context-registry.md`). **"Both own it" is not a fourth option** — it is the absence of a decision, and it fails silently, because everything works until the two writers disagree.
+
+**Readers never write.** A reader reaches the entity through the stated read mechanism — a published contract, a replica, an API — never by writing to the owner's tables. This is what the `data-ownership` comparator checks in code.
+
+#### (b) Data contracts at seams — alongside API contracts, not instead of them
+
+Where a context's data crosses a boundary, the shape it crosses in is a contract with the same standing as an API contract, and it is versioned the same way:
+
+```markdown
+## Data Contracts at Seams
+
+| Seam | Producing BC | Consuming BC(s) | Shape | Format | Version | Compatibility |
+|------|--------------|-----------------|-------|--------|---------|---------------|
+| {name} | BC-{slug} | BC-{slug} | {event / view / extract / replica} | {json-schema / avro / SQL view DDL} | {semver} | {backward / full} |
+```
+
+**Why this is separate from the API contract table (Stage 10).** An API contract governs a *call*; a data contract governs a *shape at rest or in flight* — a change-event payload, a shared view, a nightly extract. They fail differently: an API break is loud and immediate, a data-contract break is quiet and arrives at the consumer's next read. A programme that versions only its APIs has versioned only the loud half. ⛓ In a multi-team programme these rows are registered in `contracts/registry.yaml` alongside the OpenAPI/AsyncAPI entries, so AI-TGE derives a consumer-owned contract test for each one exactly as it does for an API.
+
+#### (c) Lineage
+
+For every entity that is **derived** rather than authored — a projection, a materialised view, a reporting table, a search index, a feature store — record where it came from:
+
+```markdown
+## Derived Data Lineage
+
+| Derived artifact | Sources | Transformation | Refresh | Owner | Downstream consumers |
+|------------------|---------|----------------|---------|-------|----------------------|
+| {artifact} | {entity, entity} | {sync method from Step 7 / job name} | {cadence + lag tolerance} | BC-{slug} | {who reads it} |
+```
+
+**Lineage is not documentation, it is the impact question.** When a source entity's schema changes, the only cheap way to know what breaks is to read this table. Without it, the answer is found by deployment. Reuse Step 7's sync rows rather than restating them — Step 7 says *how* a store stays consistent, this says *what depends on what* and **who to tell**.
+
+**A derived artifact with no recorded source is a finding, not a blank row.** Either it has a source that nobody wrote down, or it is authored data masquerading as derived — both are worth knowing before someone changes the thing upstream.
+
+#### What AI-DWG extracts from this step
+
+The System of Record table becomes one `data-ownership` governed element per entity (`ai-dwg/…/baseline/baseline-generation.md`), and AI-GCE checks in code that no context writes an entity it does not own. **Nothing here is extracted from prose** — an entity that never appears in the table produces no element, which the coverage report names rather than hides.
+
+---
+
 ### Step 4: Define Schema Patterns
 
 ```markdown
@@ -386,6 +442,10 @@ Save to:
 | Completeness | Every functional domain has entities identified |
 | Tenant scoping | All business tables are tenant-scoped (if multi-tenant) |
 | Ownership clear | Every entity has one owning module/container |
+| **System of record singular** | Every entity in Step 3b has **exactly one** system of record and a writer list containing only it; no entity is recorded as shared or co-owned |
+| **Readers have a read mechanism** | Every reader of an entity it does not own reaches it through a stated mechanism (contract / replica / API) — never by writing |
+| **Seam data contracts versioned** | Every data shape crossing a context boundary carries a format, a version and a compatibility policy; ⛓ multi-team: each is registered in `contracts/registry.yaml` alongside the API contracts |
+| **Lineage complete** | Every derived artifact names its sources, transformation, refresh cadence, owner and downstream consumers; a derived artifact with no source is reported, not left blank |
 | No orphans | Every entity participates in at least one relationship |
 | Lifecycle defined | Retention, backup, and deletion policies for all data categories |
 | Storage justified | Each storage layer has clear purpose (no redundant stores) |

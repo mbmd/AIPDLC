@@ -5,7 +5,7 @@
 
 ## Why a single resolution point
 
-AI-GCE has **24 rule-category generators**. The build method affects several of them (whether a check renders as a hook or a v2 sensor, whether the compliance log and process agents are generated at all, how enforcement is expressed). If each generator read `buildProfile` and decided for itself, the decision would be made 24 times and would drift the first time one generator was edited without the others. So the read happens **once, here**, and the generators consult the resolved decision — the same single-source discipline AI-TGE applies with `common/manifest-resolution.md` (item 6) and the phase mapping applies by reading AI-GCE's own `phase-gates-generator.md` rather than re-deriving it (items 7/16).
+AI-GCE has **24 rule-category generators**. The build method affects several of them (whether a check renders as a hook or a v2 sensor, whether a check is re-run or read from v2's outcome, how enforcement is expressed). If each generator read `buildProfile` and decided for itself, the decision would be made 24 times and would drift the first time one generator was edited without the others. So the read happens **once, here**, and the generators consult the resolved decision — the same single-source discipline AI-TGE applies with `common/manifest-resolution.md` (item 6) and the phase mapping applies by reading AI-GCE's own `phase-gates-generator.md` rather than re-deriving it (items 7/16).
 
 **Greenfield note:** before this file, **0 of 24 rule-category generators** dispatched on `buildProfile` — AI-GCE generated the same enforcement surface regardless of build method. This file is that dispatch, added in one place rather than sprinkled across the generators.
 
@@ -61,9 +61,30 @@ AI-GCE's three-tier progressive-compliance model does **two** things that are ea
 
 A generator that has no build-method variance (most of the 24) ignores this file entirely — it generates as it always has. A generator that *does* vary (the enforcement-surface generators — hooks-from-steering, security-compliance, cicd-gates, compliance-log-gov, agents-from-steering) reads the relevant resolved decision above and branches once. It does **not** re-read `buildProfile` or re-derive the mapping.
 
+## `docs-only` raises `ENF-001` — a HARD finding, not a quiet degradation (F4)
+
+This file is where the enforcement surface is resolved, so it is where the **absence** of one is detected.
+
+**When the resolution above yields `enforcementSurface: docs-only`** — no hooks installed (the platform supports none, or none were requested) and no v2 sensors emitted — AI-GCE MUST emit finding **`ENF-001`**, classified **HARD**, into the drift register (`drift/drift-register.md` → `ENF-001` section, which owns its shape). The evidence names the resolved `buildProfile`, the `platformTargets`, and which mechanism was expected but is unavailable.
+
+**Why a finding rather than a field.** `docs-only` is the state where AI-GCE has derived a complete, correct rule set and **nothing checks any of it**. Every other signal in the workspace looks healthy: the rules exist on disk, the governance report renders, the score computes. The one fact that matters — that no rule can fire — was previously visible only to someone who thought to read a manifest field. A gap that requires suspicion to notice is a gap that will not be noticed.
+
+**It blocks, and it is meant to be acceptable to unblock.** The gate holds until a **named owner** records an acknowledgement with a **rationale** and a **future expiry**, exactly as a waiver does. Documentation-only governance is a legitimate choice — an early-stage repo, an unsupported platform, a deliberate trial. What is not legitimate is *arriving there without a decision*. The expiry is what stops "temporary" from becoming permanent by inattention.
+
+**Boundary with `INV-L2-022`.** The conditional `hookDefinitions` gate-out guarantee is unchanged — a consumer still reads `enforcementSurface` to learn what it can rely on. `ENF-001` does not alter the guarantee; it makes the condition **loud** at the moment it is resolved, instead of leaving it for a downstream reader to discover.
+
+| Resolved surface | `ENF-001`? |
+|---|---|
+| `hooks` · `sensors` · `both` | No — a mechanism is present |
+| `docs-only`, no acknowledgement | **Yes — HARD, gate blocked** |
+| `docs-only`, valid unexpired acknowledgement | Recorded `ACKNOWLEDGED`; gate passes; surfaced in every scan summary and the coverage report so it stays visible |
+| `docs-only`, acknowledgement expired | Auto-reopens as `OPEN` HARD — same lifecycle as an expired waiver |
+
 ## Degradation
 
 A build method this file does not recognise (a future sixth value) degrades to the non-`aidlc` column (established hook/agent behaviour) **and** discloses the unknown value in the generation summary — never silently assumes `aidlc`. Suppressing AI-GCE's own audit surface for an unrecognised build method would remove governance with nothing proven to replace it.
+
+**The same instinct, one level up, is what `ENF-001` encodes:** an unrecognised build method degrades *loudly*, and so now does an absent enforcement mechanism.
 
 ---
 

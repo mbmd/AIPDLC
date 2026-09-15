@@ -1,0 +1,171 @@
+{
+  "generated": "2026-09-09T09:00:00Z",
+  "_note": "Example programme data surface. Invented for illustration - not a measurement, not a customer, not a pilot result. See README.md in this folder.",
+  "projects": [
+    {
+      "id": "PRJ-EXAMPLE-PARCEL-001",
+      "name": "Parcel Network (example programme)",
+      "status": "active",
+      "priority": 1,
+      "progress": 61,
+      "lastActivity": "2026-09-08",
+      "governance": {
+        "gatePolicy": "risk-tiered",
+        "coverage": {
+          "governedElements": 48,
+          "measured": 41,
+          "llmAssessed": 7,
+          "fidelity": "degraded"
+        },
+        "driftDispositions": {
+          "byDomain": [
+            {
+              "domainTag": "architecture",
+              "conform": 9,
+              "amend": 3,
+              "waive": 2,
+              "retire": 0,
+              "amendByCause": {
+                "designWrong": 2,
+                "worldMoved": 1,
+                "requirementChanged": 0
+              },
+              "medianTimeToAmendDays": 6.5
+            },
+            {
+              "domainTag": "data",
+              "conform": 6,
+              "amend": 2,
+              "waive": 0,
+              "retire": 1,
+              "amendByCause": {
+                "designWrong": 0,
+                "worldMoved": 0,
+                "requirementChanged": 2
+              },
+              "medianTimeToAmendDays": 11.0
+            },
+            {
+              "domainTag": "infrastructure",
+              "conform": 5,
+              "amend": 0,
+              "waive": 1,
+              "retire": 0,
+              "amendByCause": {
+                "designWrong": 0,
+                "worldMoved": 0,
+                "requirementChanged": 0
+              },
+              "medianTimeToAmendDays": null
+            },
+            {
+              "domainTag": "product",
+              "conform": 3,
+              "amend": 1,
+              "waive": 0,
+              "retire": 0,
+              "amendByCause": {
+                "designWrong": 1,
+                "worldMoved": 0,
+                "requirementChanged": 0
+              },
+              "medianTimeToAmendDays": 4.0
+            }
+          ],
+          "totals": {
+            "conform": 23,
+            "amend": 6,
+            "waive": 3,
+            "retire": 1
+          }
+        },
+        "setHealth": {
+          "members": 4,
+          "fresh": 3,
+          "stale": 1,
+          "unmeasured": 0,
+          "staleOldestReadAt": "2026-09-02"
+        },
+        "gateLatency": [
+          {
+            "id": "GATE-ADLC-05",
+            "draftedOn": "2026-08-24",
+            "approvedOn": "2026-08-27"
+          },
+          {
+            "id": "GATE-ADLC-08",
+            "draftedOn": "2026-08-29",
+            "approvedOn": "2026-09-02"
+          },
+          {
+            "id": "GATE-DWG-01",
+            "draftedOn": "2026-09-03",
+            "approvedOn": "2026-09-04"
+          },
+          {
+            "id": "GATE-GCE-01",
+            "draftedOn": "2026-09-05",
+            "approvedOn": null
+          }
+        ],
+        "digestRatio": 0.62,
+        "pendingDigests": [
+          {
+            "id": "GATE-ADLC-08",
+            "closedByPolicy": "2026-09-02",
+            "challengeWindowEnds": "2026-09-09"
+          },
+          {
+            "id": "GATE-DWG-01",
+            "closedByPolicy": "2026-09-04",
+            "challengeWindowEnds": "2026-09-11"
+          }
+        ],
+        "lastMeasuredAt": "2026-09-08"
+      },
+      "po": {
+        "outcomes": [
+          {
+            "epicId": "EPIC-ORD-01",
+            "name": "Address validation at capture",
+            "expectedOutcome": "Failed-delivery rate on first attempt falls for addresses captured through the new flow",
+            "successCriterion": "First-attempt failure rate for new-flow addresses below the pre-change rate for the same regions",
+            "measuredOutcome": "Below the pre-change rate in three of four regions; unchanged in the fourth",
+            "measuredAt": "2026-09-01",
+            "status": "validated"
+          },
+          {
+            "epicId": "EPIC-RTE-02",
+            "name": "Dynamic re-routing on depot overflow",
+            "expectedOutcome": "Overflow at a depot no longer forces same-day manual re-planning",
+            "successCriterion": "Manual re-plan events at overflow depots reduced against the recorded baseline",
+            "measuredOutcome": null,
+            "measuredAt": null,
+            "status": "shipped-unmeasured"
+          },
+          {
+            "epicId": "EPIC-BIL-01",
+            "name": "Surcharge transparency on invoice",
+            "expectedOutcome": "Billing disputes citing unexplained surcharges fall",
+            "successCriterion": "Dispute volume citing surcharge opacity falls against the recorded baseline",
+            "measuredOutcome": "No change detected",
+            "measuredAt": "2026-08-28",
+            "status": "kill-criterion-met"
+          }
+        ]
+      }
+    }
+  ],
+  "ppm": {
+    "totalProjects": 1,
+    "dispatched": 1,
+    "pending": 0,
+    "strategicFit": 71,
+    "topPriority": "PRJ-EXAMPLE-PARCEL-001"
+  },
+  "health": {
+    "totalBlockers": 1,
+    "stalledProjects": 0,
+    "overallProgress": 61
+  }
+}

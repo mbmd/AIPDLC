@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Transforms error handling patterns from Component Design (C4 L3 cross-cutting concerns) into a steering file governing how errors are created, propagated, logged, and returned to clients.
+Transforms error handling patterns from Component Design (C4 L3 cross-cutting concerns) into a rule file governing how errors are created, propagated, logged, and returned to clients.
 
 **Output:** `rules/error-handling.md` (ALWAYS generated)
 

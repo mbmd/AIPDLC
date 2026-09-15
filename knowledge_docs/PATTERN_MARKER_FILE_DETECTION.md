@@ -25,6 +25,16 @@ SUCCESSOR PACKAGE starts
 MARKER FOUND → read state, read guaranteed files, proceed
 ```
 
+```mermaid
+flowchart TD
+    Start["Successor package starts:<br/>'Where is my predecessor's output?'"] --> S1{"User provides<br/>path explicitly?"}
+    S1 -->|"yes"| UseIt["Use it"]
+    S1 -->|"no"| S2{"Scan common locations<br/>for marker file: found?"}
+    S2 -->|"yes"| UseIt
+    S2 -->|"no"| Ask["Ask user:<br/>'Where is the {pkg} output?'"]
+    UseIt --> Proceed["Read state, read guaranteed files, proceed"]
+```
+
 **One sentence:** Users choose WHERE output goes; packages define WHAT must exist there — and detection finds it by marker, not by path.
 
 ---
@@ -38,8 +48,8 @@ MARKER FOUND → read state, read guaranteed files, proceed
 | AI-ADLC (Architecture Design Life Cycle) | `adlc-state.md` | State file doubles as marker |
 | AI-POLC (Product Ownership Life Cycle) | `polc-state.md` | State file doubles as marker |
 | AI-UXD (UX Design) | `uxd-state.md` | State file doubles as marker |
-| AI-DWG (Workspace Generator) | `.kiro/steering/workspace-rules.md` | Workspace existence marker (generators don't have state files) |
-| AI-GCE (Governance & Compliance Engine) | `.kiro/hooks/` folder (with ≥1 `.json` file) | Folder existence = governance installed |
+| AI-DWG (Workspace Generator) | `rules/workspace-rules.md` | Workspace existence marker (generators don't have state files) |
+| AI-GCE (Governance & Compliance Engine) | `.governance/hooks/` folder (with ≥1 `.json` file) | Folder existence = governance installed |
 | AI-TGE (Test Governance Engine) | `tge-state.md` | Hybrid engine state file |
 | Shared governance spine | `management_framework/MANAGEMENT_FRAMEWORK.md` | Spine marker for consolidated governance |
 
@@ -58,8 +68,8 @@ Every chain handoff in the family uses marker detection:
 | AI-ADLC | AI-DWG | `adlc-state.md` |
 | AI-POLC | AI-DWG | `polc-state.md` |
 | AI-UXD | AI-DWG | `uxd-state.md` |
-| AI-DWG | AI-GCE | `.kiro/steering/workspace-rules.md` |
-| AI-DWG | AI-TGE | `.kiro/steering/workspace-rules.md` |
+| AI-DWG | AI-GCE | `rules/workspace-rules.md` |
+| AI-DWG | AI-TGE | `rules/workspace-rules.md` |
 
 ---
 
@@ -102,6 +112,15 @@ Legacy scan:
   ./{predecessor-name}/       ← folder named after package
   ./pilc-output/              ← legacy output folder
   ./docs/                     ← documentation folder
+```
+
+```mermaid
+flowchart TD
+    Scan["Scan for predecessor marker"] --> Standard{"Found in standard layout?<br/>projects/*/pip/, /architecture/, etc."}
+    Standard -->|"yes"| Found["Use it"]
+    Standard -->|"no"| Legacy{"Found in legacy/flat locations?<br/>./, ./pilc-output/, ./docs/"}
+    Legacy -->|"yes"| FoundLegacy["Use it, inform the user<br/>brownfield fallback"]
+    Legacy -->|"no"| NotFound["Not found: standalone mode"]
 ```
 
 > **Note:** the package never asks the user where predecessor output is. It scans deterministically. If a brownfield location is detected, the successor informs the user and operates from the standard layout for its own output.
@@ -158,7 +177,7 @@ Apply when:
 - [ ] A single filename can unambiguously identify the output
 
 Don't apply when:
-- The output location is fixed by platform convention (e.g., `.kiro/hooks/` is always there)
+- The output location is fixed by platform convention (e.g., `.governance/hooks/` is always there)
 - There's no predecessor/successor relationship
 - The output is a single file (just ask for the file path directly)
 
@@ -168,8 +187,8 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

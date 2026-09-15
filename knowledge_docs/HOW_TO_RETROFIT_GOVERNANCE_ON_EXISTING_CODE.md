@@ -33,6 +33,13 @@ Retrofitting governance does NOT mean fixing everything that's wrong today. It m
 └──────────────────────────────────────────────────────────────────┘
 ```
 
+```mermaid
+flowchart LR
+    Existing["Existing code, pre-governance<br/>baseline: 47 violations<br/>track improvement<br/>fix when touched"]
+    New["New code, post-governance<br/>enforce: zero tolerance<br/>block violations at commit<br/>continuous audit"]
+    Existing -.->|"code gets touched, migrates"| New
+```
+
 ---
 
 ## Before You Start
@@ -40,7 +47,7 @@ Retrofitting governance does NOT mean fixing everything that's wrong today. It m
 **You need:**
 - AI-GCE installed in your workspace
 - An existing codebase with SOME form of structure (any language, any framework)
-- Willingness to create a few steering files (minimum: `workspace-rules.md`)
+- Willingness to create a few rule files (minimum: `workspace-rules.md`)
 
 **You do NOT need:**
 - AI-DWG (Workspace Generator) to have generated the workspace
@@ -49,20 +56,54 @@ Retrofitting governance does NOT mean fixing everything that's wrong today. It m
 
 ---
 
+## The Fastest Path: Point AI-GCE at a Repository With Nothing (2026-09-07)
+
+Everything below this section still assumes you write at least one rule file first. There is now a faster on-ramp for the very first look: **point AI-GCE directly at a repository that has no steering, no Architecture Package, and no AI-DWG workspace at all**, and say "scan this repo" or "what would governance find here."
+
+```
+1. Point AI-GCE at the raw repository.
+2. AI-GCE derives candidate bounded contexts from the code itself — folder/import-graph
+   clustering, git co-change, CODEOWNERS, and schema-write footprint — the same evidence-
+   based mechanism AI-DWG's brownfield detection uses (see How AI-DWG Brownfield Detection
+   Works § Candidate Bounded Contexts).
+3. AI-GCE builds a candidate compliance baseline from those candidates (component
+   boundaries, detected tech stack, data model, CI) — marked "inferred from code,"
+   never enforced, never blocking.
+4. AI-GCE runs its drift comparison against that candidate baseline and reports findings
+   GROUPED BY CANDIDATE CONTEXT: "your payments module imports 6 times from inside
+   orders/internal/ — a boundary neither of you asked for," not a wall of generic
+   naming-convention complaints.
+5. Nothing is written to `.governance/` — this scan writes only to a clearly-provisional
+   `.governance-candidate/` folder, so it can never be mistaken for an installed
+   compliance layer.
+```
+
+```mermaid
+flowchart TD
+    S1["1. Point AI-GCE at the raw repository"] --> S2["2. Derives candidate bounded contexts<br/>from folder/import clustering, git co-change,<br/>CODEOWNERS, schema-write footprint"]
+    S2 --> S3["3. Builds a candidate compliance baseline<br/>inferred from code, never enforced"]
+    S3 --> S4["4. Runs drift comparison,<br/>reports grouped by candidate context"]
+    S4 --> S5["5. Writes only to .governance-candidate/<br/>never mistaken for an installed layer"]
+```
+
+**What this buys you:** a real, evidence-based answer in minutes, with zero setup — no rule file, no architecture document, no prior AI-DWG run. **What it is not:** an installed compliance layer. Every finding is advisory, and the report ends by naming the next step — run AI-ADLC Stage 5 to confirm the candidate contexts for real, then AI-DWG to generate a full workspace, then AI-GCE again for the real, enforced version. This wedge is the fast first look that makes the case for doing that; it is not a substitute for it.
+
+---
+
 ## Step-by-Step Retrofit
 
 ### Step 1: Create Minimal Steering
 
-AI-GCE needs at least one steering file to detect the workspace. Create:
+AI-GCE needs at least one rule file to detect the workspace. Create:
 
 ```
-.kiro/steering/
+rules/
 ├── workspace-rules.md       ← REQUIRED: describes your project context
 ├── tech-stack.md            ← What technologies you use
 └── naming-conventions.md    ← Your existing naming patterns
 ```
 
-**Tip:** Write steering files that describe what you ALREADY DO (current conventions), not what you aspire to. Governance should codify reality first, then raise the bar incrementally.
+**Tip:** Write rule files that describe what you ALREADY DO (current conventions), not what you aspire to. Governance should codify reality first, then raise the bar incrementally.
 
 **workspace-rules.md minimum:**
 ```markdown
@@ -80,17 +121,17 @@ If you have architecture documents (formal or informal), AI-DWG Mode 3 can gener
 
 1. Point AI-DWG at your existing codebase
 2. Provide whatever architecture docs exist
-3. AI-DWG scans the codebase, generates steering files that match your ACTUAL structure
+3. AI-DWG scans the codebase, generates rule files that match your ACTUAL structure
 4. Review and approve — steering is added alongside your code, nothing is modified
 
-**Skip this if:** You prefer to write steering files manually or don't have architecture docs.
+**Skip this if:** You prefer to write rule files manually or don't have architecture docs.
 
 ### Step 3: Run Initial AI-GCE Derivation
 
 1. Point AI-GCE at the workspace
 2. Select **Tier 1 only** (critical: do NOT start at Tier 2 or 3 on brownfield)
 3. AI-GCE derives rules from:
-   - Your steering files (project-specific)
+   - Your rule files (project-specific)
    - Built-in baseline (universal methodology rules)
 4. Review generated rules and hooks
 
@@ -135,6 +176,15 @@ Over time:
 - Track declining violation count (celebrate improvement)
 - When Tier 1 baseline drops below threshold → consider Tier 2
 
+```mermaid
+flowchart TD
+    S1["1. Create minimal steering<br/>workspace-rules.md required"] --> S2["2. Run AI-DWG Brownfield Overlay<br/>optional, if architecture docs exist"]
+    S2 --> S3["3. Run initial AI-GCE derivation<br/>Tier 1 only"]
+    S3 --> S4["4. Run baseline scan<br/>record violation counts + enforceFrom date"]
+    S4 --> S5["5. Activate enforcement, new code only<br/>existing tracked, new blocked"]
+    S5 --> S6["6. Progressive improvement<br/>fix baselined violations as touched"]
+```
+
 ---
 
 ## The "Fix When Touched" Rule
@@ -152,7 +202,7 @@ This prevents governance from becoming a blocker while ensuring every human touc
 
 ---
 
-## Steering Files for Brownfield
+## Rule Files for Brownfield
 
 Write steering that reflects reality, then evolve it:
 
@@ -171,7 +221,7 @@ Write steering that reflects reality, then evolve it:
 - Add testing-strategy.md with coverage thresholds
 - Consider Tier 2 activation
 
-Each steering file addition triggers AI-GCE re-derivation — new rules generated automatically.
+Each rule file addition triggers AI-GCE re-derivation — new rules generated automatically.
 
 ---
 
@@ -237,10 +287,10 @@ Track these metrics weekly:
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
-| Why Brownfield Awareness Matters | `knowledge_docs/WHY_BROWNFIELD_AWARENESS_MATTERS.md` (planned) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
+| Why Brownfield Awareness Matters | [`knowledge_docs/WHY_BROWNFIELD_AWARENESS_MATTERS.md`](WHY_BROWNFIELD_AWARENESS_MATTERS.md) (planned) |
 
-*Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-07 (added The Fastest Path — the AI-GCE wedge scan, design item L5) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -28,7 +28,7 @@ AI-FLO is the nervous system of the AI-* Family. It routes decisions down from t
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Configure** — Say: *"Using AI-FLO, configure routing for my project"*
 3. **AI-FLO reads markers** — Detects state files from other packages (`pilc-state.md`, `adlc-state.md`, etc.)
 4. **Routes automatically** — When a package completes, FLO determines the next destination

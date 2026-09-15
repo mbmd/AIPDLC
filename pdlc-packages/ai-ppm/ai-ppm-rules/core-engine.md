@@ -27,7 +27,7 @@ PPM stamps time in several places: a portfolio dashboard's "Last refreshed", a r
 Run this one command to get both the ISO-8601 instant and the Unix epoch in milliseconds, then reuse both values for the whole pass:
 
 ```powershell
-$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds
+$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds()
 ```
 
 - First line → ISO-8601 UTC instant for dashboard "Last refreshed", `generatedOn`, `ppm-state.md` `Last Activity`, decision/ingestion dates.
@@ -124,7 +124,7 @@ This role applies to ALL work done while this engine is active. Do not revert to
 
 ### Sub-Roles (Stage-Layered)
 
-The Portfolio Manager persona is the **primary lead for the entire engine**; specific stages additively layer a sub-role (never replacing the primary): Registration → `#persona-subrole-business-analyst`; Strategic Alignment → `#persona-subrole-product-strategist` (fallback: primary); Prioritization & Dashboards → `#persona-subrole-financial-analyst`; Governance Gate & Rebalancing → `#persona-subrole-risk-analyst`; Retirement → `#persona-subrole-change-manager`. Full mapping: `.kiro/steering/ai-ppm-rules.md`.
+The Portfolio Manager persona is the **primary lead for the entire engine**; specific stages additively layer a sub-role (never replacing the primary): Registration → `#persona-subrole-business-analyst`; Strategic Alignment → `#persona-subrole-strategic-analyst` (fallback: primary); Prioritization & Dashboards → `#persona-subrole-financial-analyst`; Governance Gate & Rebalancing → `#persona-subrole-risk-analyst`; Retirement → `#persona-subrole-change-manager`. Full mapping: `rules/ai-ppm-rules.md`.
 
 ---
 
@@ -188,6 +188,8 @@ This is the authoritative dispatch surface. AI-PPM is driven by **session intent
 | **Authorize / Dispatch** (decision on a held project) | mutate | Stage 5 Governance Gate → 6 Dispatch | `authorization/{governance-gate,dispatch-authorization}.md` |
 | `PGA__` (portfolio-governance-agent, PPM-AG-01) | report | Full portfolio governance assessment (16 checks / 4 categories: currency, completeness, decision quality, health monitoring). No write. | `templates/agents/portfolio-governance-agent.md` |
 | `_ACTIVE_` | report | Report which AI-* package is active + `ppm-state.md` status. No write. | — |
+| `HND__ portfolio-default manual \| autonomous` (§2a R-3) | mutate | Set the portfolio-wide `Handoff Mode Default` — one `PPM-D-{N}` Decision Record, no stage transition. A user direction, never proposed by this engine. | `common/session-continuity.md` "Portfolio Handoff Mode Default" |
+| `HND__ portfolio-status` (§2a R-3) | report | Report the current portfolio default, its provenance (`PPM-D-{N}` row), and which dispatch authorizations already carry it. No write. | `common/session-continuity.md` "Portfolio Handoff Mode Default" |
 
 **Dispatch rules:**
 1. **Gate before advance** — every Operation-mode stage that ends in a gate (2, 4, 5, 9, 10) requires explicit user confirmation before the next stage runs.
@@ -224,7 +226,9 @@ AI-PPM is a continuous engine of **5 phases / 10 stages**. The step body for eac
 | 9 | Optimization | Portfolio Rebalancing | mutate | Rebalancing Proposal · **gate: approve changes** (may loop to Stage 5) | `optimization/portfolio-rebalancing.md` |
 | 10 | Optimization | Project Retirement & Closure | mutate | Retirement Record; Register updated; lessons captured · **gate: confirm retirement** | `optimization/project-retirement.md` |
 
-> **Extensions (opt-in, additive):** 7 advanced capabilities (E1 Balancing, E2 What-If, E3 Dependency Mapping, E4 Capacity & Demand, E5 Investment Themes, E6 Financial Governance, E7 Benefits Aggregation) augment specific stages when triggered by user request, portfolio size, or depth. Scan at engine start; full inventory + activation rules: `extensions/README.md`.
+> **Extensions (additive, three activation states / X8):** 7 advanced capabilities augment specific stages. **E7 Benefits Aggregation is core** (always on — it reads the epic outcomes AI-POLC now records for every epic, relayed up by AI-FLO; a portfolio with none reports *not yet measured*, never *zero benefits*). **E3 Dependency Mapping and E4 Capacity & Demand are profile-gated** — automatic with no question once `programProfile: multi-team` is recorded, because a multi-team programme is by definition one whose work has cross-team dependencies and contended capacity; they stay opt-in on their existing size triggers for `single-team`. **E1 Balancing, E2 What-If, E5 Investment Themes and E6 Financial Governance remain opt-in**, unchanged. A `single-team` portfolio's behaviour is byte-identical to pre-X8 (INV-L2-024). Scan at engine start; full inventory + activation rules: `extensions/README.md`.
+>
+> **Programme cadence (C6) — `multi-team` only.** A multi-team programme needs three recurring moments that a single-project portfolio does not: **increment planning** (what cross-project dependencies are committed this increment), an **integration cadence** (how often two dependent projects prove they still fit), and **cross-context release coordination** (what ships together, in what order). All three are **derived from E3's dependency graph** — an empty graph means none of them are needed, and running them anyway is pure cost. Deliberately lighter than a scaled framework: no new ceremony, no new roles, one table. Cadence changes are portfolio decisions and go in the spine as `PPM-D-{NNN}`. Full sizing rules: `extensions/dependency-mapping/dependency-mapping.md` §Programme Cadence.
 >
 > **Input modes:** **Chain (full)** = PIPs + ILC Briefs + FLO roll-ups (auto-detect, minimal questions) · **Chain (partial)** = PIPs only (register + manual status) · **Standalone** = user describes projects (interview to build register) · **Brownfield** = existing project list (import → audit → progressive governance).
 
@@ -245,9 +249,9 @@ AI-PPM persists state in `ppm-state.md` at the fixed portfolio area `pdlc-ws/por
 | Contract Element | AI-PPM |
 |------------------|--------|
 | **I Read — Direct (same layer)** | AI-PILC output (`pilc-state.md` → Project ID, name, charter summary, budget ROM, timeline, sponsor); AI-ILC output (`ilc-state.md` → Idea ID, name, evaluation score, routing decision, effort); existing portfolio (`ppm-state.md` + `portfolio-register.md` → resume context) |
-| **I Read — Via FLO (cross layer ↑)** | Per-project roll-up snapshot (progress, RAG, risks, budget actuals, velocity, compliance, backlog health, tech-debt). PPM NEVER reads Project-layer state files directly. **Fallback (no FLO):** prompt user for manual status updates per project. |
+| **I Read — Via FLO (cross layer ↑)** | Per-project roll-up snapshot (progress, RAG, risks, budget actuals, velocity, compliance, backlog health, tech-debt) **+ per-project outcome realisation** (`ai-flo/…/monitor/roll-up-relay.md` Step 5b — epics with a recorded `measuredOutcome`, how many met their success criterion, how many hit a kill criterion, and how many are **not yet measured**; X8, on 's `po.outcomes[]`). PPM NEVER reads Project-layer state files directly — **including for E7**, which reads outcomes from this relay and not from `polc-state.md`. **Fallback (no FLO):** prompt user for manual status updates per project; outcome realisation is then reported as **`not measured`**, never as zero. |
 | **I Produce — Direct (same layer)** | `ppm-state.md` (marker), `portfolio-register.md`, `portfolio-decisions/{record}.md`, `dashboards/portfolio-health-dashboard.md`, `strategic-alignment-map.md`, `prioritization-scorecard.md` |
-| **I Produce — Via FLO (cross layer ↓)** | `dispatch-authorizations/{project-id}.md` — authorization to start Project-layer execution. PPM NEVER activates Project-layer packages directly. **Fallback (no FLO):** user manually starts Project-layer packages pointing at the PIP. |
+| **I Produce — Via FLO (cross layer ↓)** | `dispatch-authorizations/{project-id}.md` — authorization to start Project-layer execution, carrying the portfolio's `Handoff Mode Default` if one is set (§2a R-3 — a fallback for AI-ADLC/AI-POLC/AI-UXD's own `handoffMode` elicitation, never itself a hand-off decision). PPM NEVER activates Project-layer packages directly. **Fallback (no FLO):** user manually starts Project-layer packages pointing at the PIP. |
 | **My Marker** | `ppm-state.md` (in `pdlc-ws/portfolio/`) |
 | **Detection Strategy** | Same-layer: fixed family-workspace scan (no user path) — read `pdlc-ws/projects/PROJECTS.md`, scan `pdlc-ws/projects/*/pip/` for `pilc-state.md` and `pdlc-ws/ideas/` for `ilc-state.md`; correlate by Project ID. Cross-layer: scan for FLO roll-up payloads by Project ID; if FLO absent → manual-update fallback. |
 | **Downstream Signal** | On dispatch (Stage 6) places a dispatch authorization → FLO routes it and activates the Project-layer packages. On retire (Stage 10) updates the register → FLO ceases roll-up reporting for that Project ID. |
@@ -260,8 +264,8 @@ AI-PPM persists state in `ppm-state.md` at the fixed portfolio area `pdlc-ws/por
 
 AI-PPM ships one process-governance agent: the **portfolio-governance-agent** (`PGA__`, AG-ID PPM-AG-01 — report-only). On install, the engine MUST:
 
-1. **Install agent** → copy `templates/agents/portfolio-governance-agent.md` to `.kiro/agents/`.
-2. **Register shortcut** → append `templates/agents/portfolio-governance-shortcut.md` (between its `<!-- BEGIN/END AI-PPM AGENT SHORTCUTS -->` markers) into `.kiro/steering/workspace-rules.md` — registers `PGA__`.
+1. **Install agent** → copy `templates/agents/portfolio-governance-agent.md` to `.governance/agents/`.
+2. **Register shortcut** → append `templates/agents/portfolio-governance-shortcut.md` (between its `<!-- BEGIN/END AI-PPM AGENT SHORTCUTS -->` markers) into `rules/workspace-rules.md` — registers `PGA__`.
 3. **Update `.governance/AGENT_REGISTRY.md`** → append PPM-AG-01 using its reserved AG-ID.
 4. **Update `.governance/AGENT-GUIDE.md`** → append PPM's section (`templates/agents/portfolio-governance-guide.md` — when to call `PGA__`, consequences, recovery).
 5. **Install family upgrade agent (create-if-absent)** → if no `family-upgrade-agent.md` exists in the platform agent slot, copy `templates/agents/family-upgrade-agent.md` there; if `.kiro/steering/workspace-rules.md` has no `<!-- BEGIN PDLC UPGRADE SHORTCUT -->` marker, append `templates/agents/upgrade-shortcut-block.md`; append `PDLC-UPG-01` row to `AGENT_REGISTRY.md` if absent. This is the family-level `UPG__` upgrade agent — shared by all PDLC packages, installed once.

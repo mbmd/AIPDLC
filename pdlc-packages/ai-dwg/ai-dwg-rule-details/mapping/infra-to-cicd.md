@@ -7,7 +7,7 @@ This mapping rule transforms the **CI/CD Strategy** and **Deployment Architectur
 
 **Output:** `info/CICD_GUIDE.md` — placed at project root alongside `info/CONTRIBUTING.md` and `info/PROJECT_INSTRUCTIONS.md`
 
-**Relationship to git-workflow.md:** The `git-workflow.md` steering file (produced by `mapping/infra-to-config.md`) defines CI pipeline stages as RULES (GIT-CI-NN) — what the pipeline MUST do. `info/CICD_GUIDE.md` is the operational companion — HOW to set up and configure the pipeline, quality gates, rollback procedures, and troubleshooting.
+**Relationship to git-workflow.md:** The `git-workflow.md` rule file (produced by `mapping/infra-to-config.md`) defines CI pipeline stages as RULES (GIT-CI-NN) — what the pipeline MUST do. `info/CICD_GUIDE.md` is the operational companion — HOW to set up and configure the pipeline, quality gates, rollback procedures, and troubleshooting.
 
 ---
 
@@ -55,7 +55,7 @@ A good output from this activity sounds like:
 - Technology Stack (build tools, test runners, container tooling)
 - Security Architecture (SAST/DAST requirements, secret management)
 - Quality Attributes (performance SLOs that become gate thresholds)
-- `git-workflow.md` steering file (already generated — cross-reference for consistency)
+- `git-workflow.md` rule file (already generated — cross-reference for consistency)
 
 ---
 
@@ -63,7 +63,7 @@ A good output from this activity sounds like:
 
 ### Role
 
-Comprehensive operational guide for CI/CD pipeline setup and maintenance. Answers: "How do I configure and operate the delivery pipeline for this project?" This is NOT a steering file (not enforceable by AI-GCE) — it's a human-readable operations manual.
+Comprehensive operational guide for CI/CD pipeline setup and maintenance. Answers: "How do I configure and operate the delivery pipeline for this project?" This is NOT a rule file (not enforceable by AI-GCE) — it's a human-readable operations manual.
 
 ### Structure
 
@@ -420,9 +420,9 @@ local (dev) ──► CI (test) ──► staging ──► production
 2. **Cross-reference git-workflow.md** — pipeline stages must be consistent with GIT-CI-NN rules already generated. This guide EXPANDS on those rules with operational detail.
 3. **Thresholds come from AP** — don't invent coverage targets or latency SLOs. If AP doesn't specify, use placeholder `{from AP}` and note the gap.
 4. **Rollback is non-negotiable** — every project gets rollback procedures regardless of AP depth. If AP doesn't specify, derive a sensible default from the deployment method.
-5. **Secrets section cross-references security-rules.md** — must be consistent with security steering file.
+5. **Secrets section cross-references security-rules.md** — must be consistent with security rule file.
 6. **Artifact management reflects tech stack** — container-based projects get image tagging rules; serverless gets package versioning; bare metal gets binary management.
-7. **This is operational, not enforcement** — unlike steering files, this guide is for humans to read and follow. AI-GCE does NOT derive hooks from this file.
+7. **This is operational, not enforcement** — unlike rule files, this guide is for humans to read and follow. AI-GCE does NOT derive hooks from this file.
 
 ---
 

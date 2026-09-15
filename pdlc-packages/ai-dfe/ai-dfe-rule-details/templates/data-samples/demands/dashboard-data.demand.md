@@ -28,6 +28,12 @@ The dashboard consumes the rich shape below (inside the envelope's `data`). One 
 | `projects[].po` | object\|null | `polc-data.po` | **Full Product-Ownership pane** (§2.1.3): vision, roadmap{now,next,later}, releases[], backlog{…,dorReady,dodReady}, acceptance, velocity, stakeholders[]. `null` only if AI-POLC absent/unrun |
 | `projects[].arch` | object\|null | `adlc-data.arch` | **Full Architecture pane** (§2.1.4): c4Progress, vision, principles[], constraints[], nfrs{}, integrations[], adrs[], risks[], techStack{}, containers[], c4Diagrams{l1,l2,l3}, diagrams{}. `null` only if AI-ADLC absent/unrun |
 | `projects[].ux` | object\|null | `uxd-data.ux` | **Full UX pane** (§2.1.5): personas[], journeys[], flows[], userFlows, wireframes{}, designSystem{}, designSystemFiles[], componentLibrary{}, informationArchitecture, accessibility. `null` only if AI-UXD absent/unrun |
+| `projects[].governance` | object\|null | Layer-2 aggregate | **Governance pane**: `gatePolicy`, `gateLatency[]`, `digestRatio`, `pendingDigests[]`, `driftDisposition`, `setHealth`, `coverage`. `null` entirely for a project predating never a zeroed object |
+| `projects[].governance.driftDisposition` | object\|null | `gce-data.driftDispositions` | Per-domain Conform/Amend/Waive/Retire **counts**, the `amendByCause` split, and `medianTimeToAmendDays`. Cross-workspace roll-up in set mode. `null` until the register has a closed or waived entry |
+| `projects[].governance.gateLatency[]` | array | every staged package's `progress[]` | One entry per completed gate: `{ package, stage, gateTier, draftedOn, approvedOn, approvedBy }`. `approvedBy: "policy"` marks a digest gate approved by policy rather than a person |
+| `projects[].governance.digestRatio` | number\|null | derived from `gateLatency[]` | Policy-approved gates ÷ all completed gates. `0` means measured-and-none-delegated; `null` means nothing has completed yet |
+| `projects[].governance.setHealth` | object\|null | `gce-data.setHealth` | `guardrailFreshness`, `seededSectionsPresentActive`, `lessonsPromotedOverHarvested`, each with an `unmeasured` companion. `null` in a single-workspace project — 'not a set' is not '0% fresh' |
+| `projects[].governance.coverage` | object\|null | `gce-data.coverageSummary` | What the last drift scan **measured**, not what it found. `null` until a scan has run (INV-L2-025) |
 | `ideas[]` | array | `ilc-data.ideas` | Idea funnel items |
 | `ppm` | object | `ppm-data` | Portfolio metrics `{ totalProjects, dispatched, pending, strategicFit, topPriority }` |
 | `health` | object | aggregate | `{ totalBlockers, stalledProjects, overallProgress }` |
@@ -52,3 +58,14 @@ When the **complete PDLC package set** is installed and run, every pane fills fr
 ## Schema
 
 AI-DFE owns the validating schema: `pdlc-ws/data/dashboard-data.schema.json`. The extension no longer ships its own schema copy (retired under Option B / Decision §13 Q3).
+
+## Not Measured Yet Is Not Zero
+
+Every field this demand added can legitimately be absent, and absence never renders as `0`.
+
+| State | Renders as | Means |
+|---|---|---|
+| key missing / `null` | **“not measured yet”** | the producing package has not run, or the thing has never been measured |
+| present, value `0` | **`0`** | it *was* measured, and the answer is zero |
+
+Collapsing the two would let a workspace where nothing has been governed look identical to one governed perfectly — which is the failure `INV-L2-021` (loud degradation) and `INV-L2-025` (coverage) exist to prevent. A pane that cannot tell these apart must say so rather than pick one.

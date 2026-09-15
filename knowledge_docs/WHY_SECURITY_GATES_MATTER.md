@@ -1,12 +1,19 @@
 # Why Security Gates Matter
 
-**Purpose:** Explains why embedding security checkpoints into the development workflow (not bolting them on at release) prevents vulnerabilities from reaching production — where they cost 100x more to fix.
+**Purpose:** Explains why embedding security checkpoints into the development workflow (not bolting them on at release) prevents vulnerabilities from reaching production — where they cost far more to fix.
 
 ---
 
 ## The Practice
 
 Security gates are non-negotiable checkpoints in the development workflow where security concerns are explicitly verified before proceeding: at architecture design (threat modeling), at code creation (secure coding patterns), at review (security-focused checks), and at deployment (vulnerability scanning). Security is a gate you pass through, not a layer you add later.
+
+```mermaid
+flowchart LR
+    Design["Architecture design:<br/>threat modeling"] --> Code["Code creation:<br/>secure coding patterns"]
+    Code --> Review["Review:<br/>security-focused checks"]
+    Review --> Deploy["Deployment:<br/>vulnerability scanning"]
+```
 
 ---
 
@@ -28,8 +35,8 @@ Security gates are non-negotiable checkpoints in the development workflow where 
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Fixing a security defect in production costs 30-100x more than fixing it at design time. A $200 architecture decision prevents a $200,000 incident response. |
-| Timeline | Security rework discovered at release time adds 3-8 weeks. Security gates throughout development add minutes per gate — but prevent the weeks. |
+| Cost | Fixing a security defect in production costs far more than fixing it at design time, because the fix itself is the smallest part of the bill — disclosure, incident response, and remediation across everything already deployed are the rest. An architecture decision made in an afternoon prevents all of it. |
+| Timeline | Security rework discovered at release time adds weeks, at the point in the schedule where weeks are least available. Security gates throughout development add minutes per gate — but prevent the weeks. |
 | Quality | Systems designed with security gates have 60-90% fewer security defects than systems where security is tested only at the end (Microsoft SDL data). |
 | Team | Developers trained by security gates (hooks explain the rule) write more secure code naturally over time. The gate is a teacher, not just a blocker. |
 | Risk | Regulatory penalties for security breaches (GDPR: 4% revenue, HIPAA: $1.5M per violation, PCI-DSS: $100K/month non-compliance) dwarf the cost of security gates. |
@@ -42,7 +49,7 @@ Security gates are non-negotiable checkpoints in the development workflow where 
 |---------|---------|---------------------|
 | **AI-ADLC (Architecture Design Life Cycle)** | Stage 8: Security & Identity | Dedicated architecture stage for security design — auth model, trust boundaries, data protection, encryption strategy. Gate requires approval before proceeding. |
 | **AI-ADLC** | Security Architect sub-role | Security-focused persona activates during security stages, ensuring decisions are made with adversarial thinking. |
-| **AI-DWG (Workspace Generator)** | `security-rules.md` steering | Generates security steering file from architecture decisions — embedding secure coding patterns as development-time rules. |
+| **AI-DWG (Workspace Generator)** | `security-rules.md` steering | Generates security rule file from architecture decisions — embedding secure coding patterns as development-time rules. |
 | **AI-GCE (Governance & Compliance Engine)** | SEC-* enforcement rules | Derives security hooks: no secrets in code, input validation required, auth checks on all endpoints, dependency vulnerability scanning. |
 | **AI-GCE** | Tier 1 security rules | Basic security (no hardcoded secrets, input validation) is a foundational Tier 1 rule — active from day one, no opt-in required. |
 | **AI-GCE** | Pre-commit security hooks | Hooks fire before commit — secrets scanning, security-pattern validation at the moment of creation, not at review time. |
@@ -60,10 +67,10 @@ Security vulnerabilities are not bugs — they are attack surfaces. A bug causes
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| Why Separation of Duties Matters | `knowledge_docs/WHY_SEPARATION_OF_DUTIES_MATTERS.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| Why Separation of Duties Matters | [`knowledge_docs/WHY_SEPARATION_OF_DUTIES_MATTERS.md`](WHY_SEPARATION_OF_DUTIES_MATTERS.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

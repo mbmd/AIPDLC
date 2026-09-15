@@ -29,7 +29,7 @@ AI-ADLC is an injectable workflow that guides you through the complete process o
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Start a session** — Say: *"Using AI-ADLC, design the architecture for this system"*
 3. **Provide your source** — A PIP, PRD, requirements doc, or verbal description
 4. **Approve at gates** — Every stage produces deliverables that require your sign-off
@@ -131,7 +131,7 @@ AI-ADLC ──(Architecture Package)──► AI-DWG
                                      Generate the development workspace
 ```
 
-AI-DWG reads the AP and generates a complete workspace — steering files, folder structure, configurations — all traced back to architecture decisions. The richer and more complete the AP, the more AI-DWG can derive automatically.
+AI-DWG reads the AP and generates a complete workspace — rule files, folder structure, configurations — all traced back to architecture decisions. The richer and more complete the AP, the more AI-DWG can derive automatically.
 
 AI-ADLC also feeds AI-POLC (product ownership benefits from architecture constraints awareness) and AI-UXD (component boundaries inform UX component mapping).
 

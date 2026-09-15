@@ -32,6 +32,7 @@ The workflow maintains a single state file at the root of the output directory. 
 | **Domain Detected** | {architecture / governance / devops / testing / licensing / pmo / general} |
 | **Route** | {pending / new-project / change-request / feature-backlog} |
 | **Brief File** | {relative path under Idea Folder, or pending} |
+| **Evidence Brief File** | {relative path under Idea Folder — always produced at Stage 5} |
 | **Created** | {ISO date} |
 | **Last Updated** | {ISO date} |
 | **Producer Version** | AI-ILC v1.0.0 |
@@ -55,6 +56,10 @@ The workflow maintains a single state file at the root of the output directory. 
 | **Output Root** | {path} |
 | **Project Exists?** | {Yes / No / Unknown} |
 | **Project Name** | {name if known, or N/A} |
+| **Gate Policy** | {full (default) / risk-tiered / n/a}  (n/a is the normal case — ILC runs before intake, so there is usually no `pilc-state.md`/`polc-state.md` to mirror; set only when a user explicitly directs it for this idea) |
+| **Challenge Window Open Since** | {ISO-date / n/a} |
+| **Pending Digests** | {list of `{stage, path}` / none} |
+| **Handoff Mode** | {manual (default) / autonomous}  (user direction; authority is the spine `Decision_Log` latest `handoffMode` row, mirrored here; asked once at Capture Stage 1 Q-02 per "Hand-off Mode Behavior" below, never re-asked) |
 
 ## Score (populated after Stage 3)
 | Criterion | Score |
@@ -165,6 +170,30 @@ The state file is **read-only** after routing is complete. AI-ILC does not modif
 | "Start fresh" | Archive state, begin new Capture |
 | "Park this" | Set Status = Parked, log revisit date, close cleanly |
 | "Reject this" | Set Status = Rejected, log rationale, close cleanly |
+
+---
+
+## Gate Policy Behavior
+
+Full mechanism: `GATE_PROTOCOL.md` §21.11. This package's stage table (`core-workflow.md` WORKFLOW STAGE INDEX) declares each stage's `gateTier` (`locked` | `advisory` | `—`) — only Stage 5 (Approve) is `locked`.
+
+**Under `Gate Policy: full` (the default), or when `Gate Policy` is `n/a`** (the normal case — ILC runs before intake, so there is usually no `pilc-state.md`/`polc-state.md` to mirror the policy from): nothing here changes. Every gate behaves exactly as the rest of this file describes.
+
+**Under `Gate Policy: risk-tiered`** (only when a user has explicitly directed it for this idea, since there is normally no upstream policy to inherit): at Stages 1–4 (all `advisory`), write the draft artifact exactly as always, then instead of pausing for individual approval, write a digest, set `approvedBy: policy`, log the decision, append to `Pending Digests`, and continue. At Stage 5 (Approve, `locked`), present every pending digest together immediately before the Go/No-Go decision's own approval; once approved, clear `Pending Digests` and `Challenge Window Open Since`.
+
+---
+
+## Hand-off Mode Behavior
+
+Full mechanism: AI-FLO `route/handoff-execution.md` (Step 2a — elected hand-off) and the session orchestrator's Hand-off Intake; the parameter itself: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` (`handoffMode`). This is a **user direction** (Workflow-Discipline rule 3), never something a package or FLO decides.
+
+**Elicitation.** AI-ILC is often the first package a user runs, so Capture (Stage 1, Q-02) runs the ask-once resolve protocol: read `Handoff Mode` from `ilc-state.md` or the ideas spine; present → continue silently; absent → ask once, record both. Never re-asked afterward.
+
+**Under `Handoff Mode: manual` (the default):** nothing here changes. At Stage 6 (Route & Handoff) the brief is produced exactly as always and AI-FLO presents the hand-off to the routed target for the user's confirmation.
+
+**Under `Handoff Mode: autonomous`:** nothing *inside* AI-ILC changes — every gate, including the `locked` Go/No-Go, runs exactly as under `Gate Policy`. What changes is the boundary after Stage 6: once `ilc-state.md` reads `Routed`, AI-FLO executes the validated hand-off to the routed target (AI-PILC for `new-project`, AI-POLC for `feature`) and writes a hand-off record; the target starts in a **fresh session**, never this one. The election travels with the idea: AI-PILC adopts it at its Step 1b into the project spine.
+
+**Change at any time:** `HND__ mode manual | autonomous` — one Decision Log row, effective at the next hand-off, reopening nothing.
 
 ---
 

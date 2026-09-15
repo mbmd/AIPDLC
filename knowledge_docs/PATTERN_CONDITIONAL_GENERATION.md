@@ -22,7 +22,15 @@ INPUT (Architecture Package, steering, config)
 OUTPUT (only files justified by input — no unnecessary artifacts)
 ```
 
-**One sentence:** Generate a file only if the architecture demands it — if there's no multi-tenancy in the design, there's no multi-tenancy steering file in the output.
+```mermaid
+flowchart TD
+    Input["Input: Architecture Package, steering, config"] --> Eval["Conditional trigger evaluation<br/>for each potential output file"]
+    Eval -->|"trigger met"| Generate["Generate the file"]
+    Eval -->|"trigger not met"| Skip["Skip: file never created"]
+    Generate --> Output["Output: only files justified by input"]
+```
+
+**One sentence:** Generate a file only if the architecture demands it — if there's no multi-tenancy in the design, there's no multi-tenancy rule file in the output.
 
 ---
 
@@ -68,7 +76,7 @@ This table is the contract — it defines exactly WHEN each file appears. No amb
 
 **The anti-pattern it prevents:** Generating unnecessary files that:
 - Confuse developers ("why do I have microservices rules for a monolith?")
-- Waste AI context (steering files loaded into every session)
+- Waste AI context (rule files loaded into every session)
 - Create false governance (rules enforcing patterns that don't exist in the architecture)
 - Undermine trust ("this tool doesn't understand my project")
 
@@ -83,6 +91,14 @@ Extensions can FORCE conditional generation regardless of normal triggers:
 ```
 Normal trigger: resilience-standards.md generated IF ≥3 integrations
 Extension override: Resilience extension active → ALWAYS generate resilience-standards.md
+```
+
+```mermaid
+flowchart TD
+    Check{"Resilience extension active?"} -->|"yes"| Always["Always generate resilience-standards.md<br/>explicit architectural commitment"]
+    Check -->|"no"| Normal{"Integration count >= 3?"}
+    Normal -->|"yes"| Generate2["Generate resilience-standards.md"]
+    Normal -->|"no"| Skip2["Skip"]
 ```
 
 **Why:** An extension represents an explicit architectural commitment. If you activated Resilience Patterns, you want the steering even if you currently have only 2 integrations (you're designing for resilience proactively).
@@ -138,8 +154,8 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How ADLC Extensions Work | `knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md` |
-| How Hook Generation Works | `knowledge_docs/HOW_HOOK_GENERATION_WORKS.md` |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How ADLC Extensions Work | [`knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md`](HOW_ADLC_EXTENSIONS_WORK.md) |
+| How Hook Generation Works | [`knowledge_docs/HOW_HOOK_GENERATION_WORKS.md`](HOW_HOOK_GENERATION_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

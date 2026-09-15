@@ -38,6 +38,12 @@ C4 LEVEL 3: COMPONENTS                        (Phase: Design)
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+```mermaid
+flowchart TD
+    L1["C4 Level 1: System Context<br/>What is inside vs outside the system?<br/>boundary, external actors, relationships"] -->|"Gate: user confirms boundary"| L2["C4 Level 2: Containers<br/>What are the big deployable units?<br/>apps, data stores, message infra"]
+    L2 -->|"Gate: user confirms containers"| L3["C4 Level 3: Components<br/>What are the modules inside each container?<br/>bounded contexts, interfaces, dependency rules"]
+```
+
 ---
 
 ## Why This Order Matters
@@ -64,6 +70,14 @@ AI-ADLC's CTO persona enforces this discipline: "Never detail component internal
 | 🚀 Assembly (Stage 13) | Cross-reference check | Package consolidation + integrity audit |
 
 The Decisions phase sits between L2 and L3 because technology and pattern decisions must be made AFTER containers are known but BEFORE internal components are designed.
+
+```mermaid
+flowchart LR
+    F["Foundation<br/>Stages 1-3<br/>context loading, no C4 yet"] --> D["Decomposition<br/>Stages 4-5<br/>L1 + L2"]
+    D --> Dec["Decisions<br/>Stages 6-8<br/>tech stack, tenancy, security"]
+    Dec --> Des["Design<br/>Stages 9-12<br/>L3"]
+    Des --> A["Assembly<br/>Stage 13<br/>cross-reference check"]
+```
 
 ---
 
@@ -162,6 +176,16 @@ AI-ADLC's decomposition output directly shapes AI-DWG (Workspace Generator)'s ge
 | Security Architecture | `security-rules.md` |
 | API Architecture | `api-standards.md` |
 
+```mermaid
+flowchart LR
+    L1o["C4 L1 (system context)"] --> S1["scope-and-risks.md"]
+    L2o["C4 L2 (containers)"] --> S2["module-structure.md +<br/>high-level folder structure"]
+    L3o["C4 L3 (components)"] --> S3["domain-context.md, CODEOWNERS +<br/>detailed folder structure"]
+    Tech["Technology Stack + ADRs"] --> S4["tech-stack.md, .gitignore,<br/>docker-compose.yml"]
+    Sec["Security Architecture"] --> S5["security-rules.md"]
+    Api["API Architecture"] --> S6["api-standards.md"]
+```
+
 The decomposition discipline ensures that by the time AI-DWG generates the workspace, module boundaries are stable and well-defined — not guessed.
 
 ---
@@ -170,10 +194,10 @@ The decomposition discipline ensures that by the time AI-DWG generates the works
 
 | Document | Location |
 |----------|----------|
-| Core workflow | `ai-adlc/ai-adlc-rules/core-workflow.md` |
-| Diagram standards | `ai-adlc/ai-adlc-rule-details/common/diagram-standards.md` |
-| Container design stage | `ai-adlc/ai-adlc-rule-details/decomposition/container-design.md` |
-| Component design stage | `ai-adlc/ai-adlc-rule-details/design/component-design.md` |
-| Extensions README | `ai-adlc/ai-adlc-rule-details/extensions/README.md` |
+| Core workflow | [`ai-adlc/ai-adlc-rules/core-workflow.md`](../pdlc-packages/ai-adlc/ai-adlc-rules/core-workflow.md) |
+| Diagram standards | [`ai-adlc/ai-adlc-rule-details/common/diagram-standards.md`](../pdlc-packages/ai-adlc/ai-adlc-rule-details/common/diagram-standards.md) |
+| Container design stage | [`ai-adlc/ai-adlc-rule-details/decomposition/container-design.md`](../pdlc-packages/ai-adlc/ai-adlc-rule-details/decomposition/container-design.md) |
+| Component design stage | [`ai-adlc/ai-adlc-rule-details/design/component-design.md`](../pdlc-packages/ai-adlc/ai-adlc-rule-details/design/component-design.md) |
+| Extensions README | [`ai-adlc/ai-adlc-rule-details/extensions/README.md`](../pdlc-packages/ai-adlc/ai-adlc-rule-details/extensions/README.md) |
 
 *Knowledge Document | Created: 2026-06-11 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

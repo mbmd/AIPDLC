@@ -27,6 +27,15 @@ Tiered governance is a progressive activation model where compliance rules are o
 
 Each tier INCLUDES all rules from lower tiers. Tier 3 = Tier 1 + Tier 2 + Tier 3 rules.
 
+```mermaid
+stateDiagram-v2
+    [*] --> Tier1
+    Tier1 --> Tier2: score >= 90% for 2+ weeks,<br/>no critical violations
+    Tier2 --> Tier3: score >= 85% for 4+ weeks,<br/>production infra exists
+    Tier2 --> Tier1: rollback (score dropped,<br/>or team requests)
+    Tier3 --> Tier2: rollback
+```
+
 ---
 
 ## Tier Definitions
@@ -149,6 +158,15 @@ Grace period ends → full enforcement
 .compliance-state.json updated: tier = 2
 ```
 
+```mermaid
+flowchart TD
+    Signals["Readiness signals met"] --> Flag["AI-GCE flags: 'Team is ready for Tier N'"]
+    Flag --> Confirm["Team/lead confirms activation"]
+    Confirm --> Grace["Grace period begins<br/>1 week, advisory-only"]
+    Grace --> Full["Grace period ends: full enforcement"]
+    Full --> Update[".compliance-state.json updated: tier = N"]
+```
+
 ---
 
 ## Tier Rollback (Regression Handling)
@@ -161,6 +179,15 @@ If a tier isn't working:
 | Score drops below tier minimum for 2+ weeks | Recommend partial rollback (disable specific categories) |
 | Team requests rollback | Downgrade tier, log rationale |
 | Critical false-positive pattern | Disable offending rules, keep tier |
+
+```mermaid
+flowchart TD
+    Scenario{"What happened?"}
+    Scenario -->|"score drops 5-10% for 1 week"| Advisory["Advisory: investigate cause"]
+    Scenario -->|"score drops below tier minimum<br/>for 2+ weeks"| Partial["Recommend partial rollback<br/>(disable specific categories)"]
+    Scenario -->|"team requests rollback"| Downgrade["Downgrade tier, log rationale"]
+    Scenario -->|"critical false-positive pattern"| DisableRules["Disable offending rules, keep tier"]
+```
 
 **Rollback is never punitive** — it's a signal that the tier was activated too early or rules need tuning.
 
@@ -195,14 +222,28 @@ This allows teams to absorb Tier 2 incrementally (architecture rules first, then
 
 ---
 
+## When There Is No Enforcement Mechanism At All
+
+Tiers describe *how much* is enforced. There is a separate question underneath them: whether anything is being enforced at all.
+
+A workspace can end up with a complete, correct, well-tiered rule set and **no mechanism installed to run any of it** — no automation hooks, no build-engine sensors, only documentation. The AI-Driven Governance & Compliance Engine (AI-GCE) calls this a **documentation-only enforcement surface**, and it can arise legitimately: a platform that supports no automation, a repository too early for a pipeline, a deliberate trial period.
+
+**It is now reported as a blocking finding (`ENF-001`) rather than a quiet property.** The reason is that this state is unusually hard to notice from the outside — the rules exist on disk, the governance report renders, the compliance score computes, and every visible signal looks like a governed project. Only one fact is different, and it is the one that matters: nothing can fire.
+
+**Proceeding is expected; proceeding unknowingly is not.** To clear the finding, a named owner records an acknowledgement with a rationale and an **expiry date** — the same discipline a waiver follows. The expiry is the point: it is what stops a temporary documentation-only period from becoming a permanent one by inattention. When it lapses, the finding reopens on the next scan, and a workspace that has since gained a real enforcement mechanism simply resolves it.
+
+Tier assessment continues normally throughout — you still get a coverage percentage and a band. What the finding adds is the sentence that percentage would otherwise imply falsely: *these rules are described, not enforced.*
+
+---
+
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How Hook Generation Works | `knowledge_docs/HOW_HOOK_GENERATION_WORKS.md` |
-| How GCE Compliance Audit Works | `knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md` |
-| How to Scale Governance as Project Matures | `knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md` |
-| Why Progressive Governance Matters | `knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How Hook Generation Works | [`knowledge_docs/HOW_HOOK_GENERATION_WORKS.md`](HOW_HOOK_GENERATION_WORKS.md) |
+| How GCE Compliance Audit Works | [`knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md`](HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) |
+| How to Scale Governance as Project Matures | [`knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md`](HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) |
+| Why Progressive Governance Matters | [`knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md`](WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

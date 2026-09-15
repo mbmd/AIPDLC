@@ -54,7 +54,7 @@ A good output from this activity sounds like:
 
 ### Role
 
-Technology reference steering file. Developers consult this to know what's allowed, what's not, and what version to target. Prevents technology drift and unauthorized additions.
+Technology reference rule file. Developers consult this to know what's allowed, what's not, and what version to target. Prevents technology drift and unauthorized additions.
 
 ### Structure
 

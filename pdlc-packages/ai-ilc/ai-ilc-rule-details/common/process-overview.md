@@ -101,6 +101,8 @@ AI-ILC adapts its depth to the idea's complexity:
 | **Standard** | Normal complexity, some ambiguity | Full pipeline: structured shaping, 7-criterion scoring + value analysis, full scope |
 | **Comprehensive** | High stakes, ambiguous, multi-stakeholder | Deep pipeline: extensive shaping with prior art, competitive analysis, detailed value case, explicit trade-offs |
 
+**"Express"** is `Minimal` depth combined with `Gate Policy: risk-tiered` — a separate, per-project parameter, not a fourth depth level. See *How Depth Levels Work* § Express.
+
 Depth is **recommended at Capture** (based on clarity + scale signals) and **confirmed by the user**. It can be adjusted at any stage gate.
 
 ---

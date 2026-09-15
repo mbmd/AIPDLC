@@ -62,7 +62,7 @@ Invoke a governance or quality agent instantly. Three capitals + double undersco
 |---------|-------|--------------|
 | `SGV__` (Sprint Governance) | Sprint Governance Agent | Sprint plan, goals, retro actions |
 | `CRV__` | Code Review Agent | Reviewer separation, trust spectrum |
-| `SQC__` | Steering Quality Agent | Steering file meta-governance (5 qualities) |
+| `SQC__` | Steering Quality Agent | Rule file meta-governance (5 qualities) |
 | `DOD__` | DoD Gate Agent | Definition of Done validation |
 | `CVR__` (Coverage Review) | Coverage Review Agent | Test coverage analysis |
 

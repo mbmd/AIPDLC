@@ -84,6 +84,10 @@ All platforms support the same preset bundles via the automated installer:
 | **Architecture** | `-Bundle arch` | AI-ADLC + AI-DWG + AI-GCE | Architecture → workspace → governance |
 | **Governance** | `-Bundle governance` | AI-GCE (Governance & Compliance) + AI-TGE (Test Governance) | Existing project workspace, add governance + test enforcement directly |
 | **Portfolio** | `-Bundle portfolio` | AI-ILC + AI-PILC + AI-PPM + AI-FLO | Multi-project management |
+| **Wedge** | `-Bundle wedge` | AI-GCE (Governance & Compliance) + AI-DWG (Workspace Generator) | Scanning an **existing repository with no PDLC design at all** — the thirty-minute CTO path. AI-DWG is installed as a rule *source* the scan reads (it supplies the two files that infer candidate contexts and a candidate baseline), not to generate a workspace. |
+| **Control Plane** | `-Bundle control-plane` | AI-GCE (Governance & Compliance) | The Layer-2 control plane of a multi-team set — install into `{slug}-management/`, where `workspace-set-manifest.yaml` lives, and AI-GCE detects Set Governance mode itself. |
+
+> **Why `wedge` exists as its own bundle:** the wedge scan is the one AI-GCE entry point that needs **no** AI-DWG workspace — but it still reads two AI-DWG rule-detail files to infer candidate contexts and a candidate baseline from the code itself. `governance` and `control-plane` do not ship those files, so the wedge path cannot run from either. `wedge` is the minimum set that makes it work. See **[The thirty-minute path](./QUICKSTART_CTO.md)**.
 
 > **Why "design" is recommended:** AI-GCE (Governance & Compliance Engine) and AI-TGE (Test Governance Engine) are Layer-3 (Execute) companions — they run inside the AI-DWG-generated project workspace, not the design workspace. The `design` bundle installs the design chain for use and stages the companions so AI-DWG can provision them into the correct workspace on generation. Use `governance` to install GCE/TGE directly into an **existing** project repo (standalone/brownfield adoption).
 

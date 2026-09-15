@@ -26,6 +26,19 @@ STAGE N produces output
 STATE FILE UPDATED → Stage N+1 begins
 ```
 
+**Mermaid version:**
+
+```mermaid
+flowchart TD
+    A["Stage N produces output"] --> B{{"Gate: human decision point<br/>output summary + decisions + quality indicators"}}
+    B -->|"Approve"| C["Advance to Stage N+1"]
+    B -->|"Revise"| D["Stay at Stage N, address feedback"]
+    B -->|"Pause"| E["Save state, resume later"]
+    B -->|"Reject"| F["Roll back, try a different approach"]
+    D --> B
+    C --> G["State file updated → Stage N+1 begins"]
+```
+
 **One sentence:** No stage transition without human approval — the AI proposes, the human disposes.
 
 ---
@@ -59,6 +72,17 @@ Stage 10: Governance enforces wrong rules
 
 Cost to fix at Stage 1: 5 minutes (correct the misinterpretation)
 Cost to fix at Stage 10: Days (re-derive everything from Stage 1 forward)
+```
+
+```mermaid
+flowchart TD
+    S1["Stage 1: slight misinterpretation<br/>of a requirement (unnoticed)"] --> S3["Stage 3: architecture decision<br/>based on the misinterpretation"]
+    S3 --> S5["Stage 5: component design<br/>assumes the wrong architecture"]
+    S5 --> S8["Stage 8: generated workspace<br/>implements wrong patterns"]
+    S8 --> S10["Stage 10: governance<br/>enforces the wrong rules"]
+
+    S1 -.->|"caught here: ~5 minutes to fix"| Cheap(["Cheap"])
+    S10 -.->|"caught here: days to re-derive everything"| Expensive(["Expensive"])
 ```
 
 Gates prevent compounding by catching errors at the EARLIEST possible point.
@@ -99,6 +123,21 @@ Every gate presents:
 4. State file updated: Stage N → completed (with timestamp)
 5. Current Stage → N+1
 6. THEN Stage N+1 begins
+```
+
+```mermaid
+sequenceDiagram
+    participant Stage as Stage N
+    participant Gate as Gate
+    participant User as User
+    participant State as State File
+
+    Stage->>Gate: Output produced
+    Gate->>User: Present for review
+    User-->>Gate: Approve
+    Gate->>State: Update: Stage N -> completed (timestamped)
+    State->>State: Current stage -> N+1
+    State->>Stage: Stage N+1 begins
 ```
 
 **Why this order matters:** If the session crashes between stages, the state reflects the last COMPLETED stage — enabling clean resume. The user never loses approved work.
@@ -168,9 +207,9 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| Why Spec Before Code Matters | `knowledge_docs/WHY_SPEC_BEFORE_CODE_MATTERS.md` |
-| How to Initiate a Project | `knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md` |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| Why Spec Before Code Matters | [`knowledge_docs/WHY_SPEC_BEFORE_CODE_MATTERS.md`](WHY_SPEC_BEFORE_CODE_MATTERS.md) |
+| How to Initiate a Project | [`knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md`](HOW_TO_INITIATE_A_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

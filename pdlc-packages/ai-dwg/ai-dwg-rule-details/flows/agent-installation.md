@@ -11,14 +11,14 @@ The orchestration logic for installing the AI-DWG governance agent into the dest
 
 | Artifact | Destination | Action |
 |----------|-------------|--------|
-| `workspace-integrity-agent.md` | `.kiro/agents/` | Copy from `templates/agents/` |
+| `workspace-integrity-agent.md` | `.governance/agents/` | Copy from `templates/agents/` |
 | Shortcut rules block | `rules/workspace-rules.md` | Append `<!-- BEGIN AI-DWG AGENT SHORTCUTS -->` block (or replace if exists) |
 | Agent registry entries | `.governance/AGENT_REGISTRY.md` | Create file if absent; append AI-DWG entries if exists |
 | Agent guide section | `.governance/AGENT-GUIDE.md` | Create file if absent; append AI-DWG section if exists |
 
 ## Installation Logic
 
-1. **Agent file:** Copy `templates/agents/workspace-integrity-agent.md` to `.kiro/agents/workspace-integrity-agent.md`. Populate `{version}` with current AI-DWG version and `{ISO-date}` with today's date.
+1. **Agent file:** Copy `templates/agents/workspace-integrity-agent.md` to `.governance/agents/workspace-integrity-agent.md`. Populate `{version}` with current AI-DWG version and `{ISO-date}` with today's date.
 
 2. **Shortcut block:** Check `rules/workspace-rules.md` for `<!-- BEGIN AI-DWG AGENT SHORTCUTS -->` marker:
    - If found → replace the block (between BEGIN and END markers)
@@ -42,7 +42,7 @@ AI-DWG installs its own agent independently. No dependency on AI-GCE or any othe
 When `workspaceTopology ∈ {per-team, hybrid}` (Config Gate Q4), each of the N Layer-3 member workspaces is a full workspace that needs its own agent install. Run this installation **once per member**:
 
 - Enumerate members from the Layer-2 `workspace-set-manifest.yaml` (`members[].workspace`).
-- For **each** member, apply the Installation Logic above against that member's root (`{slug}-workspaces/{team}/`): copy `workspace-integrity-agent.md` into its `.kiro/agents/`, append the shortcut block to its `rules/workspace-rules.md`, and create/append its `.governance/AGENT_REGISTRY.md` + `AGENT-GUIDE.md`. Marker-based idempotency applies per member.
+- For **each** member, apply the Installation Logic above against that member's root (`{slug}-workspaces/{team}/`): copy `workspace-integrity-agent.md` into its `.governance/agents/`, append the shortcut block to its `rules/workspace-rules.md`, and create/append its `.governance/AGENT_REGISTRY.md` + `AGENT-GUIDE.md`. Marker-based idempotency applies per member.
 - The **family upgrade agent** (`UPG__`, PDLC-UPG-01) is installed **once per member** as well (each member is a self-contained workspace a developer opens separately, so each needs its own upgrade path). The `MIGRATION_CATALOGUE.md` family artifact is likewise available per member.
 - The **Layer-2 control plane** (`{slug}-management/`) is a management surface, not a dev workspace — it receives no dev-side agent install. (Cross-workspace governance is AI-GCE's roll-up, read from L2.)
 - **Single workspace (default):** one install target, as specified above — unchanged.
@@ -69,7 +69,7 @@ Mode-transparent: the loop reads `physicalLayout` only to resolve each member's 
 In addition to this package's quality agent, install the **family upgrade agent** — a family-level agent shared by all PDLC packages, installed once per workspace. Whichever PDLC package the user installs provides it; later packages detect it and skip.
 
 1. **Install agent (if absent)** → if the platform agent slot has no `family-upgrade-agent.md`, copy `templates/agents/family-upgrade-agent.md` there. If it exists, skip.
-2. **Register the `UPG__` shortcut (if absent)** → if `.kiro/steering/workspace-rules.md` has no `<!-- BEGIN PDLC UPGRADE SHORTCUT -->` marker, append `templates/agents/upgrade-shortcut-block.md`. If present, skip.
+2. **Register the `UPG__` shortcut (if absent)** → if `rules/workspace-rules.md` has no `<!-- BEGIN PDLC UPGRADE SHORTCUT -->` marker, append `templates/agents/upgrade-shortcut-block.md`. If present, skip.
 3. **Register in AGENT_REGISTRY.md (if absent)** → append the `PDLC-UPG-01` row — agent `family-upgrade-agent`, type **Migration**, trigger `UPG__`, producer PDLC (family-level), scope: all PDLC `pdlc-ws/` output. Do not duplicate if already present.
 4. **Catalogue availability** → the upgrade agent reads `.aiflc/pdlc/MIGRATION_CATALOGUE.md` (installed as a family artifact). No per-package action needed beyond ensuring the family install placed it.
 

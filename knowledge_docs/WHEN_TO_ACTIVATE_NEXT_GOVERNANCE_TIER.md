@@ -80,6 +80,17 @@ Readiness signals met (check .compliance-state.json)
         └── .compliance-state.json updated: tier = 2
 ```
 
+```mermaid
+flowchart TD
+    Signals["Readiness signals met<br/>check .compliance-state.json"] --> Discuss["Discuss with team:<br/>'We're ready for Tier 2, here's what it adds'"]
+    Discuss --> Preview["Preview new rules,<br/>no surprises"]
+    Preview --> Agree{"Team agrees?"}
+    Agree -->|"yes"| Grace["Activate with grace period<br/>1 week advisory-only"]
+    Agree -->|"not yet"| Wait["Wait, revisit in 2-4 weeks"]
+    Grace --> Fix["Team fixes easy issues,<br/>asks questions, adjusts"]
+    Fix --> Full["Grace period ends:<br/>full enforcement, tier updated"]
+```
+
 ---
 
 ## Partial Activation (Category-by-Category)
@@ -112,10 +123,10 @@ Wait. Revisit in 2-4 weeks. Forced governance fails (see: `WHAT_IF_TEAM_REJECTS_
 
 | Document | Location |
 |----------|----------|
-| Pattern: Progressive Activation | `knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md` |
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| How to Scale Governance as Project Matures | `knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md` |
-| What If Team Rejects Governance | `knowledge_docs/WHAT_IF_TEAM_REJECTS_GOVERNANCE.md` |
-| Why Progressive Governance Matters | `knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md` |
+| Pattern: Progressive Activation | [`knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md`](PATTERN_PROGRESSIVE_ACTIVATION.md) |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| How to Scale Governance as Project Matures | [`knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md`](HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) |
+| What If Team Rejects Governance | [`knowledge_docs/WHAT_IF_TEAM_REJECTS_GOVERNANCE.md`](WHAT_IF_TEAM_REJECTS_GOVERNANCE.md) |
+| Why Progressive Governance Matters | [`knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md`](WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -23,6 +23,16 @@ The Communication Fabric is the single mechanism through which all packages exch
                      4. routing (optional FLO courier)
 ```
 
+```mermaid
+flowchart LR
+    P["Producer (any package)"] -->|"gate-out: emits a capability-typed<br/>marker with guaranteed fields"| Fabric{{"THE FABRIC"}}
+    Fabric --> D["1. Discovery: find the anchor"]
+    Fabric --> T["2. Type + version match"]
+    Fabric --> G["3. Gate-in mandatory/optional check"]
+    Fabric --> R["4. Routing (optional FLO courier)"]
+    Fabric --> C["Consumer (any package)"]
+```
+
 **One principle:** a producer emits a capability-typed output via a marker; a consumer with a matching gate-in consumes it. The fabric validates compatibility and advises readiness. That's it — same algorithm everywhere.
 
 ---
@@ -91,6 +101,21 @@ If all pass → **PROCEED** (enriched input available).
 
 > **Per-type scoping:** Steps 4 and 5 check only the fields scoped to the *matched* capability type. A consumer that accepts several types (a fan-in like the workspace generator) checks each feed against only that feed's type — an architecture feed is never asked for backlog fields, and vice versa. The universal floor (a marker must be `complete` and carry an entity ID) is enforced separately by the marker integrity check.
 
+```mermaid
+flowchart TD
+    S1["1. Structure: can I parse<br/>the producer's files?"] -->|"fail"| Halt["HALT + ASK"]
+    S1 -->|"pass"| S2["2. Type name: do we name<br/>the same capability?"]
+    S2 -->|"fail"| NoMatch["NO-MATCH (skip this neighbor)"]
+    S2 -->|"pass"| S3["3. Type version: in the consumer's<br/>compatible range?"]
+    S3 -->|"fail"| BlockAsk["BLOCK / ASK"]
+    S3 -->|"pass"| S4["4. Mandatory: producer guarantees<br/>cover the mandatory fields?"]
+    S4 -->|"fail"| Block["BLOCK (non-configurable floor)"]
+    S4 -->|"pass"| S5["5. Optional: any optional<br/>fields missing?"]
+    S5 -->|"missing"| Degrade["DEGRADE (warn / advisory / silent)"]
+    S5 -->|"all present"| Proceed(["PROCEED: enriched input available"])
+    Degrade --> Proceed
+```
+
 ---
 
 ## How Discovery Works (Cross-Family)
@@ -103,6 +128,16 @@ Within a family, packages find each other via `*-state.md` markers (the same pat
 4. **Locate the marker** — read the producer's state file to confirm status and fields
 5. **Run the gate** — matching stack (above)
 6. No match / nothing found → **standalone** (the family always works alone)
+
+```mermaid
+flowchart TD
+    Scan["1. Scan for FAMILY_INTERFACE.md files<br/>in sibling locations or user-provided paths"] --> Declare["2. Each anchor self-declares<br/>its family name and root"]
+    Declare --> Match["3. Capability match: keep neighbors<br/>whose emits-type is in my consumes list"]
+    Match --> Locate["4. Locate the marker:<br/>read the producer's state file"]
+    Locate --> Gate["5. Run the gate<br/>(matching stack)"]
+    Gate -->|"no match / nothing found"| Standalone(["Standalone: family always works alone"])
+    Gate -->|"match"| Proceed(["Proceed"])
+```
 
 ---
 
@@ -126,6 +161,16 @@ FLO is an **optional runtime courier**. It reads the fabric objects and carries 
 detect state change → read the edge from FAMILY_BINDINGS → read gate-out + gate-in
   → execute GATE_PROTOCOL matching stack → check routing-policy (fan-in/hold)
   → advise the operator → record the result in flo-state.md
+```
+
+```mermaid
+flowchart LR
+    Detect["Detect state change"] --> ReadEdge["Read the edge from<br/>FAMILY_BINDINGS"]
+    ReadEdge --> ReadGates["Read gate-out + gate-in"]
+    ReadGates --> Execute["Execute GATE_PROTOCOL<br/>matching stack"]
+    Execute --> Policy["Check routing-policy<br/>(fan-in/hold)"]
+    Policy --> Advise["Advise the operator"]
+    Advise --> Record["Record the result<br/>in flo-state.md"]
 ```
 
 ### What FLO writes
@@ -201,12 +246,12 @@ Beyond the core matching, the fabric defines how it behaves under real-world con
 
 | Document | Location |
 |----------|----------|
-| Universal Gate & Seam Protocol | `GATE_PROTOCOL.md` (family root) |
-| Family Interface (seam surface) | `FAMILY_INTERFACE.md` (family root) |
-| Family Bindings (generated topology) | `FAMILY_BINDINGS.md` (family root) |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
+| Universal Gate & Seam Protocol | [`GATE_PROTOCOL.md`](../pdlc-packages/GATE_PROTOCOL.md) (family root) |
+| Family Interface (seam surface) | [`FAMILY_INTERFACE.md`](../pdlc-packages/FAMILY_INTERFACE.md) (family root) |
+| Family Bindings (generated topology) | [`FAMILY_BINDINGS.md`](../pdlc-packages/FAMILY_BINDINGS.md) (family root) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
 
 *Knowledge Document | Created: 2026-06-18 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

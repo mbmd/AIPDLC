@@ -65,7 +65,23 @@
             "mgmtDetail":{"type":"object"},
             "po":{"type":["object","null"],"description":"Product-Ownership pane (BUILD_GUIDE §2.1.3) — 1:1 copy of polc-data.data.po; full shape defined in ai-polc/.../data-schema/polc-data.schema.json"},
             "arch":{"type":["object","null"],"description":"Architecture pane (BUILD_GUIDE §2.1.4) — 1:1 copy of adlc-data.data.arch; full shape defined in ai-adlc/.../data-schema/adlc-data.schema.json"},
-            "ux":{"type":["object","null"],"description":"UX pane (BUILD_GUIDE §2.1.5) — 1:1 copy of uxd-data.data.ux; full shape defined in ai-uxd/.../data-schema/uxd-data.schema.json"}
+            "ux":{"type":["object","null"],"description":"UX pane (BUILD_GUIDE §2.1.5) — 1:1 copy of uxd-data.data.ux; full shape defined in ai-uxd/.../data-schema/uxd-data.schema.json"},
+            "governance":{"type":["object","null"],"description":"Governance pane. A genuine Layer-2 aggregate, unlike po/arch/ux — no single package emits it whole, because gate policy and drift are project-wide concerns. null ENTIRELY when the project predates (no gatePolicy anywhere) — never a zeroed object, so 'never governed this way' stays distinguishable from 'governed and scoring zero' (INV-L2-021).","properties":{
+              "gatePolicy":{"type":["string","null"],"enum":["full","risk-tiered",null],"description":"One project-wide value from pilc-data (or polc-data when PILC is absent) — mirrored, never re-derived per package"},
+              "gateLatency":{"type":"array","description":"One entry per completed stage gate across every staged package. Empty array = nothing has completed yet; the pane says 'not measured yet' rather than showing a zero median.","items":{"type":"object","properties":{
+                "package":{"type":"string"},
+                "stage":{"type":"string"},
+                "gateTier":{"type":["string","null"],"description":"Static per-package classification (E1), not per-project data"},
+                "draftedOn":{"type":["string","null"],"format":"date-time"},
+                "approvedOn":{"type":["string","null"],"format":"date-time"},
+                "approvedBy":{"type":["string","null"],"description":"'policy' marks a digest gate approved by the risk-tiered policy rather than a person — the numerator of digestRatio"}
+              }}},
+              "digestRatio":{"type":["number","null"],"description":"Policy-approved gates over all completed gates. null when nothing has completed yet. A full-policy project reads 0 once a gate completes, never null — 0 means 'measured, none delegated'; null means 'nothing to measure'."},
+              "pendingDigests":{"type":"array","description":"Every package's pendingDigests[], concatenated, each tagged with its source package","items":{"type":"object"}},
+              "driftDisposition":{"type":["object","null"],"description":"1:1 copy of gce-data.data.driftDispositions — per-domain Conform/Amend/Waive/Retire counts, the amendByCause split and medianTimeToAmendDays. In set mode this is the cross-workspace roll-up instead. null if GCE has not run or the register has no closed/waived entries. COUNTS ONLY — the renderer divides so the denominator stays visible."},
+              "setHealth":{"type":["object","null"],"description":"1:1 copy of gce-data.data.setHealth — guardrailFreshness, seededSectionsPresentActive, lessonsPromotedOverHarvested, each with its own 'unmeasured' companion count. null in a single-workspace project AND null when Mode 5 has never run, so 'not a set' stays distinguishable from '0% fresh'."},
+              "coverage":{"type":["object","null"],"description":"1:1 copy of gce-data.data.coverageSummary — what the last drift scan actually MEASURED, as opposed to what it found. Populated in single-workspace and set projects alike, unlike setHealth. null when no scan has ever run, which is a different statement from a scan that covered nothing (INV-L2-025)."}
+            }}
           }
         }},
         "ideas":{"type":"array"},

@@ -23,6 +23,16 @@ Practitioners who want to use the full AI-* Family chain on a real project. You'
   Idea Brief     PIP              PBP + UXP + AP                       Dev Workspace   Compliance Layer
 ```
 
+```mermaid
+flowchart LR
+    ILC["AI-ILC, optional<br/>Evaluate the idea<br/>-> Idea Brief"] --> PILC["AI-PILC<br/>Initiate the project<br/>-> PIP"]
+    PILC --> POLC["AI-POLC<br/>Own the backlog"]
+    POLC --> UXD["AI-UXD<br/>Design UX"]
+    UXD --> ADLC["AI-ADLC<br/>Design architecture<br/>-> PBP + UXP + AP"]
+    ADLC --> DWG["AI-DWG<br/>Generate workspace<br/>-> Dev Workspace"]
+    DWG --> GCE["AI-GCE + AI-TGE<br/>Enforce governance<br/>-> Compliance Layer"]
+```
+
 **Minimum viable chain:** AI-PILC → AI-POLC → AI-ADLC → AI-DWG → AI-GCE (5 packages)
 **Full chain:** AI-ILC → AI-PILC → AI-POLC → AI-UXD → AI-ADLC → AI-DWG → AI-GCE + AI-TGE → AI-DLC
 
@@ -51,11 +61,13 @@ Practitioners who want to use the full AI-* Family chain on a real project. You'
 **What you do:**
 1. Install AI-PILC into your workspace
 2. Provide input: Idea Brief (from AI-ILC), raw requirements document, verbal description, or brownfield context
-3. AI-PILC guides you through 13 stages across 4 phases:
-   - **Inception** — capture and structure requirements
-   - **Assessment** — feasibility, stakeholder analysis, risk identification
-   - **Planning** — approach, budget, resource, quality planning
-   - **Definition** — scope statement, project charter, governance framework
+3. AI-PILC guides you through 16 stages across 6 phases:
+   - **Inception** — workspace detection, source ingestion, requirement structuring
+   - **Assessment** — requirements analysis, clarification cycle, feasibility, prioritization
+   - **Justification** — the business case
+   - **Authorization** — the project charter
+   - **Planning** — stakeholders, scope and work breakdown, resource and budget, risk, governance and communication
+   - **Mobilization** — kickoff preparation, package assembly
 4. Approve each stage gate before proceeding
 
 **What you get:** The Project Initiation Package (PIP) — 12+ artifacts including:
@@ -127,7 +139,7 @@ Practitioners who want to use the full AI-* Family chain on a real project. You'
 5. Review and approve the generated workspace
 
 **What you get:** A ready-to-code development workspace:
-- `.kiro/steering/` (19+ steering files derived from architecture decisions)
+- `rules/` (19+ rule files derived from architecture decisions)
 - `PROJECT_INSTRUCTIONS.md` (project context for AI sessions)
 - `DEFINITION_OF_DONE.md`, `TEAM_AGREEMENTS.md`, `CODEOWNERS`
 - Folder structure matching container/component architecture
@@ -138,13 +150,13 @@ Practitioners who want to use the full AI-* Family chain on a real project. You'
 
 ## Step 5: Activate Governance (AI-GCE + AI-TGE)
 
-**When to use:** After AI-DWG produces the workspace (or on any workspace with `.kiro/steering/`).
+**When to use:** After AI-DWG produces the workspace (or on any workspace with `rules/`).
 
 **What you do:**
 1. Install AI-GCE into your workspace
-2. It auto-detects the workspace by scanning for `.kiro/steering/`
+2. It auto-detects the workspace by scanning for `rules/`
 3. AI-GCE derives governance from two sources:
-   - **Steering files** (project-specific rules from architecture decisions)
+   - **Rule files** (project-specific rules from architecture decisions)
    - **Built-in baseline** (universal methodology rules: author ≠ approver, spec before code, etc.)
 4. Choose your starting tier:
    - **Tier 1 (Foundational)** — essential rules, minimal friction
@@ -156,8 +168,8 @@ Practitioners who want to use the full AI-* Family chain on a real project. You'
 - **AI-TGE** — Generates test governance (coverage thresholds, test-type requirements, regression policies)
 
 **What you get:**
-- `.kiro/hooks/` (14+ automated enforcement hooks)
-- `.kiro/agents/` (process governance agents)
+- `.governance/hooks/` (14+ automated enforcement hooks)
+- `.governance/agents/` (process governance agents)
 - `.governance/rules/` (numbered compliance rules)
 - `.governance/compliance-log/` (audit trail schema)
 - `.compliance-state.json` (tier tracking)
@@ -167,7 +179,7 @@ Practitioners who want to use the full AI-* Family chain on a real project. You'
 ## Step 6: Build with AI-DLC
 
 **What happens next:** The workspace is ready for Amazon's AI-DLC (or any AI-assisted development workflow). AI-DLC consumes:
-- The steering files (architectural constraints)
+- The rule files (architectural constraints)
 - The hooks (automated enforcement)
 - The user stories (from AI-POLC's PBP)
 - The project instructions (context for every session)
@@ -186,6 +198,19 @@ AI-GCE and AI-TGE run continuously alongside AI-DLC, enforcing governance and te
 | Have architecture docs, need workspace | Step 4 (AI-DWG) |
 | Have existing codebase, need governance | Step 5 (AI-GCE) |
 
+```mermaid
+flowchart TD
+    Situation["Your situation"] --> E1{"Raw idea,<br/>no commitment yet?"}
+    E1 -->|"yes"| S1["Start at Step 1: AI-ILC"]
+    E1 -->|"no"| E2{"Approved initiative,<br/>need full initiation?"}
+    E2 -->|"yes"| S2["Start at Step 2: AI-PILC"]
+    E2 -->|"no"| E3{"Have PIP/requirements<br/>+ charter, ready to design?"}
+    E3 -->|"yes"| S3["Start at Step 3: AI-POLC"]
+    E3 -->|"no"| E4{"Have architecture docs,<br/>need workspace?"}
+    E4 -->|"yes"| S4["Start at Step 4: AI-DWG"]
+    E4 -->|"no"| S5["Start at Step 5: AI-GCE<br/>existing codebase, need governance"]
+```
+
 Every package works standalone (OR-Input Pattern). The chain enriches quality but doesn't mandate full traversal.
 
 ---
@@ -201,9 +226,23 @@ Each package hands off to the next via **marker files**:
 | AI-POLC | AI-UXD | `polc-state.md` | Backlog, epics, prioritization, value goals |
 | AI-UXD | AI-ADLC | `uxd-state.md` | Personas, journeys, design system, accessibility baseline |
 | AI-ADLC | AI-DWG | `adlc-state.md` (+ `polc-state.md`, `uxd-state.md`) | AP artifacts, ADRs, extensions list — plus PBP + UXP |
-| AI-DWG | AI-GCE | `.kiro/steering/workspace-rules.md` | All steering files |
+| AI-DWG | AI-GCE | `rules/workspace-rules.md` | All rule files |
+
+```mermaid
+flowchart LR
+    ILC["AI-ILC"] -->|"ilc-state.md"| PILC["AI-PILC"]
+    PILC -->|"pilc-state.md"| POLC["AI-POLC"]
+    POLC -->|"polc-state.md"| UXD["AI-UXD"]
+    UXD -->|"uxd-state.md"| ADLC["AI-ADLC"]
+    ADLC -->|"adlc-state.md<br/>+ polc-state.md + uxd-state.md"| DWG["AI-DWG"]
+    DWG -->|"rules/workspace-rules.md"| GCE["AI-GCE"]
+```
 
 Detection is automatic — successor packages scan for the marker, find it, and read what they need. No manual wiring required.
+
+**Who starts the next package?** By default, you do — when a package finishes, AI-FLO names the next one and presents the hand-off for your confirmation, and you open it in a new session. If you would rather the chain keep moving between sessions, the **first package you run** offers a one-time election (**Hand-off Mode**): answer `autonomous` and FLO starts the next package for you in a fresh session whenever a hand-off passes every check; answer `manual` (the default) and every hand-off waits. Either way each package gets its own session, every gate inside a package still stops for you, and `HND__ mode` changes the election at any point. See *How Gates and Approvals Work* § Per-Project Hand-off Mode.
+
+**Or say "continue".** You do not have to remember which package is next: in any session, "continue" (or "where was I") makes the family's session orchestrator rescan every package's state, report where the project stands, and open the one package that owns the next step — one package per session, never more.
 
 ---
 
@@ -213,7 +252,7 @@ The depth level chosen at AI-PILC (or wherever you enter the chain) cascades for
 
 | Depth | AI-PILC | AI-POLC | AI-UXD | AI-ADLC | AI-DWG | AI-GCE |
 |-------|---------|---------|--------|---------|--------|--------|
-| **Minimal** | Core artifacts only | Essential backlog | Core personas/journeys | L1-L2 only, fewer ADRs | Essential steering files | Tier 1 only |
+| **Minimal** | Core artifacts only | Essential backlog | Core personas/journeys | L1-L2 only, fewer ADRs | Essential rule files | Tier 1 only |
 | **Standard** | Full 16-stage output | Full backlog + release plan | Full UXP | Full L1-L3, all ADRs | All steering + templates | Tier 1-2 |
 | **Comprehensive** | Extended analysis | Detailed roadmap + metrics | Full + accessibility audit | Full + all extensions considered | Full + operational docs | Tier 1-3 |
 
@@ -253,10 +292,10 @@ You can override depth at any package — but the default is to inherit from the
 
 | Document | Location |
 |----------|----------|
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| Family Structure | `FAMILY_STRUCTURE.md` |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| Family Structure | [`FAMILY_STRUCTURE.md`](../pdlc-packages/FAMILY_STRUCTURE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

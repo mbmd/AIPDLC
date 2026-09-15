@@ -103,7 +103,7 @@ Every artifact traces forward and backward through this chain. To verify: pick a
 | Package | Receives | Key Artifacts |
 |---------|----------|---------------|
 | **AI-POLC** | Personas + Journeys (for prioritization) | `02_Personas/`, `03_Journey_Maps/` |
-| **AI-DWG** | Design system + tokens (for workspace steering) | `07_Design_System/`, `08_Component_Library/` |
+| **AI-DWG** | Design system + tokens (for workspace rules) | `07_Design_System/`, `08_Component_Library/` |
 | **AI-GCE** | Accessibility baseline + design rules (for compliance) | `10_Accessibility_Baseline.md`, token spec |
 
 ---

@@ -44,7 +44,7 @@ AI-PILC is typically the **first package** in the chain to run, so in most chain
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `PILC-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 

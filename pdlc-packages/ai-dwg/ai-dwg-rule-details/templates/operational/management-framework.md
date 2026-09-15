@@ -45,7 +45,7 @@ AI-DWG writes to the **4 universal registers** only.
    → Multi-project default location: {project_root}/management_framework/,
      where {project_root} = pdlc-ws/projects/PRJ-{ABBREV}-{slug}/.
    → Detection path: user-provided path → {project_root}/management_framework/ →
-     pdlc-ws/projects/*/management_framework/ →./management_framework/ → ask user.
+     pdlc-ws/projects/*/management_framework/ → ./management_framework/ → ask user.
 
 2. IF marker found (spine exists — typical in chain mode):
    → APPEND DWG-phase entries to the 4 registers.
@@ -57,14 +57,14 @@ AI-DWG writes to the **4 universal registers** only.
    → CREATE management_framework/ at the project root ({project_root}/management_framework/).
    → Generate the index file (MANAGEMENT_FRAMEWORK.md) using the standard template.
    → Generate the 4 registers from the schemas below.
-   → This package operates exactly as standalone (/).
+   → This package operates exactly as standalone.
 ```
 
 **Mode 3 (Brownfield Overlay) note:** If a non-conforming `management_framework/` already exists (no marker, different schema), AI-DWG adds the marker + Phase column non-destructively. Existing entries are NOT renumbered — they are left in place and AI-DWG's new entries begin with `DWG-{ABBREV}-*` prefixes alongside them.
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `DWG-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 
@@ -120,7 +120,7 @@ All schemas carry the **Phase** column per the contract. AI-DWG uses project-qua
 
 **Status values:** ☐ Pending · 🔄 Under Assessment · ✅ Approved · ✅ Implemented · ❌ Rejected · ⏸️ Deferred
 
-**Typical DWG changes:** Reconciliation decisions (accept/reject proposed steering updates), steering files added/removed post-generation, config merge overrides, depth-level adjustments.
+**Typical DWG changes:** Reconciliation decisions (accept/reject proposed steering updates), rule files added/removed post-generation, config merge overrides, depth-level adjustments.
 
 ---
 
@@ -154,7 +154,7 @@ All schemas carry the **Phase** column per the contract. AI-DWG uses project-qua
 | DWG-{ABBREV}-L-1 | DWG | {date} | {lesson} | {what happened} | {corrective action} | {Process/Technology/DX/Governance} |
 ```
 
-**Category note:** AI-DWG adds "DX" (Developer Experience) as a category — this captures lessons about workspace ergonomics (e.g., "Generated 30 steering files but team only reads 5 — depth was too high for team size").
+**Category note:** AI-DWG adds "DX" (Developer Experience) as a category — this captures lessons about workspace ergonomics (e.g., "Generated 30 rule files but team only reads 5 — depth was too high for team size").
 
 ---
 
@@ -177,24 +177,24 @@ All schemas carry the **Phase** column per the contract. AI-DWG uses project-qua
 | Configuration Questions | Decisions | `DWG-MTA-D-2: Autonomy mode = Autopilot` |
 | AP Reading | Issues | `DWG-MTA-I-1: Multi-tenancy doc missing — single-tenant assumed` |
 | Conditional Triggers | Decisions | `DWG-MTA-D-3: resilience-standards.md generated (>3 integrations)` |
-| Validation | Issues | `DWG-MTA-I-2: AP principle P4 not encoded in any steering file` |
+| Validation | Issues | `DWG-MTA-I-2: AP principle P4 not encoded in any rule file` |
 | Reconciliation (Mode 2) | Changes, Decisions | `DWG-MTA-C-1: api-standards.md updated — new versioning strategy from ADR-012` |
-| Brownfield (Mode 3) | Decisions, Lessons | `DWG-MTA-L-1: Existing.gitignore had 200+ entries — merge took manual review` |
+| Brownfield (Mode 3) | Decisions, Lessons | `DWG-MTA-L-1: Existing .gitignore had 200+ entries — merge took manual review` |
 
 ---
 
 ## Relationship to Other Packages (Development Workspace Context)
 
-> **Scope:** This section documents only the packages that **operate within this development workspace** — i.e., the packages that produce, enforce, or consume governance data here. Planning-phase packages (AI-ILC, AI-PILC, AI-POLC, AI-UXD, AI-PPM, AI-FLO) ran in the planning workspace *before* this workspace was generated — their contributions are already baked into the steering files and architecture. They do NOT append to this spine at runtime.
+> **Scope:** This section documents only the packages that **operate within this development workspace** — i.e., the packages that produce, enforce, or consume governance data here. Planning-phase packages (AI-ILC, AI-PILC, AI-POLC, AI-UXD, AI-PPM, AI-FLO) ran in the planning workspace *before* this workspace was generated — their contributions are already baked into the rule files and architecture. They do NOT append to this spine at runtime.
 
 | Package | Phase Code | Registers | Primary Governance Mechanism |
 |---------|:----------:|:---------:|------------------------------|
 | **AI-DWG** | **`DWG`** | **Decision, Change, Issue, Lessons** | **Spine (workspace-generation governance)** |
 | AI-GCE | `GCE` | Decision, Lessons | Spine (compliance decisions) + `.governance/compliance-log/` |
-| AI-TGE | `TGE` | Decision, Lessons | Spine (test-governance decisions) + `.tge/` |
+| AI-TGE | `TGE` | Decision, Lessons | Spine (test-governance decisions) + `.governance/test/` |
 | AI-DLC | `DLC` | Decision, Change, Issue, Lessons, Action | Spine (development-phase governance) |
 
-> Planning-phase contributions (from AI-PILC, AI-ADLC, AI-POLC, AI-UXD) are captured as **source provenance** in the steering files' front-matter (`source:` field) — not as active spine participants. If the architecture or product backlog changes, the planning workspace runs AI-DWG reconciliation (Mode 2) to propagate updates here.
+> Planning-phase contributions (from AI-PILC, AI-ADLC, AI-POLC, AI-UXD) are captured as **source provenance** in the rule files' front-matter (`source:` field) — not as active spine participants. If the architecture or product backlog changes, the planning workspace runs AI-DWG reconciliation (Mode 2) to propagate updates here.
 
 ---
 

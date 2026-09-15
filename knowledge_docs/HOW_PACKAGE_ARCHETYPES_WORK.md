@@ -23,6 +23,23 @@ Every package in the family is exactly one of three archetypes. The archetype de
    core-workflow.md              core-generator.md            core-engine.md
 ```
 
+```mermaid
+flowchart LR
+    subgraph WF["Interactive Workflow"]
+        direction TB
+        W1["one input"] --> W2["ordered stages + gates"] --> W3["one deliverable, then DONE"]
+    end
+    subgraph GEN["One-Time Generator"]
+        direction TB
+        G1["inputs"] --> G2["one shot"] --> G3["generated output, then DONE"]
+    end
+    subgraph ENG["Adaptive Engine"]
+        direction TB
+        E1["N inputs, grows"] --> E2["observe + adapt"] --> E3["standing layer,<br/>loops as state changes"]
+        E3 -.-> E2
+    end
+```
+
 | Archetype | Core file | Execution shape | Lifespan |
 |-----------|-----------|-----------------|----------|
 | Interactive workflow (lifecycle) | `core-workflow.md` | Multi-stage interactive interview with gates | Runs once → produces one deliverable → done |
@@ -43,6 +60,16 @@ Ask these questions in order. The first "yes" wins.
 
 3. **Does it take one input and march it through ordered, interactive stages to a single defined deliverable?**
    → **Interactive workflow.** (AI-ILC (Idea Life Cycle), AI-PILC (Project Initiation Life Cycle), AI-ADLC (Architecture Design Life Cycle), AI-UXD (UX Design), AI-POLC (Product Ownership Life Cycle))
+
+```mermaid
+flowchart TD
+    Start["Classify a package"] --> Q1{"Watches workspace/portfolio<br/>state and reacts as it changes?"}
+    Q1 -->|"yes"| Engine["Adaptive engine<br/>AI-PPM, AI-GCE, AI-TGE"]
+    Q1 -->|"no"| Q2{"Produces a build artifact<br/>in a single pass, no<br/>ongoing relationship?"}
+    Q2 -->|"yes"| Generator["One-time generator<br/>AI-DWG"]
+    Q2 -->|"no"| Q3{"Takes one input through<br/>ordered interactive stages<br/>to one deliverable?"}
+    Q3 -->|"yes"| Workflow["Interactive workflow<br/>AI-ILC, AI-PILC, AI-ADLC, AI-UXD, AI-POLC"]
+```
 
 The discriminator is **time and input cardinality**, not subject matter. A package is an engine because of *how* it runs (continuously, over a changing set of inputs), not because of *what domain* it covers.
 
@@ -110,11 +137,11 @@ Getting the archetype right keeps the core file shape consistent across the fami
 
 | Document | Location |
 |----------|----------|
-| How Package Installation Works (core-file types) | `knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md` |
-| How Portfolio Management Works | `knowledge_docs/HOW_PORTFOLIO_MANAGEMENT_WORKS.md` |
-| How the Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| How the Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| Family Structure | `FAMILY_STRUCTURE.md` |
-| Family Table Map (canonical Type values) | `FAMILY_TABLE_MAP.md` |
+| How Package Installation Works (core-file types) | [`knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md`](HOW_PACKAGE_INSTALLATION_WORKS.md) |
+| How Portfolio Management Works | [`knowledge_docs/HOW_PORTFOLIO_MANAGEMENT_WORKS.md`](HOW_PORTFOLIO_MANAGEMENT_WORKS.md) |
+| How the Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| How the Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| Family Structure | [`FAMILY_STRUCTURE.md`](../pdlc-packages/FAMILY_STRUCTURE.md) |
+| Family Table Map (canonical Type values) | [`FAMILY_TABLE_MAP.md`](../pdlc-packages/FAMILY_TABLE_MAP.md) |
 
 *Knowledge Document | Created: 2026-06-15 | Updated: 2026-06-15 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

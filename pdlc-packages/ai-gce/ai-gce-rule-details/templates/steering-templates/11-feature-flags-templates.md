@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Feature Flags Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate feature flag steering files
+> **Purpose:** Used by the project-init-agent to generate feature flag rule files
 > in the target project's `rules/` folder. These templates encode flag lifecycle management,
 > implementation patterns, testing strategy, and cleanup rules derived from `feature-flags.md`
 > (conditional — only if Feature Flags extension is active).
@@ -18,7 +18,7 @@ ownership: generated
 ## feature-flags-core.md (Always — within feature flags scope)
 
 **Generates**: `rules/feature-flags-core.md`
-**Condition**: Generated only IF `feature-flags.md` exists in workspace steering
+**Condition**: Generated only IF `feature-flags.md` exists in workspace rules
 **Derived From**: feature-flags.md + tech-stack.md + project-governance.md
 
 ```markdown

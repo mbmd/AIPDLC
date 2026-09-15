@@ -71,7 +71,7 @@ your-workspace/
 └── (your project files)
 ```
 
-> **Uniform home (OI-158):** every package core AND its rule-details live together under `.aiflc/{family}/` on every platform, read on demand. Only the session orchestrator sits in the platform's native auto-load slot (`.kiro/steering/` on Kiro) — see the per-platform mapping below. Nothing but `.aiflc/{family}/` and `{family}-ws/` is placed at your workspace root.
+> **Uniform home:** every package core AND its rule-details live together under `.aiflc/{family}/` on every platform, read on demand. Only the session orchestrator sits in the platform's native auto-load slot (`.kiro/steering/` on Kiro) — see the per-platform mapping below. Nothing but `.aiflc/{family}/` and `{family}-ws/` is placed at your workspace root.
 
 ---
 
@@ -125,7 +125,7 @@ your-workspace/
 | **Claude Code** | `.aiflc/{family}/` | `CLAUDE_{FAMILY}_ORCHESTRATOR.md` (imported via root `CLAUDE.md`) |
 | **Copilot** | `.aiflc/{family}/` | `.github/copilot-instructions-{family}-orchestrator.md` |
 
-Under OI-158 the package home is identical on every platform (`.aiflc/{family}/`, read on demand); only the always-loaded session orchestrator sits in each platform's native slot. Package cores never land at your workspace root.
+Under the package home is identical on every platform (`.aiflc/{family}/`, read on demand); only the always-loaded session orchestrator sits in each platform's native slot. Package cores never land at your workspace root.
 
 ---
 

@@ -10,9 +10,9 @@
 
 | Artifact | Destination | Action |
 |----------|-------------|--------|
-| `ux-consistency-agent.md` | `.kiro/agents/` | Copy from `templates/agents/` |
-| `figma-sync-agent.md` | `.kiro/agents/` | Copy from `templates/agents/` |
-| Shortcut rules block | `.kiro/steering/workspace-rules.md` | Append `<!-- BEGIN AI-UXD AGENT SHORTCUTS -->` block (or replace if exists) |
+| `ux-consistency-agent.md` | `.governance/agents/` | Copy from `templates/agents/` |
+| `figma-sync-agent.md` | `.governance/agents/` | Copy from `templates/agents/` |
+| Shortcut rules block | `rules/workspace-rules.md` | Append `<!-- BEGIN AI-UXD AGENT SHORTCUTS -->` block (or replace if exists) |
 | Agent registry entries | `.governance/AGENT_REGISTRY.md` | Create file if absent; append AI-UXD entries if exists |
 | Agent guide section | `.governance/AGENT-GUIDE.md` | Create file if absent; append AI-UXD section if exists |
 
@@ -20,9 +20,9 @@
 
 ## Installation Logic
 
-1. **Agent files:** Copy `templates/agents/ux-consistency-agent.md` to `.kiro/agents/ux-consistency-agent.md`. Copy `templates/agents/figma-sync-agent.md` to `.kiro/agents/figma-sync-agent.md`. Populate `{version}` with the current AI-UXD version and `{ISO-date}` with today's date.
+1. **Agent files:** Copy `templates/agents/ux-consistency-agent.md` to `.governance/agents/ux-consistency-agent.md`. Copy `templates/agents/figma-sync-agent.md` to `.governance/agents/figma-sync-agent.md`. Populate `{version}` with the current AI-UXD version and `{ISO-date}` with today's date.
 
-2. **Shortcut block:** Check `.kiro/steering/workspace-rules.md` for the `<!-- BEGIN AI-UXD AGENT SHORTCUTS -->` marker:
+2. **Shortcut block:** Check `rules/workspace-rules.md` for the `<!-- BEGIN AI-UXD AGENT SHORTCUTS -->` marker:
    - If found → replace the block (between BEGIN and END markers)
    - If not found → append the block from `templates/agents/shortcut-rules-block.md`
 
@@ -68,7 +68,7 @@ AI-UXD installs its own agent independently. No dependency on AI-GCE being prese
 In addition to this package's quality agent, install the **family upgrade agent** — a family-level agent shared by all PDLC packages, installed once per workspace. Whichever PDLC package the user installs provides it; later packages detect it and skip.
 
 1. **Install agent (if absent)** → if the platform agent slot has no `family-upgrade-agent.md`, copy `templates/agents/family-upgrade-agent.md` there. If it exists, skip.
-2. **Register the `UPG__` shortcut (if absent)** → if `.kiro/steering/workspace-rules.md` has no `<!-- BEGIN PDLC UPGRADE SHORTCUT -->` marker, append `templates/agents/upgrade-shortcut-block.md`. If present, skip.
+2. **Register the `UPG__` shortcut (if absent)** → if `rules/workspace-rules.md` has no `<!-- BEGIN PDLC UPGRADE SHORTCUT -->` marker, append `templates/agents/upgrade-shortcut-block.md`. If present, skip.
 3. **Register in AGENT_REGISTRY.md (if absent)** → append the `PDLC-UPG-01` row — agent `family-upgrade-agent`, type **Migration**, trigger `UPG__`, producer PDLC (family-level), scope: all PDLC `pdlc-ws/` output. Do not duplicate if already present.
 4. **Catalogue availability** → the upgrade agent reads `.aiflc/pdlc/MIGRATION_CATALOGUE.md` (installed as a family artifact). No per-package action needed beyond ensuring the family install placed it.
 

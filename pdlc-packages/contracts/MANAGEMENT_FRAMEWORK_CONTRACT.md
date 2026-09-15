@@ -27,7 +27,7 @@ PDLC's scope key is `project` (§2 of the canonical). The scope handle is the pr
 | `UXD`  | AI-UXD  | Required producer — UX-design governance |
 | `DWG`  | AI-DWG  | Required producer — workspace-generation governance |
 | `GCE`  | AI-GCE  | Contributor — compliance-governance decisions (`.governance/` stays authoritative) |
-| `TGE`  | AI-TGE  | Contributor — test-governance decisions (`.tge/` stays authoritative) |
+| `TGE`  | AI-TGE  | Contributor — test-governance decisions (`.governance/test/` stays authoritative) |
 
 Excluded (structural, per canonical §12): `PPM` (portfolio scope) and `FLO` (routing).
 

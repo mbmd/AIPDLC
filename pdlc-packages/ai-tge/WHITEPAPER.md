@@ -12,7 +12,7 @@
 
 Software teams write tests. But nobody governs whether the RIGHT tests exist.
 
-The typical pattern: a team achieves 80% code coverage and declares victory. But code coverage doesn't answer: "Did we test the things the architecture promised?" The API contract specified 5 error codes — only 2 have tests. The security ADR mandated token refresh handling — no test exists. The integration map shows 4 external systems — timeout tests exist for 1.
+The typical pattern: a team hits its code-coverage target and declares victory. But code coverage doesn't answer: "Did we test the things the architecture promised?" An API contract specifies a set of error codes — only some have tests. A security ADR mandates token refresh handling — no test exists. An integration map shows several external systems — a timeout test exists for one of them.
 
 Line coverage measures quantity. Architecture coverage measures accountability. Most teams have the first. Almost none have the second.
 
@@ -99,4 +99,4 @@ AI-GCE asks "is the code compliant?" AI-TGE asks "is the testing sufficient?"
 
 ---
 
-*AI-TGE — Because "80% coverage" doesn't mean "tested what matters."*
+*AI-TGE — Because a coverage percentage doesn't mean "tested what matters."*

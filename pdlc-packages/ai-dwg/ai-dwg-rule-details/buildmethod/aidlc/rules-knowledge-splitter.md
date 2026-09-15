@@ -1,20 +1,20 @@
 <!-- Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE. -->
 # Rules / Knowledge Splitter — the transformation `memory-mapping` and `knowledge-routing` both invoke
 
-> **Load this file** whenever the `aidlc/` emitter processes a canonical steering file (emitter steps 1 and 2). It is the single transformation that separates a steering file's **rules** from its **knowledge**; `memory-mapping.md` consumes the rules half, `knowledge-routing.md` consumes the knowledge half. Authority for the destinations: `common/aidlc-v2-output-contract.md` §2 (memory) + §3 (knowledge). (Compatibility design Proposal 2, addressing gaps G2 + G9.)
+> **Load this file** whenever the `aidlc/` emitter processes a canonical rule file (emitter steps 1 and 2). It is the single transformation that separates a rule file's **rules** from its **knowledge**; `memory-mapping.md` consumes the rules half, `knowledge-routing.md` consumes the knowledge half. Authority for the destinations: `common/aidlc-v2-output-contract.md` §2 (memory) + §3 (knowledge). (Compatibility design Proposal 2, addressing gaps G2 + G9.)
 
 ## Why a splitter
 
-Every PDLC canonical steering file carries **two kinds of content in one document**:
+Every PDLC canonical rule file carries **two kinds of content in one document**:
 
 - **Rules** — enforceable `MUST` / `MUST NOT` / `NEVER` statements. These are *constraints the agent obeys*.
 - **Knowledge** — prose, tables, diagrams, reference material. This is *context the agent reads*.
 
-v2 wants these in **different places**: rules become behavioural memory (`memory/project.md`), knowledge becomes per-agent reference (`knowledge/<agent>/`). A steering file dropped whole into either place is wrong in one of two ways — as memory it buries constraints under prose the agent must re-scan every turn; as knowledge it hides binding rules where nothing treats them as binding. The splitter is what makes each half land where it is treated correctly.
+v2 wants these in **different places**: rules become behavioural memory (`memory/project.md`), knowledge becomes per-agent reference (`knowledge/<agent>/`). A rule file dropped whole into either place is wrong in one of two ways — as memory it buries constraints under prose the agent must re-scan every turn; as knowledge it hides binding rules where nothing treats them as binding. The splitter is what makes each half land where it is treated correctly.
 
 ## The classification rule
 
-Read the steering file statement by statement (a statement is a bullet, a sentence, or a table row):
+Read the rule file statement by statement (a statement is a bullet, a sentence, or a table row):
 
 | Statement shape | Portion | Destination |
 |---|---|---|

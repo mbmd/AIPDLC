@@ -35,9 +35,9 @@ Team Topology Architect (`#persona-subrole-team-topology-architect` — owns the
 
 | # | Source | What to Extract | Join Basis |
 |:-:|--------|-----------------|------------|
-| 1 | **AP `team-context-registry.md`** (team-topologies extension) | `TEAM-*` roster + team → `BC-*`/`SVC-*` assignment + produced/consumed contracts | **Authoritative** — the deterministic join key |
+| 1 | **AP `context-registry.md`** (formerly `team-context-registry.md`; minted for every project X3, but its `TEAM-*` rows exist only when team-topologies is active or ownership data was declared) | `TEAM-*` roster + team → `BC-*`/`SVC-*` assignment + produced/consumed contracts | **Authoritative** — the deterministic join key, when `TEAM-*` rows exist |
 | 2 | AP `component-design.md` (C4 L3) | Module names/paths (`src/modules/{x}/`) → their `BC-*` | Map each module to its owning team via BC → TEAM |
-| 3 | AP `CODEOWNERS` / MS-01 "Owning Team" / DDD-08 | Team-per-context ownership | Fallback join when no registry (name-based) |
+| 3 | AP `CODEOWNERS` / MS-01 "Owning Team" / DDD-08 | Team-per-context ownership | Fallback join when the registry carries no `TEAM-*` rows (name-based) |
 | 4 | PBP `backlog/epics/*` | Epic `Owning Team` (`TEAM-*`) + child stories | Slice backlog by team |
 | 5 | UXP flows / journeys / wireframes | `Owning Team`/`BC-*` tag, else persona→epic→BC | Slice UX by team; **shared** design-system/a11y excluded |
 
@@ -46,7 +46,7 @@ Team Topology Architect (`#persona-subrole-team-topology-architect` — owns the
 ## Partitioning Strategy
 
 ### Step 1: Resolve the team set
-- If `team-context-registry.md` present → the `TEAM-*` roster IS the team set (authoritative).
+- If `context-registry.md`'s `TEAM-*` rows are populated → that roster IS the team set (authoritative).
 - Else → derive the team set from CODEOWNERS / MS-01 "Owning Team" / DDD-08 team-per-context (name-based).
 - If one team owns everything, or no team data → **abort partition**, fall back to single workspace (Q4 should not have offered per-team; defensive).
 
@@ -75,7 +75,7 @@ Each team's scoped inputs feed the existing single-workspace generator (run once
 The partition boundary is the team. A team's 1..N services/contexts stay as modules within its one workspace. NEVER split per service.
 
 ### Rule 2: Deterministic Join When Identity Present
-When `team-context-registry.md` exists, join on `TEAM-*`/`BC-*` (deterministic). Only fall back to name-matching when no registry exists.
+When `context-registry.md`'s `TEAM-*` rows are populated, join on `TEAM-*`/`BC-*` (deterministic). Only fall back to name-matching when the registry carries no `TEAM-*` rows.
 
 ### Rule 3: No Cross-Team Leakage
 Each L3 workspace contains only its team's slice. No other team's epics, flows, or modules appear.
@@ -93,7 +93,7 @@ A team's `contracts/` is a read-only, version-pinned copy of what it produces + 
 | Situation | Response |
 |-----------|----------|
 | `workspaceTopology: single` | SKIP — this file does not run |
-| No `team-context-registry.md`, CODEOWNERS present | Name-based team partition from CODEOWNERS / MS-01 |
+| `context-registry.md` has no `TEAM-*` rows, CODEOWNERS present | Name-based team partition from CODEOWNERS / MS-01 |
 | One team owns everything | Fall back to single workspace (defensive; Q4 should not have offered per-team) |
 | Untagged UX unit | Derive team via persona → epic → `BC-*`/`TEAM-*` (UXD fallback) |
 | POLC/UXD absent | Partition the architecture-only slice per team (degrades gracefully — architecture + src + CODEOWNERS still split) |

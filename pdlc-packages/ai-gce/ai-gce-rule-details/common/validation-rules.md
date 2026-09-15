@@ -32,7 +32,7 @@ A good output from this activity sounds like:
 
 ## Pre-Gate Structural Lint
 
-Before delivering generated Markdown artifacts (steering files, docs) to the user, run this mechanical 6-point check on each `.md` file and silently fix the auto-fixable issues. These are formatting/structure checks — they run alongside the validation categories below.
+Before delivering generated Markdown artifacts (rule files, docs) to the user, run this mechanical 6-point check on each `.md` file and silently fix the auto-fixable issues. These are formatting/structure checks — they run alongside the validation categories below.
 
 1. **Monotonic headings** — sections stay in order (no §5.6 after §7). *(flag)*
 2. **Single footer** — exactly one closing footer; remove duplicates. *(auto-fix)*
@@ -137,12 +137,12 @@ V1: COMPLETENESS CHECK
 
 ## V2: Traceability Validation
 
-**Question:** "Can every rule trace to a steering file section OR the built-in baseline?"
+**Question:** "Can every rule trace to a rule file section OR the built-in baseline?"
 
 ### Rules
 
 1. Every rule in `.governance/rules/*.md` MUST have one of:
-   - `Derived From: rules/{file} → {section}` (steering-derived)
+   - `Derived From: rules/{file} → {section}` (rules-derived)
    - `Derived From: Built-in Baseline → {baseline rule name}` (methodology floor)
    - `Derived From: {operational doc} → {section}` (enrichment source)
 
@@ -155,7 +155,7 @@ V1: COMPLETENESS CHECK
 | Check | Pass Criteria |
 |-------|--------------|
 | Every rule has a `Derived From` field | No rule without stated source |
-| Steering-derived rules reference existing files | Every `rules/{file}` reference exists |
+| rules-derived rules reference existing files | Every `rules/{file}` reference exists |
 | Built-in baseline rules match the 10 declared baselines | No baseline rule that isn't in the declared list |
 | Tier tags are valid | Every rule has `Tier: 1|2|3` and it matches the expected category tier |
 
@@ -320,7 +320,7 @@ V6: ENFORCEABLE CHECK
 
 ### The Rule
 
-Total lines across ALL `inclusion: always` files in `rules/` MUST NOT exceed 300 lines. AI-GCE's Step 4b can generate additional steering files — these MUST be `fileMatch` only (not `always`).
+Total lines across ALL `inclusion: always` files in `rules/` MUST NOT exceed 300 lines. AI-GCE's Step 4b can generate additional rule files — these MUST be `fileMatch` only (not `always`).
 
 ### Checks
 
@@ -469,7 +469,29 @@ V10: TERRITORY SEGREGATION CHECK
 
 **Question:** "Was every emitted v2 sensor manifest actually bound to a stage?"
 
-Runs **only under `buildProfile: aidlc`** (no other build method emits v2 sensor manifests). Under `aidlc`, AI-DWG emits the sensor manifests + `.governance/AIDLC_SENSOR_WIRING.md` but does **not** edit v2's stage files — so a manifest no stage imports **never fires, silently**. AI-GCE reads `seeded.sensors` in `.governance/aidlc-bootstrap.yaml` and reports any emitted-but-unwired manifest as a finding (`manifests-only` = present-but-not-firing; `wired` = confirmed live). Full procedure + report format in `common/sensor-wiring-verification.md` (merged item 26). An unwired manifest is a **reportable finding (WARNING)**, never a silent pass; AI-GCE reports it but does not apply the binding (v2 / the human applies from the wiring file).
+Runs **only under `buildProfile: aidlc`** (no other build method emits v2 sensor manifests). Under `aidlc`, AI-DWG emits the sensor **plugin** (manifests + `.ts` workers + `adds.sensors` contributions) but does **not** edit v2's stage files — so a manifest no stage imports **never fires, silently**. AI-GCE reads `seeded.sensors` in `.governance/aidlc-bootstrap.yaml`, the ownership sidecar `plugin-contrib-pdlc-sensors.json`, and the target stage's frontmatter, and reports any emitted-but-unbound manifest as a finding (`manifests-only` = present-but-not-firing; `wired` = composition confirmed). Full procedure + report format in `common/sensor-wiring-verification.md` (merged item 26). An unwired manifest is a **reportable finding (WARNING)**, never a silent pass; AI-GCE reports it but does not apply the binding (the consumer's `aidlc plugin sync` does). **A plugin the consumer never built or synced presents exactly this way — no sidecar, no id in frontmatter — and MUST be reported, never read as “not yet checked”.**
+
+---
+
+## V12: Contextual Prose Accompaniment Validation
+
+**Detects:** Cross-reference keys or `See …` pointers in generated governance output that lack explanatory context.
+
+**Rule:** Every cross-reference in a generated artifact must have contextual accompaniment per the CPA patterns (see `common/contextual-prose-accompaniment.md`), scaled to the current depth level:
+
+| Pattern | Applies to | Minimal | Standard | Comprehensive |
+|---------|-----------|---------|----------|---------------|
+| **A** (qualifier phrase) | Table cells with refs | ≤ 12 words | ≤ 25 words | ≤ 50 words |
+| **B** (contextual sentence) | Narrative refs | Single phrase | 1 sentence | 1–2 sentences |
+| **C** (provenance block) | State file front-matter | Omitted | 2-line comment | 3–4 line comment |
+| **D** (Consumer/Reads/Why) | Package README refs | Bullet list | Full table | Table + narrative |
+| **E** (decision expansion) | ADR/decision refs | Title + link only | Title + ≤ 15-word rationale + link | Title + rationale + alternatives + link |
+
+**Exempt:** Same-file references, the `## References` block, forward references, YAML front-matter values, fabric routing metadata.
+
+**Auto-fixable:** ❌ (requires semantic understanding of the referenced content)
+
+**Action if violated:** Flag to user: "Reference {code} in the generated artifact lacks contextual accompaniment. Add a qualifier explaining what this reference means here."
 
 ## When to Run Validation
 
@@ -516,7 +538,7 @@ Beyond the V1–V10 validation pipeline above, AI-GCE enforces these completion 
 | Technology identified | `tech-stack.md` readable and has technology entry | Warn; use generic file patterns as fallback |
 | Module paths confirmed | `module-structure.md` readable and has module paths | Warn; scan actual folder structure as fallback |
 | Hooks use real paths | All hook file patterns match actual workspace structure | Fix before completing |
-| Rules have sources | Every rule references a specific steering file | Flag untraced rules; request confirmation |
+| Rules have sources | Every rule references a specific rule file | Flag untraced rules; request confirmation |
 | No contradictions | Rules in one category don't contradict rules in another | Resolve or flag to user |
 | COMPLIANCE_README generated | `.governance/COMPLIANCE_README.md` exists and is populated | Do not complete without this |
 | Brownfield baseline present | If `brownfield-patterns.md` exists, `.governance/brownfield-baseline.md` must also exist | Trigger Mode 3 if missing |

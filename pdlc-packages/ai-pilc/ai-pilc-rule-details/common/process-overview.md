@@ -61,6 +61,8 @@ The workflow does NOT apply the same rigor to every project. Depth is determined
 | **Standard** | Normal complexity, some gaps to resolve, multiple stakeholders, moderate risk | Full deliverable set; standard interaction at gates; complete register tracking |
 | **Comprehensive** | High complexity, many unknowns, large stakeholder field, regulatory/compliance concerns, high investment | Detailed analysis with multiple iteration cycles; extended clarification; exhaustive risk treatment |
 
+**"Express"** is `Minimal` depth combined with `Gate Policy: risk-tiered` — a separate, per-project parameter, not a fourth depth level. See *How Depth Levels Work* § Express.
+
 **Depth indicators (assessed automatically):**
 
 | Factor | Minimal | Standard | Comprehensive |

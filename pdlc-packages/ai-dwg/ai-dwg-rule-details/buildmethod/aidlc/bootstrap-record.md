@@ -40,9 +40,9 @@ Every field is populated from an already-resolved source, never guessed:
 | `knowledge` | `true` \| `false` | Step 2 — `true` if any agent directory got content, else `false` (conditional emission) |
 | `documents` | `true` \| `false` | Step 3 — `true` if any narrative document was placed |
 | `codekb` | `true` \| `false` | Step 4 — `false` on brownfield or when AI-ADLC is absent (merged item 15) |
-| `sensors` | `manifests-only` \| `wired` \| `none` | Step 5 — `manifests-only` after AI-DWG emits manifests + the wiring file (AI-DWG never applies the wiring); becomes `wired` only once the team applies it and AI-GCE confirms |
+| `sensors` | `manifests-only` \| `wired` \| `none` | Step 5 — `manifests-only` after AI-DWG emits the sensor **plugin** (AI-DWG never composes it); becomes `wired` only once the consumer has run `aidlc plugin build` + `aidlc plugin sync` **and** AI-GCE has confirmed the composition from the ownership sidecar / target-stage frontmatter |
 
-`sensors: manifests-only` is the honest default: it tells AI-GCE the manifests exist but stage wiring has not been applied, so AI-GCE **reports on that** rather than assuming the checks are live (contract §6 / §7).
+`sensors: manifests-only` is the honest default: it tells AI-GCE the sensor plugin was emitted but its composition into the engine has not been confirmed, so AI-GCE **reports on that** rather than assuming the checks are live (contract §6 / §7). *(Redefined 2026-09-14: `wired` now rests on machine-readable evidence that the engine composed the binding, not on an inference that a human applied an instruction.)*
 
 ## Test-governance depth vs test volume — two independent fields, never one (merged item 22, ledger B13)
 

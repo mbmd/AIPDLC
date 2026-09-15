@@ -37,6 +37,14 @@ TEST STRATEGY + TEST REGISTER (what MUST be tested)
 COVERAGE REPORTS + DEBT SCORECARD + DEFECT LOG
 ```
 
+```mermaid
+flowchart TD
+    Input["Architecture Package, AI-ADLC +<br/>Development Workspace, AI-DWG"] --> Strategy["AI-TGE STRATEGY PHASE, Stages 1-6<br/>Read AP -> Derive Requirements -><br/>Classify -> Prioritize -> Register"]
+    Strategy --> Out1["Test Strategy + Test Register<br/>(what MUST be tested)"]
+    Out1 -->|"during AI-DLC delivery"| Observation["AI-TGE OBSERVATION PHASE, Stages 7-12<br/>Track execution -> Map coverage -><br/>Score gaps -> Report debt"]
+    Observation --> Out2["Coverage reports + debt scorecard + defect log"]
+```
+
 **Hard boundary:** AI-TGE governs tests — it does NOT write them. It identifies what must exist, tracks what does exist, and scores the risk of gaps.
 
 ---
@@ -105,6 +113,15 @@ Each entry is classified on three ISTQB dimensions:
 | **Brownfield** | Existing workspace + existing tests | Scan existing tests, map against requirements, find gaps |
 | **Observation Only** | Active AI-DLC session | Track what's being tested in real-time, flag gaps |
 
+```mermaid
+flowchart TD
+    Start["AI-TGE starts, auto-detects mode"] --> Check{"What's available?"}
+    Check -->|"AP + DW + AI-DLC state"| Full["Full Chain:<br/>full derivation + continuous observation"]
+    Check -->|"AP only"| ArchOnly["Architecture Only:<br/>derive strategy pre-implementation"]
+    Check -->|"existing workspace + tests"| Brown["Brownfield:<br/>scan, map, find gaps"]
+    Check -->|"active AI-DLC session only"| ObsOnly["Observation Only:<br/>track in real-time, flag gaps"]
+```
+
 Mode is auto-detected based on what's available — no manual configuration needed.
 
 ---
@@ -112,7 +129,7 @@ Mode is auto-detected based on what's available — no manual configuration need
 ## Strategy Phase (Stages 1-6)
 
 ### Stage 1: Workspace Detection
-- Detect AP (`adlc-state.md`), DW (`.kiro/steering/workspace-rules.md`), AI-DLC state
+- Detect AP (`adlc-state.md`), DW (`rules/workspace-rules.md`), AI-DLC state
 - Determine operating mode based on what's found
 - Read depth level from predecessor state
 
@@ -186,6 +203,17 @@ Runs continuously alongside AI-DLC delivery:
 
 ---
 
+```mermaid
+flowchart TD
+    subgraph Strategy["Strategy Phase"]
+        S1["1. Workspace Detection"] --> S2["2. Architecture Reading"] --> S3["3. Test Requirement Derivation"] --> S4["4. Brownfield Assessment"] --> S5["5. Strategy & Pyramid Generation"] --> S6["6. Risk Scoring & Prioritization"]
+    end
+    subgraph Observation["Observation Phase"]
+        S7["7. State Observation"] --> S8["8. Story Acceptance Mapping"] --> S9["9. Coverage Reporting"] --> S10["10. Architecture Reconciliation"] --> S11["11. Defect Logging"] --> S12["12. Debt Prioritization"]
+    end
+    Strategy --> Observation
+```
+
 ## Key Principle: Govern, Don't Write
 
 AI-TGE tells you:
@@ -242,10 +270,10 @@ report a confident number it cannot stand behind.
 
 | Document | Location |
 |----------|----------|
-| How Test Strategy Works | `knowledge_docs/HOW_TEST_STRATEGY_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How ADLC Progressive Decomposition Works | `knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md` |
-| Why Testing Strategy Matters | `knowledge_docs/WHY_TESTING_STRATEGY_MATTERS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How Test Strategy Works | [`knowledge_docs/HOW_TEST_STRATEGY_WORKS.md`](HOW_TEST_STRATEGY_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How ADLC Progressive Decomposition Works | [`knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md`](HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md) |
+| Why Testing Strategy Matters | [`knowledge_docs/WHY_TESTING_STRATEGY_MATTERS.md`](WHY_TESTING_STRATEGY_MATTERS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-05 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

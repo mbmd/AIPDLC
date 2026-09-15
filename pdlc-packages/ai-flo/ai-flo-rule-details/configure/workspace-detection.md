@@ -45,7 +45,7 @@ For each package in the marker registry, check if its marker exists:
 | AI-ADLC | `adlc-state.md` | {✅/❌} | {path} |
 | AI-UXD | `uxd-state.md` | {✅/❌} | {path} |
 | AI-POLC | `polc-state.md` | {✅/❌} | {path} |
-| AI-DWG | `.kiro/steering/workspace-rules.md` | {✅/❌} | {path} |
+| AI-DWG | `.governance/workspace-manifest.yaml` (legacy fallback: `rules/workspace-rules.md`) | {✅/❌} | {path} |
 | AI-GCE | `.compliance-state.json` | {✅/❌} | {path} |
 
 ### Step 3: Discover Active Projects

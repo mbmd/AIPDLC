@@ -5,7 +5,7 @@
 **Version:** 1.0.0
 **Created By:** Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)
 **Inspired By:** Double Diamond (UK Design Council), Atomic Design (Brad Frost), W3C Design Tokens
-**License:** Apache 2.0 with Attribution
+**License:** Apache 2.0
 
 ---
 
@@ -264,7 +264,7 @@ For the full per-platform walkthrough (including limitations and workarounds), s
 ```
 ai-uxd/
 ├── README.md                          ← This file
-├── LICENSE                            ← Apache 2.0 + Attribution
+├── LICENSE                            ← Apache 2.0
 ├── PLAN.md                            ← Design rationale
 ├── ai-uxd-rules/
 │   └── core-workflow.md               ← Master dispatcher — the spec (read on demand by the orchestrator)
@@ -391,17 +391,14 @@ Deep-dive knowledge documents for this package (in the family repo under `knowle
 
 ## License
 
-**Apache License 2.0 with Attribution Addendum**
+**Apache License 2.0**
 
 - **Free to use:** Personal, commercial, educational, and organizational use — all permitted
 - **Modify and distribute:** Create derivative works, redistribute, sublicense — all permitted
-- **Attribution required:** Any distributed product substantially based on this work must include:
-
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
-
+- **Keep the notices:** Redistributions retain the copyright and attribution notices in `NOTICE` (Apache 2.0 Section 4(d))
 - **No warranty:** Provided "AS IS" without warranties of any kind
 
-See `LICENSE` and `NOTICE` in this directory for full terms.
+A visible *Built with AIFLC* credit is welcome and voluntary — see `TRADEMARK_POLICY.md` at the family root. See `LICENSE` and `NOTICE` in this directory for full terms.
 
 **Copyright:** © 2026 Mohammad Maheri
 

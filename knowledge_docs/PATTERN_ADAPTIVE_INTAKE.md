@@ -23,6 +23,19 @@ USER INPUT (any format)
 NORMALIZED INTERNAL MODEL (same quality regardless of input mode)
 ```
 
+```mermaid
+flowchart TD
+    Input["User input, any format"] --> Detect{"Intake mode detection"}
+    Detect -->|"structured document"| Parse["Parse structure, fill gaps"]
+    Detect -->|"raw/verbal"| Ask["Ask structured questions"]
+    Detect -->|"chain predecessor"| Read["Read structured output,<br/>minimal questions"]
+    Detect -->|"brownfield context"| Delta["Focus on delta,<br/>existing constraints"]
+    Parse --> Model["Normalized internal model<br/>same quality regardless of input mode"]
+    Ask --> Model
+    Read --> Model
+    Delta --> Model
+```
+
 **One sentence:** Accept whatever the user has — a polished document, a Slack message, a predecessor's output, or "we're extending system X" — and adapt ingestion to produce the same quality internal model.
 
 ---
@@ -34,7 +47,7 @@ NORMALIZED INTERNAL MODEL (same quality regardless of input mode)
 | **AI-PILC (Project Initiation Life Cycle)** | Structured document / Raw verbal / ILC Idea Brief / Brownfield context |
 | **AI-ADLC (Architecture Design Life Cycle)** | Full PIP (from AI-PILC) / Requirements + charter / Verbal description / Existing architecture (brownfield) |
 | **AI-DWG (Workspace Generator)** | Full AP (from AI-ADLC) / Any structured architecture docs / Existing codebase scan |
-| **AI-GCE (Governance & Compliance Engine)** | Full workspace (from AI-DWG) / Any workspace with `.kiro/steering/` / Minimal steering + baseline |
+| **AI-GCE (Governance & Compliance Engine)** | Full workspace (from AI-DWG) / Any workspace with `rules/` / Minimal steering + baseline |
 | **AI-ILC (Idea Life Cycle)** | Verbal idea / One-liner / Feature request / Competitive observation / Technical improvement |
 | **AI-POLC (Product Ownership Life Cycle)** | PIP + AP (chain) / Raw product vision / Feature list / Existing backlog |
 
@@ -65,6 +78,18 @@ Packages determine input mode through signals:
 | User provides conversation/notes/bullet points | Raw/verbal mode | Ask structured questions to extract requirements |
 | User says "extending existing system" | Brownfield mode | Focus on what exists, what's changing, constraints |
 | Mix of signals | Hybrid | Combine approaches (read what's structured, ask about what's verbal) |
+
+```mermaid
+flowchart TD
+    Signal["What signal is present?"] --> S1{"Predecessor marker found?"}
+    S1 -->|"yes"| Chain["Chain mode: read structured output,<br/>ask minimal gaps"]
+    S1 -->|"no"| S2{"Formatted document provided?"}
+    S2 -->|"yes"| Structured["Structured document mode:<br/>parse, validate, ask about gaps"]
+    S2 -->|"no"| S3{"Conversation/notes/bullets?"}
+    S3 -->|"yes"| Raw["Raw/verbal mode:<br/>ask structured questions"]
+    S3 -->|"no"| S4{"'Extending existing system'?"}
+    S4 -->|"yes"| Brown["Brownfield mode:<br/>what exists, what's changing"]
+```
 
 ---
 
@@ -157,8 +182,8 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
-| How PILC Workflow Engine Works | `knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md` |
-| How to Initiate a Project | `knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md` |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
+| How PILC Workflow Engine Works | [`knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md`](HOW_PILC_WORKFLOW_ENGINE_WORKS.md) |
+| How to Initiate a Project | [`knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md`](HOW_TO_INITIATE_A_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

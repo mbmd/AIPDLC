@@ -93,7 +93,7 @@ If your organization wants custom scoring criteria, create a config file at `.ai
 
 ### Persona Steering (Optional)
 
-If you want AI-ILC's personas to use your organization's voice/style, ensure the relevant persona files are in your `.kiro/steering/` folder. AI-ILC references `#persona-product-manager` (lead at most stages), `#persona-process-designer` (lead at Scope), and sub-roles: business-analyst, financial-analyst, resource-planner, risk-analyst, change-manager.
+If you want AI-ILC's personas to use your organization's voice/style, ensure the relevant persona files are in your `rules/` folder. AI-ILC references `#persona-product-manager` (lead at most stages), `#persona-process-designer` (lead at Scope), and sub-roles: business-analyst, financial-analyst, resource-planner, risk-analyst, change-manager.
 
 ---
 

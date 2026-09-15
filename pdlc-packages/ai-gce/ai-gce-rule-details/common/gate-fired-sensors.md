@@ -21,6 +21,21 @@ For these three the answer is **No** — nothing deploys between the bad write a
 
 **Under `aidlc`, a gate-fired sensor blocks the gate from opening.** That is the enforcement — the phase does not advance while the check fails — and it needs **no new hook template**. The v2 phase gate is the trigger AI-GCE lacks entirely (§0.1a); these three finally use it. Under non-`aidlc` there is no gate, so the same three checks fall back to blocking hooks (item 24e).
 
+> ### ⚠️ The blocking claim above holds **because** these are gate-fired — never re-express them as write-fired
+>
+> `fireMoment: gate` is not an implementation detail of these three sensors; it is the reason they enforce anything at all.
+>
+> | Fire moment | A manifest declaring `severity: blocking` | |
+> |---|---|---|
+> | `fire_on: gate` | **Blocks.** Verified pass required before the gate opens; the override is receipted and the engine's autonomous mode can neither offer nor accept it. | ✅ what these three use |
+> | `fire_on: write` | **Does not block.** The engine's stage protocol states a write-fired sensor *"remains advisory in this release, even when the manifest declares `blocking`"* — the declaration is accepted and then ignored. | ❌ silently advisory |
+>
+> **The failure mode is silent in the worst way.** Moving one of these to `write` — to catch a violation earlier, which is a reasonable-sounding instinct — would produce a manifest that parses, wires, verifies, reports as healthy, and blocks nothing. Nothing in the emission path, the wiring verification, or the workspace's own output would say so. The check would look strictly better and be strictly weaker.
+>
+> Note also that **every sensor the engine itself ships is `default_severity: advisory`**. There is no upstream precedent for a blocking sensor to copy; these three are blocking only because PDLC authors them that way.
+>
+> **Verified against the engine at 2.8.1 (2026-09-08);** the write-fired limitation was open upstream at that reading. Re-verify before relying on it — if it is lifted, this constraint relaxes, and that should be noticed on purpose rather than discovered by accident.
+
 ## The three gate-fired sensor intermediates
 
 Each is emitted as the neutral-intermediate shape (`rendering/neutral-intermediate.md`, item 23) with `fireMoment: gate`. The `id` comes from the **owning generator** (never invented here). Item 25 renders these into v2 sensor manifests; item 26 verifies the wiring. This file defines the intermediates and the injection script; it does **not** render the manifest.
@@ -75,7 +90,7 @@ pairing: aidlc-pdlc-migration-safety
 AI-GCE has never emitted an executable script — its output is prompts and JSON. Building the injection check as a deterministic script is **genuine new capability**, scoped to the mechanisable subset only (§0.1c destination 1). The division of labour follows Decision A (§ the externally-dispatched check): **AI-GCE ships the script at the path v2's scaffolder defaults to; v2's learning loop installs the manifest and binds it to a stage.** We auto-fire nothing.
 
 ```
-.governance/sensors/pdlc-injection-patterns.sh   ← the path v2's scaffolder resolves to
+<plugin-root>/tools/aidlc-sensor-pdlc-injection-patterns.ts   ← the worker basename the dispatcher resolves
 ```
 
 **Script contract (deterministic — v2 accepts only `kind: deterministic` and rejects LLM-evaluated sensors at parse time):**
@@ -133,7 +148,7 @@ Moving these three from "advisory hook / unbuilt intent" to "gate-fired sensor" 
 | `rendering/neutral-intermediate.md` (item 23) | Provides the intermediate shape; these three are intermediates with `fireMoment: gate` |
 | `templates/hooks/sensitive-data-check-blocking.json` (item 24c) | The **other** branch of the window test — the one check that IS a pre-write hook |
 | `common/non-aidlc-blocking-hooks.md` (item 24e) | Where there is no gate (the four non-`aidlc` methods), these three fall back to blocking hooks (or a `freestyle` CI/CD backstop) — the same checks, re-expressed |
-| `ai-dwg/…/buildmethod/aidlc/sensor-manifests.md` (item 25) | Renders these three `fireMoment: gate` intermediates into v2 sensor manifests (`default_severity: blocking` + `fire_on: gate`) + the pairing declaration + the `.governance/AIDLC_SENSOR_WIRING.md` binding rows |
+| `ai-dwg/…/buildmethod/aidlc/sensor-manifests.md` (item 25) | Renders these three `fireMoment: gate` intermediates into v2 sensor manifests (`default_severity: blocking` + `fire_on: gate`) + the pairing declaration + the `.ts` worker + the `adds.sensors` contribution that binds each to its gate stage |
 | `common/sensor-wiring-verification.md` (item 26) | Verifies these three sensors are bound to a stage (reads `seeded.sensors` in the bootstrap record); an emitted-but-unwired manifest is a reportable finding |
 | `security-compliance-gen.md` · `data-governance-generator.md` · `devops-generator.md` | Own the rule IDs; this file never invents an id, it reads theirs |
 
@@ -146,6 +161,7 @@ Moving these three from "advisory hook / unbuilt intent" to "gate-fired sensor" 
 - [ ] `migration-safety` is labelled `class: data` (data-governance, not security — F-C16); never re-classified.
 - [ ] Strength never removes any of the three checks (INV-L2-022) — it only sets gate-block vs advisory.
 - [ ] No new hook template is created for these three under `aidlc` (the gate is the mechanism).
+- [ ] All three keep `fireMoment: gate`. None is re-expressed as write-fired — a write-fired sensor is advisory whatever severity it declares, so the move would silently disable the enforcement while every check still reported healthy.
 
 ---
 

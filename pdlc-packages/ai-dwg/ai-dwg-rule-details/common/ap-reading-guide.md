@@ -5,7 +5,7 @@
 
 This document defines HOW AI-DWG reads, locates, and parses its **peer inputs**: Architecture Package (AP from AI-ADLC), Product Backlog Package (PBP from AI-POLC), and UX Design Package (UXP from AI-UXD). It covers detection strategy, file identification, content extraction patterns, and error handling when inputs are incomplete or use non-standard structures.
 
-AI-DWG accepts **any non-empty subset** of {ADLC, POLC, UXD} as a *capability* — each input unlocks its own output cluster, and absence of an input means that cluster is not generated. However, the **default start gate waits for all three** peers (AP + PBP + UXP). Starting with fewer than three is a **user-approved exception with acknowledged reduced coverage**, never the silent default (mirrors the AI-FLO fan-in gate; resolves OI-067).
+AI-DWG accepts **any non-empty subset** of {ADLC, POLC, UXD} as a *capability* — each input unlocks its own output cluster, and absence of an input means that cluster is not generated. However, the **default start gate waits for all three** peers (AP + PBP + UXP). Starting with fewer than three is a **user-approved exception with acknowledged reduced coverage**, never the silent default (mirrors the AI-FLO fan-in gate; resolves).
 
 ---
 
@@ -241,7 +241,7 @@ Before generating the tech cluster, verify all required ADLC artifacts exist:
 
 | Artifact | If Present | If Absent |
 |----------|-----------|----------|
-| Multi-Tenancy Architecture | Generate `multi-tenancy.md` steering file | Skip — single-tenant assumed |
+| Multi-Tenancy Architecture | Generate `multi-tenancy.md` rule file | Skip — single-tenant assumed |
 | Architecture Workbook | Extract open items for `scope-and-risks.md` | Generate scope from other sources |
 | Package README | Use as summary reference | Derive summary from individual docs |
 
@@ -393,9 +393,9 @@ For each AP document, extract these specific elements that drive workspace gener
 
 | Extract | Used In |
 |---------|---------|
-| ADR titles and decisions | Cross-referenced in relevant steering files |
+| ADR titles and decisions | Cross-referenced in relevant rule files |
 | Technology choices with rationale | `tech-stack.md` rationale sections |
-| Pattern decisions | Relevant steering files (e.g., ADR about event-driven → module-structure) |
+| Pattern decisions | Relevant rule files (e.g., ADR about event-driven → module-structure) |
 
 ---
 
@@ -429,7 +429,7 @@ When an extension is active, the AP contains ADDITIONAL content that normal (non
 
 1. Extract the extension-specific content from the AP documents where it appears
 2. Load the corresponding extension-enrichment mapping file (`mapping/extension-{name}-enrichment.md`)
-3. Follow enrichment rules to add extension-specific content to relevant steering files
+3. Follow enrichment rules to add extension-specific content to relevant rule files
 4. Override conditional triggers where the extension demands it (e.g., Microservices → always generate `resilience-standards.md`)
 
 ---
@@ -563,15 +563,15 @@ After generation (if UXD present), include accessibility baseline in the downstr
    Event: accessibility-baseline-available
    Source: AI-UXD Accessibility Baseline (relayed via DWG)
    WCAG Target: {level}
-   Steering file: rules/design-system.md (DS-A11Y-* rules)
+   Rule file: rules/design-system.md (DS-A11Y-* rules)
    Action required: Derive accessibility-compliance hooks from DS-A11Y rules
 ```
 
 ### Relay Logic
 
-DWG does NOT enforce accessibility — it **relays** the baseline into enforceable steering rules. Enforcement is AI-GCE's responsibility. DWG's job:
+DWG does NOT enforce accessibility — it **relays** the baseline into enforceable rules. Enforcement is AI-GCE's responsibility. DWG's job:
 1. Extract the baseline from UXP (verbatim requirements)
-2. Transform into prescriptive steering rules (MUST/MUST NOT)
+2. Transform into prescriptive rules (MUST/MUST NOT)
 3. Place in `design-system.md` (primary) and `frontend-standards.md` (cross-reference)
 4. Signal AI-GCE that the baseline is available for hook derivation
 

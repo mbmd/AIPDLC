@@ -28,6 +28,14 @@ RAW IDEA (any format)
 └──────────────┘  └────────────────────┘  └─────────────────┘
 ```
 
+```mermaid
+flowchart TD
+    Idea["Raw idea, any format"] --> Pipeline["AI-ILC PIPELINE, 6 stages<br/>CAPTURE -> SHAPE -> EVALUATE -> SCOPE -> APPROVE -> ROUTE<br/>gate at every stage"]
+    Pipeline --> O1["Idea Brief -> AI-PILC (new project)"]
+    Pipeline --> O2["Change Request Brief -> AI-PILC (change to existing)"]
+    Pipeline --> O3["Feature Brief -> AI-DLC (small feature)"]
+```
+
 ---
 
 ## The 6 Stages
@@ -105,6 +113,14 @@ RAW IDEA (any format)
 
 **Output:** Decision Record with rationale, scores, and any conditions.
 
+```mermaid
+flowchart TD
+    Decision{"Stage 5: Approve<br/>go/no-go decision"} -->|"scores pass, feasible, resourced"| Approve["Approve -> proceed to routing"]
+    Decision -->|"good idea, bad timing"| Defer["Defer -> logged with<br/>a re-evaluation trigger"]
+    Decision -->|"problem valid, solution wrong"| Pivot["Pivot -> return to Stage 2<br/>with a new direction"]
+    Decision -->|"below threshold / blocker"| Reject["Reject -> documented<br/>with rationale"]
+```
+
 **Gate:** Human approval — this is THE decision point.
 
 ### Stage 6: Route & Handoff
@@ -117,6 +133,14 @@ RAW IDEA (any format)
 | **New project** (large, cross-cutting) | Approved Idea Brief | → AI-PILC (full initiation) |
 | **Major change** (to existing project) | Change Request Brief | → AI-PILC (change management) |
 | **Small feature** (within existing backlog) | Feature Brief | → AI-POLC (Product Ownership Life Cycle) / AI-DLC (direct backlog) |
+
+```mermaid
+flowchart TD
+    Approved["Approved idea"] --> Impact{"Impact level?"}
+    Impact -->|"new project, large, cross-cutting"| R1["Idea Brief -> AI-PILC<br/>(full initiation)"]
+    Impact -->|"major change to<br/>existing project"| R2["Change Request Brief -> AI-PILC<br/>(change management)"]
+    Impact -->|"small feature within<br/>existing backlog"| R3["Feature Brief -> AI-POLC / AI-DLC<br/>(direct backlog)"]
+```
 
 **Handoff mechanism:** `ilc-state.md` (marker file) + the appropriate brief document. Successor packages auto-detect and read.
 
@@ -178,10 +202,10 @@ When multiple ideas are evaluated:
 
 | Document | Location |
 |----------|----------|
-| How to Evaluate an Idea Before Building | `knowledge_docs/HOW_TO_EVALUATE_AN_IDEA_BEFORE_BUILDING.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How to Evaluate an Idea Before Building | [`knowledge_docs/HOW_TO_EVALUATE_AN_IDEA_BEFORE_BUILDING.md`](HOW_TO_EVALUATE_AN_IDEA_BEFORE_BUILDING.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

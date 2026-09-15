@@ -141,11 +141,11 @@ contracts it produces and consumes. See *How Team-Aligned Workspaces Work*.
 - **Full Generation** — one-shot workspace creation from architecture docs
 - **Delta Reconciliation** — incremental updates when architecture changes
 - **Extension-Aware** — detects AI-ADLC v1.1 extensions (DDD, Microservices, BFF, Event Sourcing, Resilience, Feature Flags)
-- **Conditional Generation** — only produces steering files justified by the architecture
+- **Conditional Generation** — only produces rule files justified by the architecture
 - **Provenance Tracking** — every generated rule traces to its AP source
 - **Non-Destructive Updates** — reconciliation preserves team customizations
 - **Technology-Adaptive** — generates stack-appropriate configs (Node, Python, .NET, Java, Generic)
-- **Prescriptive Output** — steering files say "MUST/MUST NOT", not "should/consider"
+- **Prescriptive Output** — rule files say "MUST/MUST NOT", not "should/consider"
 
 ---
 
@@ -153,8 +153,8 @@ contracts it produces and consumes. See *How Team-Aligned Workspaces Work*.
 
 | Category | Files |
 |----------|:-----:|
-| Steering files (always) | 19 |
-| Steering files (conditional) | Up to 8 |
+| Rule files (always) | 19 |
+| Rule files (conditional) | Up to 8 |
 | Operational documents | 6 |
 | Planning templates | 3 |
 | Config files | 5 |
@@ -177,8 +177,8 @@ pdlc-ws/projects/
     ├── backlog/                          ← AI-POLC output (read by DWG)
     │
     └── {slug}-workspace/                 ← AI-DWG output (dev workspace)
-        ├── rules/               ← generated steering files
-        ├── .kiro/hooks/                  ← AI-GCE governs here
+        ├── rules/               ← generated rule files
+        ├── .governance/hooks/                  ← AI-GCE governs here
         ├── management_framework/         ← spine carried forward
         ├── src/                          ← code structure per C4 L3
         ├── tests/                        ← test structure
@@ -324,7 +324,7 @@ Using #ai-dwg-rules, reconcile the workspace — {what changed}.
 ```
 ai-dwg/
 ├── README.md                    ← You are here
-├── LICENSE                      ← Apache 2.0 + Attribution
+├── LICENSE                      ← Apache 2.0
 ├── PLAN.md                      ← Design plan
 ├── ai-dwg-rules/
 │   └── core-generator.md       ← Master generator / dispatcher (read on demand by the orchestrator)
@@ -358,7 +358,7 @@ AI-DWG is a **generator**, so the patterns it embodies are engineering approache
 | Pattern / approach | What AI-DWG applies | Where it stops (scope boundary) |
 |---|---|---|
 | **Project scaffolding / generators** (cookiecutter · Yeoman · create-* style) | One-shot generation of a complete, ready-to-code workspace — structure, configs, steering, ops docs — from design inputs | It scaffolds once (and reconciles); it does not run the build or write feature code |
-| **Policy-as-code / steering-as-code** | Prescriptive MUST / MUST-NOT steering rules derived from the architecture — governance expressed as workspace config | It generates the rules; enforcing them at runtime is AI-GCE |
+| **Policy-as-code / steering-as-code** | Prescriptive MUST / MUST-NOT rules derived from the architecture — governance expressed as workspace config | It generates the rules; enforcing them at runtime is AI-GCE |
 | **Multi-source convergence + conditional generation** (peer-input principle) | Merges any non-empty subset of {AP, PBP, UXP} into one workspace — one output cluster per present input, none privileged, nothing generated that the inputs don't justify | An absent input's cluster is skipped (with disclosed quality impact) — it never invents the missing design |
 | **Non-destructive reconciliation** (delta / 3-way merge) | Re-derives on an upstream change and preserves team edits marked `<!-- custom -->` — proposals, never silent overwrites | Not a VCS or merge tool — it proposes changes for approval |
 | **Provenance & traceability** | Every generated rule carries a `source:` front-matter tracing it to the AP/PBP/UXP artifact that justified it | — |
@@ -395,7 +395,6 @@ AI-GCE and AI-TGE then govern and test the tagged features in Layer 3 via those 
 ## Author
 
 **Created By:** Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)
-**Inspired By:** [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0)
 
 ---
 
@@ -413,7 +412,7 @@ Deep-dive knowledge documents for this package (in the family repo under `knowle
 | [How Package Installation Works](../../knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md) | How the installer places packages into your workspace |
 | [How Chain Handoff Works](../../knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md) | How AI-DWG reads AP + PBP + UXP (peer-input ≥1) |
 | [How Project Layer Collaboration Works](../../knowledge_docs/HOW_PROJECT_LAYER_COLLABORATION_WORKS.md) | How POLC, UXD, and ADLC converge at AI-DWG |
-| [How Steering File Loading Works](../../knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md) | What AI-DWG generates into the project workspace |
+| [How Rule File Loading Works](../../knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md) | What AI-DWG generates into the project workspace |
 | [Pattern: Conditional Generation](../../knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md) | How outputs are generated only when architecture justifies them |
 | [Pattern: Non-Destructive Reconciliation](../../knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md) | How delta mode preserves team customizations |
 | [Pattern: Custom Preservation](../../knowledge_docs/PATTERN_CUSTOM_PRESERVATION.md) | The `<!-- custom -->` marker pattern |
@@ -424,17 +423,14 @@ Deep-dive knowledge documents for this package (in the family repo under `knowle
 
 ## License
 
-**Apache License 2.0 with Attribution Addendum**
+**Apache License 2.0**
 
 - **Free to use:** Personal, commercial, educational, and organizational use — all permitted
 - **Modify and distribute:** Create derivative works, redistribute, sublicense — all permitted
-- **Attribution required:** Any distributed product substantially based on this work must include:
-
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
-
+- **Keep the notices:** Redistributions retain the copyright and attribution notices in `NOTICE` (Apache 2.0 Section 4(d))
 - **No warranty:** Provided "AS IS" without warranties of any kind
 
-See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) in this directory for full terms.
+A visible *Built with AIFLC* credit is welcome and voluntary — see [TRADEMARK_POLICY.md](../../TRADEMARK_POLICY.md) at the family root. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) in this directory for full terms.
 
 **Copyright:** © 2026 Mohammad Maheri
 

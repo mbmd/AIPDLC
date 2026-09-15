@@ -68,7 +68,7 @@ The core (`core-engine.md`) and `ai-tge-rule-details/` are plain copies under `.
 ## Notes
 
 - The session orchestrator is always-loaded; the package core and rule-details load on demand.
-- AI-TGE coexists with other AI-* packages — each is family-scoped under `.aiflc/pdlc/`. It reads AP (AI-ADLC) + DW (AI-DWG) and observes AI-DLC; it reads existing steering files but never modifies them.
+- AI-TGE coexists with other AI-* packages — each is family-scoped under `.aiflc/pdlc/`. It reads AP (AI-ADLC) + DW (AI-DWG) and observes AI-DLC; it reads existing rule files but never modifies them.
 - Runtime output is written under `pdlc-ws/`, never at the workspace root.
 
 ---
@@ -104,7 +104,7 @@ AI-TGE will auto-detect your workspace mode (Full Chain / Architecture Only / Br
 
 ## Uninstallation
 
-To remove AI-TGE generated output, delete its output folder under the family workspace (`pdlc-ws/`). This removes all generated test governance artifacts (strategy, register, coverage reports, debt scorecard, defect log, state file). The AI-TGE package rules in your steering folder remain until manually removed.
+To remove AI-TGE generated output, delete its output folder under the family workspace (`pdlc-ws/`). This removes all generated test governance artifacts (strategy, register, coverage reports, debt scorecard, defect log, state file). The AI-TGE package rules in your rules directory remain until manually removed.
 
 ---
 

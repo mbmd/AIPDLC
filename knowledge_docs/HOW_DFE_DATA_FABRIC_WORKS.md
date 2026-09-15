@@ -33,6 +33,14 @@ It answers: "Where is the clean, current, validated version of everything the fa
    CONSUMERS (dashboards, extensions, reports) — read via REGISTRY.json
 ```
 
+```mermaid
+flowchart TD
+    Sources["Package outputs, scattered markdown<br/>AI-PILC, AI-POLC, AI-UXD, AI-ADLC, AI-DWG, AI-PPM, ..."] --> DFE["AI-DFE: Data Fabric Engine<br/>Configure -> Operate -> Govern"]
+    DFE --> Steps["discover sources, gather (Layer 1), shape (Layer 2),<br/>distribute, validate, snapshot, monitor freshness"]
+    Steps --> Data["{family}-ws/data/<br/>one governed read-point"]
+    Data --> Consumers["Consumers: dashboards, extensions, reports<br/>read via REGISTRY.json"]
+```
+
 **Hard boundary:** AI-DFE gathers and shapes; it never decides structure and never places files for other packages. It navigates to where each package *says* its output lives, reads it, and writes only its own data surface. It is not a link in the chain — like the flow router, it runs *alongside* the whole family as a continuous engine.
 
 ---
@@ -47,6 +55,12 @@ The heart of AI-DFE is a two-layer projection. This separation is what keeps the
 | **Layer 2 — consumer outputs** | One `{consumer-output}.json` per registered consumer, shaped exactly to that consumer's declared demand | **Layer 1 JSON only — never raw sources** |
 
 **The two-layer rule:** consumer outputs are always assembled from per-package JSON, never re-extracted from raw markdown. Layer 1 is the single faithful reading of each package; Layer 2 is any number of consumer-tailored views built on top of it. Read each raw source once, reshape it many ways.
+
+```mermaid
+flowchart LR
+    Raw["Raw sources<br/>(each package's declared output)"] --> L1["Layer 1: per-package JSON<br/>{pkg}-data.json — faithful projection"]
+    L1 --> L2["Layer 2: consumer outputs<br/>{consumer-output}.json — shaped to demand"]
+```
 
 ---
 
@@ -85,6 +99,20 @@ A package is discovered by its **declared data interface** (a self-describing ma
 | **History** | Every written file is snapshotted into `history/` with a millisecond timestamp |
 | **Cleanup** | Prunes old snapshots per retention policy, on request |
 
+```mermaid
+flowchart TD
+    subgraph Configure["Phase 1: Configure (once)"]
+        C1["Family discovery"] --> C2["Package discovery"] --> C3["Demander discovery"]
+    end
+    subgraph Operate["Phase 2: Operate"]
+        O1["Gather (Layer 1)"] --> O2["Shape (Layer 2)"] --> O3["Distribute"] --> O4["Monitor"] --> O5["Cross-project rollup"]
+    end
+    subgraph Govern["Phase 3: Govern"]
+        G1["Validation"] --> G2["Freshness"] --> G3["History"] --> G4["Cleanup"]
+    end
+    Configure --> Operate --> Govern
+```
+
 ---
 
 ## REGISTRY.json: How Consumers Find Data
@@ -96,6 +124,17 @@ Consumer startup:
   1. Read REGISTRY.json (one known path)
   2. Look up the entry for the data it needs
   3. Fetch the file at the path the registry gives
+```
+
+```mermaid
+sequenceDiagram
+    participant Consumer
+    participant Registry as REGISTRY.json
+    participant Data as Data file
+
+    Consumer->>Registry: Read REGISTRY.json (one known path)
+    Registry-->>Consumer: Path for the data it needs
+    Consumer->>Data: Fetch the file at that path
 ```
 
 Because producers and consumers are joined only through the registry, either side can move or change without breaking the other. The registry is **re-derived on every write** — rebuilt from what was actually written, never blindly appended to — so it can never drift out of sync with the real files.
@@ -170,13 +209,13 @@ See *How FLO → DFE Auto-Refresh Works* for the full contract and the granulari
 
 | Document | Location |
 |----------|----------|
-| How FLO → DFE Auto-Refresh Works | `knowledge_docs/HOW_FLO_DFE_AUTO_REFRESH_WORKS.md` |
-| How to Use the Dashboard | `knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md` |
-| How the Communication Fabric Works | `knowledge_docs/HOW_COMMUNICATION_FABRIC_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
+| How FLO → DFE Auto-Refresh Works | [`knowledge_docs/HOW_FLO_DFE_AUTO_REFRESH_WORKS.md`](HOW_FLO_DFE_AUTO_REFRESH_WORKS.md) |
+| How to Use the Dashboard | [`knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md`](HOW_TO_USE_THE_DASHBOARD.md) |
+| How the Communication Fabric Works | [`knowledge_docs/HOW_COMMUNICATION_FABRIC_WORKS.md`](HOW_COMMUNICATION_FABRIC_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
 
 ---
 

@@ -1,14 +1,18 @@
 # AI-* Family — Complete Package & Output Structure
 
-**Version:** 2.1.0
-**Date:** 2026-06-17
+**Version:** 2.2.1
+**Date:** 2026-09-12 (was 2.1.0, 2026-06-17)
 **Author:** Maheri
 
 > **Amendment (2026-06-22 — family-workspace prefix + install split):** PART 2 runtime trees now nest all output under the family workspace `pdlc-ws/` (`pdlc-ws/projects/…`, `pdlc-ws/ideas/`, `pdlc-ws/portfolio/`, `pdlc-ws/data/`). See the install-lock design + `OUTPUT_AND_STATE_CONTRACT.md`.
 >
-> **Amendment (OI-158 — unified core placement):** cores + rule-details now install into ONE uniform home `.aiflc/{family}/` on every platform (superseding the earlier Kiro `.kiro/steering/{family}/` + `.kiro/{family}/` split); only the always-loaded orchestrator sits in each platform's native slot. See the "Installed Location" subsection in PART 1.
+> **Amendment (unified core placement):** cores + rule-details now install into ONE uniform home `.aiflc/{family}/` on every platform (superseding the earlier Kiro `.kiro/steering/{family}/` + `.kiro/{family}/` split); only the always-loaded orchestrator sits in each platform's native slot. See the "Installed Location" subsection in PART 1.
 >
-> **Amendment (OI-163 — single-copy fabric source):** the fabric engines **AI-FLO** (Flow Orchestrator) and **AI-DFE** (Data Fabric Engine) are no longer in-family dev-source folders. They exist as exactly ONE canonical engine copy in the build tree and are **cloned into the family at assemble** (stamped with the free-tier license set — INV-L4-007). PDLC therefore carries **no `ai-flo/` or `ai-dfe/` dev-source folder**; PART 1 now depicts them as cloned-at-assemble fabric, not built-here source. FLO/DFE remain valid family members — their chain contracts (PART 3) and runtime artifacts (PART 2) are unchanged.
+> **Amendment (single-copy fabric source):** the fabric engines **AI-FLO** (Flow Orchestrator) and **AI-DFE** (Data Fabric Engine) are no longer in-family dev-source folders. They exist as exactly ONE canonical engine copy in the build tree and are **cloned into the family at assemble** (stamped with the free-tier license set — INV-L4-007). PDLC therefore carries **no `ai-flo/` or `ai-dfe/` dev-source folder**; PART 1 now depicts them as cloned-at-assemble fabric, not built-here source. FLO/DFE remain valid family members — their chain contracts (PART 3) and runtime artifacts (PART 2) are unchanged.
+>
+> **Amendment (2026-09-12 — v2.2.0 — PART 2 catches up with):** the runtime tree gains `orchestrator-view.md` and `_FLO_/` (including `handoffs/`) at the family-workspace root, `evidence-brief.md` under `pip/`, and the always-minted `context-registry.md` under `architecture/`; the producer table's **AI-FLO row is corrected** from "no artifacts" (which contradicted this file's own ownership map); and the per-team set variant is pointed at `contracts/OUTPUT_AND_STATE_CONTRACT.md` §4b rather than duplicated here. **This file had been dated 2026-06-17 while roughly 130 work units landed underneath it** — the structure it describes is the one users and packages look up, so a gap between it and the build is a gap in the family's own reference, not a documentation nicety.
+>
+> **Amendment (2026-09-13 — v2.2.1 — the retired `.tge/` path removed from PART 2 and the summary tables):** AI-TGE's runtime block, the producer table, the Input/Output Contract Summary and its chain-contract marker line all still rooted TGE's output at a top-level **`.tge/`** folder, which `INV-L2-023` [single governance home] records as **RETIRED and forbidden from reappearing**, and which AI-TGE's own core states plainly does not exist (*"TGE lives entirely under `.governance/` … No separate `.tge/` folder"*). All four now read `.governance/test/`, and the block is reshaped so `management_framework/dashboards/quality-dashboard.md` sits at the workspace root as a sibling — matching AI-GCE's block — rather than nested inside the test folder where it never lived. **Worth stating because of where it was found:** the `` correction noted at the foot of PART 4 had already fixed the *chain-contract* rows for exactly this neutral-home migration on 2026-09-12, and left these four untouched — one table corrected, three places carrying the same retired path, in the same file, on the same day. A consumer reading PART 2 would have created a folder the engine never writes to.
 
 ---
 
@@ -48,23 +52,23 @@ flowchart LR
 
 | Layer | Package | Type | Input | Output |
 |-------|---------|------|-------|--------|
-| Portfolio | **AI-ILC** (Idea Life Cycle) ² | Interactive workflow (lifecycle) | Raw idea | Approved Idea Brief / Feature Brief |
-| Portfolio | **AI-PILC** (Project Initiation Life Cycle) | Interactive workflow (lifecycle) | Raw requirement | Project Initiation Package (PIP) |
-| Portfolio | **AI-PPM** (Project Portfolio Management) ³ | Adaptive portfolio engine | Multiple PIPs + Approved Idea Briefs | Portfolio register + cross-project prioritization & governance |
+| Portfolio | **AI-ILC** ² | Interactive workflow (lifecycle) | Raw idea | Approved Idea Brief / Feature Brief |
+| Portfolio | **AI-PILC** | Interactive workflow (lifecycle) | Raw requirement | Project Initiation Package (PIP) |
+| Portfolio | **AI-PPM** ³ | Adaptive portfolio engine | Multiple PIPs + Approved Idea Briefs | Portfolio register + cross-project prioritization & governance |
 | Edge | **AI-FLO** ³ | Router / orchestration engine | Any package output marker | Routing decision + handoff to next package/layer |
-| Project | **AI-POLC** (Product Ownership Life Cycle) ³ | Interactive workflow (lifecycle) | PIP | Product Backlog Package (PBP) |
-| Project | **AI-UXD** (UX Design) ³ | Interactive workflow (lifecycle) | PIP + PBP | UX Design Package (UXP): personas/journeys, IA, user flows, design system + tokens, accessibility baseline |
-| Project | **AI-ADLC** (Architecture Design Life Cycle) | Interactive workflow (lifecycle) | PIP + PBP + UXP | Architecture Package (AP) |
-| Project | **AI-DWG** (Workspace Generator) | One-time generator | AP + PBP + UXP | Ready-to-code development workspace (DW) |
-| Project | **AI-GCE** (Governance & Compliance Engine) | Adaptive governance engine | DW (AI-DWG output) | Compliance enforcement layer |
-| Project | **AI-TGE** (Test Governance Engine) | Test governance engine | DW / build artifacts | Test governance & quality layer |
-| Project | **AI-DLC** (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle) ¹ | Interactive workflow (lifecycle) | DW + GCE + User Stories (from AI-POLC) | Working Software |
+| Project | **AI-POLC** ³ | Interactive workflow (lifecycle) | PIP | Product Backlog Package (PBP) |
+| Project | **AI-UXD** ³ | Interactive workflow (lifecycle) | PIP + PBP | UX Design Package (UXP): personas/journeys, IA, user flows, design system + tokens, accessibility baseline |
+| Project | **AI-ADLC** | Interactive workflow (lifecycle) | PIP + PBP + UXP | Architecture Package (AP) |
+| Project | **AI-DWG** | One-time generator | AP + PBP + UXP | Ready-to-code development workspace (DW) |
+| Project | **AI-GCE** | Adaptive governance engine | DW (AI-DWG output) | Compliance enforcement layer |
+| Project | **AI-TGE** | Test governance engine | DW / build artifacts | Test governance & quality layer |
+| Project | **AI-DLC** ¹ | Interactive workflow (lifecycle) | DW + GCE + User Stories (from AI-POLC) | Working Software |
 
 > ¹ **AI-DLC** ([awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows)) is NOT our product. Our chain produces the workspace AI-DLC consumes.
 > ² **AI-ILC** is an **optional pre-stage** (the funnel before the funnel). The chain still works without it for users who start at AI-PILC. `⇢` denotes the optional link.
 > ³ All packages in this table are **built**. AI-PPM (portfolio engine), AI-FLO (router), AI-POLC (product ownership lifecycle), and AI-UXD (UX design lifecycle) were the last four — completed June 2026. Within the Project layer, **AI-POLC, AI-UXD, and AI-ADLC run sequentially** (POLC→UXD→ADLC) — each feeds the next, culminating at AI-DWG which receives all three outputs (AP + PBP + UXP). **AI-GCE and AI-TGE run alongside AI-DLC** as continuous quality engines; **AI-POLC ⇄ AI-DLC** exchange backlog/acceptance throughout delivery; and **AI-DLC runtime feedback flows back to both AI-UXD and AI-POLC**. Feedback loops (ADLC→POLC cost/risk, ADLC→UXD constraints) provide iterative refinement without changing the forward sequence.
 
-> **AI-DWG Input semantics (peer-input model, OI-069 / decision 0.2 — 2026-06-15c):** The `AP + PBP + UXP` cell lists AI-DWG's three **peer inputs** (AP = AI-ADLC, PBP = AI-POLC, UXP = AI-UXD). It does **not** mean all three are required. AI-DWG accepts **any non-empty subset (≥1 of the three)** and generates only the output clusters whose input is present; absent inputs trigger a quality-impact disclosure + user approval (per `DWG_CONVERGENCE_DESIGN.md` Law 1). The cell text is kept **verbatim** as a compact input list — this note carries the semantics so no per-file table change/propagation is required.
+> **AI-DWG Input semantics (peer-input model, decision 0.2 — 2026-06-15c):** The `AP + PBP + UXP` cell lists AI-DWG's three **peer inputs** (AP = AI-ADLC, PBP = AI-POLC, UXP = AI-UXD). It does **not** mean all three are required. AI-DWG accepts **any non-empty subset (≥1 of the three)** and generates only the output clusters whose input is present; absent inputs trigger a quality-impact disclosure + user approval (per `DWG_CONVERGENCE_DESIGN.md` Law 1). The cell text is kept **verbatim** as a compact input list — this note carries the semantics so no per-file table change/propagation is required.
 
 ---
 
@@ -74,7 +78,7 @@ All file naming and provenance across the family follows one ratified convention
 
 > **See `contracts/NAMING_AND_OWNERSHIP.md` (the source of truth).**
 
-**The A-dominant hybrid in one paragraph:** every generated `.md` artifact carries a provenance front-matter block (`generated-by`, `source`, `ownership: generated|hybrid|user`); hooks carry a `generatedBy` field. Filenames stay generic so artifacts read as the team's own — except *tool-owned* files, which are separated by **folder** (`.governance/`, `.kiro/hooks/`), never by filename prefix. Chain **marker files** (`pilc-state.md`, `adlc-state.md`, `workspace-rules.md`, the `.kiro/hooks/` folder) keep their exact names — renaming them breaks detection.
+**The A-dominant hybrid in one paragraph:** every generated `.md` artifact carries a provenance front-matter block (`generated-by`, `source`, `ownership: generated|hybrid|user`); hooks carry a `generatedBy` field. Filenames stay generic so artifacts read as the team's own — except *tool-owned* files, which are separated by **folder** (`.governance/`, `.governance/hooks/`), never by filename prefix. Chain **marker files** (`pilc-state.md`, `adlc-state.md`, `workspace-rules.md`, the `.governance/hooks/` folder) keep their exact names — renaming them breaks detection.
 
 **Ownership legend** (used to annotate PART 2 below):
 
@@ -161,7 +165,7 @@ The family root (``) carries family-wide files alongside the package folders:
 
 ### Fabric Engines (AI-FLO + AI-DFE) — cloned at assemble, not in-family dev source
 
-Per **OI-163 (single-copy fabric source)**, the two fabric engines are **not** built or published as in-family dev-source folders under this family. They exist as exactly ONE canonical engine copy in the build tree and are **cloned into the family at assemble** during `DEV__ promote` (stamped with the free-tier license set — INV-L4-007). PDLC therefore carries **no `ai-flo/` or `ai-dfe/` source folder**; the family's per-package `data-schema/` folders (shared shell above) remain the AI-DFE data interface.
+Per **(single-copy fabric source)**, the two fabric engines are **not** built or published as in-family dev-source folders under this family. They exist as exactly ONE canonical engine copy in the build tree and are **cloned into the family at assemble** during `DEV__ promote` (stamped with the free-tier license set — INV-L4-007). PDLC therefore carries **no `ai-flo/` or `ai-dfe/` source folder**; the family's per-package `data-schema/` folders (shared shell above) remain the AI-DFE data interface.
 
 | Fabric engine | Role (cloned form) | Presence in this family |
 |---------------|--------------------|-------------------------|
@@ -212,12 +216,14 @@ Per **OI-163 (single-copy fabric source)**, the two fabric engines are **not** b
 │                                                      planning/, config/, docker-compose/, examples/
 │
 ├── ai-gce/                                         ← AI-Driven Governance & Compliance Engine (adaptive, companion)
-│   ├── ai-gce-rules/core-engine.md              ← 4 modes, tier model, two-source derivation
+│   ├── ai-gce-rules/core-engine.md              ← 5 modes (4 in-workspace + Mode 5 set governance), tier model, two-source derivation
 │   └── ai-gce-rule-details/
 │       ├── common/                                 ← + scoring-model, knowledge-map-guide
 │       ├── generators/                             ← ~23 derivation generators (architectural + non-architectural + hooks-from-steering)
+│       ├── drift/                                  ← detection engine · comparator-execution (contract) · element-comparators · register · gate-integration
 │       ├── re-derivation/                          ← change-detection · selective-regeneration · upstream-signaling
-│       └── templates/                              ← hooks/ (14 JSON + guide), agents/ (8 + registry), compliance-log/, steering-templates/
+│       └── templates/                              ← hooks/ (14 JSON + guide), agents/ (8 + registry), compliance-log/, steering-templates/,
+│                                                      scripts/ (comparator script set — ps1 + sh siblings), coverage-report.md
 │
 └── ai-tge/                                         ← AI-Driven Test Governance Engine (hybrid, companion)
     ├── ai-tge-rules/core-engine.md                 ← 2 phases / 12 stages, 4 modes, two-source model, ISTQB taxonomy
@@ -233,11 +239,11 @@ Per **OI-163 (single-copy fabric source)**, the two fabric engines are **not** b
 
 ### Installed Location — Where Package Files Land (uniform `.aiflc/` home, all platforms)
 
-The package **source** above (`ai-{pkg}-rules/` + `ai-{pkg}-rule-details/`) installs into ONE brand-scoped, family-scoped home that is **identical on every platform** (OI-158). Only the single always-loaded **orchestrator** sits in each platform's native auto-load slot; it `Read`s the relevant core on demand.
+The package **source** above (`ai-{pkg}-rules/` + `ai-{pkg}-rule-details/`) installs into ONE brand-scoped, family-scoped home that is **identical on every platform**. Only the single always-loaded **orchestrator** sits in each platform's native auto-load slot; it `Read`s the relevant core on demand.
 
 ```
 {AIFLC-workspace-root}/
-├──.aiflc/                                     ← AIFLC brand root (agent-neutral, uniform)
+├── .aiflc/                                     ← AIFLC brand root (agent-neutral, uniform)
 │   └── pdlc/                                   ← PDLC family home (cores + rule-details + fabric together)
 │       ├── ai-pilc-rules/core-workflow.md      ← core (dispatcher) — Read on demand
 │       ├── ai-pilc-rule-details/               ← details — Read on demand
@@ -246,8 +252,8 @@ The package **source** above (`ai-{pkg}-rules/` + `ai-{pkg}-rule-details/`) inst
 │       ├── … one {pkg}-rules/ + {pkg}-rule-details/ per installed package
 │       └── FAMILY_BINDINGS.md · GATE_PROTOCOL.md · FAMILY_INTERFACE.md · TRIGGER_KEYS_REFERENCE.md · MIGRATION_CATALOGUE.md  (fabric + upgrade catalogue)
 │
-└──.kiro/steering/session-orchestrator.md      ← the ONLY auto-loaded file (Kiro slot shown)
-                                                   routes to.aiflc/pdlc/…/core-*.md on demand
+└── .kiro/steering/session-orchestrator.md      ← the ONLY auto-loaded file (Kiro slot shown)
+                                                   routes to .aiflc/pdlc/…/core-*.md on demand
 ```
 
 - **Core + rule-details** → `.aiflc/{family}/{pkg}-rules/` and `.aiflc/{family}/{pkg}-rule-details/` — the SAME path on every platform. No Kiro split, no `{family}-` filename prefix, no `.amazonq/` nesting.
@@ -256,7 +262,7 @@ The package **source** above (`ai-{pkg}-rules/` + `ai-{pkg}-rule-details/`) inst
 - Runtime paths in the rules remain **workspace-root-relative** (`{family}-ws/…`).
 - **Claude Code only** additionally gets generated `.claude/commands/pdlc/*.md` slash commands (destination triggers only) that `Read` the same cores under `.aiflc/pdlc/`.
 
-### Companion Engines in the Layer-3 Workspace (provisioned by AI-DWG) — [OI-204]
+### Companion Engines in the Layer-3 Workspace (provisioned by AI-DWG) —
 
 AI-GCE and AI-TGE are **Layer-3 (Execute) companions** — they run inside the generated project workspace (`{slug}-workspace/`), not the Layer-2 design workspace. Their cores are:
 - **Staged** in the Layer-2 design workspace (`.aiflc/{family}/ai-gce-rules/`, `.aiflc/{family}/ai-tge-rules/`) as an **inert provisioning source** — physically present so AI-DWG can copy them, but NOT routed by the design-workspace orchestrator.
@@ -264,7 +270,7 @@ AI-GCE and AI-TGE are **Layer-3 (Execute) companions** — they run inside the g
 
 ```
 {slug}-workspace/
-└──.governance/
+└── .governance/
     ├── engine/
     │   ├── ai-gce/core-engine.md  +  ai-gce-rule-details/    ← GCE dispatcher + details
     │   └── ai-tge/core-engine.md  +  ai-tge-rule-details/    ← TGE dispatcher + details
@@ -289,12 +295,12 @@ The Layer-3 orchestrator (deployed with full companion routing rows by DWG) rout
 > | AI-ADLC docs (`architecture/`) | `[hyb]` | Team owns and edits; `adlc-state.md` is `[marker]` |
 > | AI-UXD docs (`ux-design/`) | `[hyb]` | Team owns and edits; `uxd-state.md` is `[marker]` |
 > | AI-POLC docs (`product-backlog/`) | `[hyb]` | Team owns and edits; `polc-state.md` is `[marker]` |
-> | AI-DWG steering (`.kiro/steering/*.md`) | `[hyb]` | Living team docs; `workspace-rules.md` is `[marker]` |
+> | AI-DWG steering (`rules/*.md`) | `[hyb]` | Living team docs; `workspace-rules.md` is `[marker]` |
 > | AI-DWG AI-DLC inputs (`vision.md`, `technical-environment.md`, …) | `[hyb]` | Assembled from peers; platform-independent |
 > | AI-DWG config (`.editorconfig`, `docker-compose.yml`, …) | `[gen]` | Regenerated; ecosystem-standard names |
-> | AI-GCE hooks (`.kiro/hooks/*.kiro.hook`) | `[tool]` | Folder boundary; carry `generatedBy` |
+> | AI-GCE hooks (`.governance/hooks/*.kiro.hook`) | `[tool]` | Folder boundary; carry `generatedBy` |
 > | AI-GCE agents + governance docs (`.governance/`) | `[gen]` | Process agents + manual + registry; `<!-- custom -->` preserved |
-> | AI-TGE outputs (`.tge/`) | `[gen]`/`[hyb]` | Strategy `[hyb]`, register/coverage `[gen]`; `tge-state.md` is `[marker]` |
+> | AI-TGE outputs (`.governance/test/`) | `[gen]`/`[hyb]` | Strategy `[hyb]`, register/coverage `[gen]`; `tge-state.md` is `[marker]` |
 
 When a user installs and runs these packages on their own project, each produces a distinct output cluster. **Reference docs** (PIP, AP, UXP, PBP) live in their own folders; **AI-DWG IS the workspace**; **AI-GCE and AI-TGE layer on top of it.**
 
@@ -306,17 +312,26 @@ A workspace holds **many projects**. Every per-project producer nests its output
 {AIFLC-workspace-root}/                           ← opened as IDE root
 └── pdlc-ws/                                     ← PDLC FAMILY WORKSPACE (all family output nests here)
     ├── ideas/                                   ← AI-ILC (pre-project funnel)
+    ├── orchestrator-view.md                     ← session orchestrator's DERIVED view — rebuilt from the markers on
+    │                                                every rescan; no package reads or writes it (INV-L4-017)
+    ├── _FLO_/                                   ← AI-FLO routing artifacts (when installed)
+    │   ├── flo-state.md · routing-table.md · routing-log.md · fabric-audit-log.md
+    │   ├── conflict-alerts/ · readiness-checks/
+    │   └── handoffs/HO-{projectId}-{NNN}.md     ← hand-off records; acted on unasked ONLY under a recorded
+    │                                                `handoffMode: autonomous` election (INV-L4-018)
     ├── projects/
     │   ├── PROJECTS.md                          ← registry + ★ active pointer (PROJECTS_REGISTRY_SPEC.md)
     │   ├── PRJ-{ABBREV}-{slug}/                  ← one project (★ may be active)
     │   │   ├── management_framework/            ← ONE shared spine (sibling of role folders; {PHASE}-{ABBREV}-* IDs)
-    │   │   ├── pip/          ← AI-PILC (PIP)      · pilc-state.md
-    │   │   ├── architecture/ ← AI-ADLC (AP)       · adlc-state.md
+    │   │   ├── pip/          ← AI-PILC (PIP)      · pilc-state.md · evidence-brief.md
+    │   │   ├── architecture/ ← AI-ADLC (AP)       · adlc-state.md · context-registry.md (ALWAYS, Stage 5)
     │   │   ├── ux/           ← AI-UXD (UXP)       · uxd-state.md
     │   │   ├── backlog/      ← AI-POLC (PBP)      · polc-state.md
     │   │   ├── integrations/ ← shared external-tool surface (opt-in; {target}/{in,out}/ — derived, disposable)
     │   │   └── {slug}-workspace/                 ← AI-DWG dev workspace (opened SEPARATELY; spine carried forward)
-    │   │       ├──.governance/             ← GCE + TGE single home (engine, rules, hooks, agents, test, logs)
+    │   │       │                                   ⚠ a per-team SET replaces this with {slug}-management/ +
+    │   │       │                                     {slug}-workspaces/{team}/ — see OUTPUT_AND_STATE_CONTRACT §4b
+    │   │       ├── .governance/             ← GCE + TGE single home (engine, rules, hooks, agents, test, logs)
     │   │       │   ├── engine/ai-gce/       ← AI-GCE core (provisioned by DWG; Q3)
     │   │       │   ├── engine/ai-tge/       ← AI-TGE core (provisioned by DWG; Q3)
     │   │       │   ├── GOVERNANCE_INDEX.md  ← entry point (populated on first _GCE_/_TGE_)
@@ -339,10 +354,14 @@ A workspace holds **many projects**. Every per-project producer nests its output
 | AI-ADLC | `architecture/` | `adlc-state.md` | `ADLC-{ABBREV}-*` | ✅ |
 | AI-UXD | `ux/` | `uxd-state.md` | `UXD-{ABBREV}-*` | ✅ |
 | AI-POLC | `backlog/` | `polc-state.md` | `POLC-{ABBREV}-*` | ✅ |
-| AI-DWG | `{slug}-workspace/` (generated) | `.kiro/steering/workspace-rules.md` | `DWG-{ABBREV}-*` (in carried-forward spine) | ❌ generates from peers |
+| AI-DWG | `{slug}-workspace/` (generated) | `dwg-state.md` | `DWG-{ABBREV}-*` (in carried-forward spine) | ❌ generates from peers |
 | AI-GCE / AI-TGE | inside `{slug}-workspace/` | `.governance/engine/ai-gce/core-engine.md` · `.governance/engine/ai-tge/core-engine.md` | `GCE-/TGE-{ABBREV}-*` | ❌ own-root |
 | AI-PPM | `pdlc-ws/portfolio/` | `ppm-state.md` | — (portfolio register) | ❌ registry-wide |
-| AI-FLO | — (reasons over `pdlc-ws/projects/PROJECTS.md`) | `flo-state.md` | — (no artifacts) | ❌ router |
+| AI-FLO | `pdlc-ws/_FLO_/` (reasons over `pdlc-ws/projects/PROJECTS.md`) | `flo-state.md` | — (routing records, not spine rows) | ❌ router |
+
+> **Corrected 2026-09-12.** The AI-FLO row read *"— (no artifacts)"*, which contradicted this same file's own ownership map three screens above (*"AI-FLO routing artifacts | `[gen]` | Advisory routing records"*) and the family README, which documents `_FLO_/` in full. AI-FLO produces a routing table, an append-only routing log, a fabric audit log, conflict alerts, readiness checks and — since hand-off records. What the row was reaching for is still true and is now said precisely: FLO writes no **governance-spine** rows, because routing is a record of movement, not a decision of record.
+
+**Per-team sets (· profile-gated by X6).** When AI-DWG generates a per-team set, `{slug}-workspace/` is replaced by a Layer-2 control plane `{slug}-management/` (set manifest, authoritative contract registry, polyrepo member mirrors, and the `rollup/` that AI-GCE Mode 5 alone writes) plus one Layer-3 `{slug}-workspaces/{team}/` per `TEAM-*`. The full tree, the read-down-only rule, and the invariants that fix it (`INV-L4-015` structure, `INV-L4-016` Mode 5 placement and write scope) live in **`contracts/OUTPUT_AND_STATE_CONTRACT.md` §4b** — carried there rather than duplicated here, so the two files cannot drift.
 
 > The legacy flat layout (output at workspace root, e.g. `project-initiation/`, `architecture/`) remains supported for **brownfield** — detected and offered a non-destructive restructure, never forced. The `projects/` layout is the always-on default for new work.
 
@@ -368,7 +387,7 @@ A workspace holds **many projects**. Every per-project producer nests its output
 │   ├── governance-decision-records/  ·  dispatch-authorizations/   ← admit/pause/retire + DA-*.md (dispatched via AI-FLO)
 │   └── portfolio-health-dashboard.md
 │
-└──.flo/                           ← 📦 AI-FLO — routing & orchestration (advisory in v1.0)
+└── .flo/                           ← 📦 AI-FLO — routing & orchestration (advisory in v1.0)
     ├── flo-state.md                                ← [marker] per-project positions + topology mode
     ├── routing-table.md  ·  routing-log.md         ← active routes + append-only audit trail
     ├── dispatch-record.md  ·  roll-up-report.md    ← PPM authorization carried down / status relayed up
@@ -406,7 +425,7 @@ AI-DWG composes the workspace from whichever **peers** are present — `{ADLC}`,
 ```
 {slug}-workspace/                   ← 📦 AI-DWG OUTPUT — IS the workspace (at pdlc-ws/projects/PRJ-…/{slug}-workspace/; opened separately)
 │
-├──.kiro/steering/
+├── rules/
 │   ├── workspace-rules.md                          ← [marker] ALWAYS · § Architecture Identity (IF ADLC) | Product Identity (IF POLC-only) | deferred (UXD-only)
 │   ├── {tech steering ×13+}                         ← IF ADLC  (tech-stack, security-rules, api-standards, database-rules,
 │   │                                                   module-structure, error-handling, observability-*, naming, git-workflow, …)
@@ -424,7 +443,7 @@ AI-DWG composes the workspace from whichever **peers** are present — `{ADLC}`,
 ├── PROJECT_INSTRUCTIONS.md  ·  CONTRIBUTING.md  ·  TEAM_AGREEMENTS.md  ·  ONBOARDING.md  ·  README.md
 ├── examples/                                       ← skeleton, UXD-seeded for UI patterns
 ├── templates/                                      ← session-planning, sprint-planning, estimation-guide
-├──.github/pull_request_template.md  ·.editorconfig  ·  docker-compose.yml  ·  CODEOWNERS  ·.gitignore
+├── .github/pull_request_template.md  ·  .editorconfig  ·  docker-compose.yml  ·  CODEOWNERS  ·  .gitignore
 ├── management_framework/                           ← shared governance spine (DWG-* entries; marker MANAGEMENT_FRAMEWORK.md, L45)
 │
 └── {src-structure}/                                ← IF ADLC (folder layout from C4 L3: modules + shared-kernel)
@@ -440,22 +459,22 @@ Both run **alongside AI-DLC** (not as forward chain stages). They consume the DW
 {workspace-root}/
 │
 ├── 📦 AI-GCE — Compliance & Enforcement Layer
-│   ├──.compliance-state.json                      ← tier tracking, readiness, score history
-│   ├──.kiro/hooks/*.kiro.hook                     ← [marker: folder] 9 always + up to 6 conditional (Tier A fileEdited / Tier B agentStop)
-│   ├──.kiro/agents/*.md                           ← 8 process agents (shortcut-triggered, GCE-AG-01..08)
-│   ├──.governance/                                ← COMPLIANCE_README, rules/ (10 always + 12 tier-gated + conditional),
+│   ├── .compliance-state.json                      ← tier tracking, readiness, score history
+│   ├── .governance/hooks/*.kiro.hook                     ← [marker: folder] 9 always + up to 6 conditional (Tier A fileEdited / Tier B agentStop)
+│   ├── .governance/agents/*.md                           ← 8 process agents (shortcut-triggered, GCE-AG-01..08)
+│   ├── .governance/                                ← COMPLIANCE_README, rules/ (10 always + 12 tier-gated + conditional),
 │   │                                                  agents/, AGENT-GUIDE, AGENT_REGISTRY, compliance-log/ (JSONL schema + workflows)
 │   └── management_framework/dashboards/compliance-dashboard.md
 │
 └── 📦 AI-TGE — Test Governance & Quality Layer
-    └──.tge/
-        ├── tge-state.md                            ← [marker] mode, depth, projectId (reads adlc-state.md + aidlc-docs/aidlc-state.md)
-        ├── test-strategy.md  ·  test-register.md   ← strategy (IF TGE owns it) + commitment-based register
-        ├── coverage-report.md  ·  debt-scorecard.md  ·  defect-log.md
-        └── management_framework/dashboards/quality-dashboard.md
+    ├── .governance/test/                           ← [single home] INV-L2-023: the former top-level `.tge/` is RETIRED
+    │   ├── tge-state.md                            ← [marker] mode, depth, projectId (reads adlc-state.md + aidlc-docs/aidlc-state.md)
+    │   ├── test-strategy.md  ·  test-register.md   ← strategy (IF TGE owns it) + commitment-based register
+    │   └── coverage-report.md  ·  debt-scorecard.md  ·  defect-log.md
+    └── management_framework/dashboards/quality-dashboard.md
 ```
 
-> **Note:** AI-GCE produces a **continuous JSONL compliance log**; AI-TGE produces a **quality dashboard + defect/debt trend**. Neither executes code or runs tests — they govern discipline. Both consume `.kiro/steering/workspace-rules.md` and re-derive selectively on workspace change.
+> **Note:** AI-GCE produces a **continuous JSONL compliance log**; AI-TGE produces a **quality dashboard + defect/debt trend**. Neither executes code or runs tests — they govern discipline. Both consume `rules/workspace-rules.md` and re-derive selectively on workspace change.
 
 ---
 
@@ -489,9 +508,9 @@ Cross-layer hops are carried by **AI-FLO** (the router); same-layer exchanges ar
 | **AI-ADLC** | PIP (`pilc-state.md`) or standalone requirements | `{architecture}/` | `adlc-state.md` |
 | **AI-UXD** | PIP / AP (`pilc-state.md` / `adlc-state.md`); strategy exchange with AI-POLC | `{ux-design}/` | `uxd-state.md` |
 | **AI-POLC** | PIP and/or AP (`pilc-state.md` / `ilc-state.md` / `adlc-state.md`) | `{product-backlog}/` | `polc-state.md` |
-| **AI-DWG** | Peer set — `adlc-state.md` ∥ `polc-state.md` ∥ `uxd-state.md` (any non-empty subset, ≥1) | `{workspace-root}/` directly | `.kiro/steering/workspace-rules.md` |
-| **AI-GCE** | `.kiro/steering/workspace-rules.md` (the DW) | same workspace root (layered) | `.kiro/hooks/` folder |
-| **AI-TGE** | `workspace-rules.md` + `adlc-state.md` + `aidlc-docs/aidlc-state.md` | `{workspace-root}/.tge/` | `.tge/tge-state.md` |
+| **AI-DWG** | Peer set — `adlc-state.md` ∥ `polc-state.md` ∥ `uxd-state.md` (any non-empty subset, ≥1) | `{workspace-root}/` directly | `rules/workspace-rules.md` |
+| **AI-GCE** | `.governance/workspace-manifest.yaml` (the DW) | same workspace root (layered) | `.governance/hooks/` folder |
+| **AI-TGE** | `workspace-rules.md` + `adlc-state.md` + `aidlc-docs/aidlc-state.md` | `{workspace-root}/.governance/test/` | `.governance/test/tge-state.md` |
 
 > `projectId` (camelCase) is the correlation key minted by AI-PILC and threaded through every downstream marker and the compliance/quality logs.
 
@@ -509,7 +528,7 @@ Each package works **standalone** (the user is the orchestrator when AI-FLO is a
 | **AI-UXD** | Product brief + user research | PIP / AP (+ AI-POLC value goals) |
 | **AI-POLC** | Product brief, existing backlog | PIP / AP (+ AI-UXD personas/journeys) |
 | **AI-DWG** | Any one structured package (AP, PBP, or UXP) | Peer set {AP, PBP, UXP} from the Project layer |
-| **AI-GCE** | Any workspace with `.kiro/steering/` files | DW from AI-DWG |
+| **AI-GCE** | Any workspace with `rules/` files | DW from AI-DWG |
 | **AI-TGE** | Any AP and/or codebase with tests | DW from AI-DWG + AI-DLC state |
 
 ---
@@ -635,7 +654,7 @@ Each package is **contract-aware** — it knows what its predecessor(s) produce 
 │  AI-ADLC  (Project layer)                                   │
 ├─────────────────────────────────────────────────────────────┤
 │  READS:  PIP (from AI-PILC) OR standalone requirements       │
-│  MARKER (input): pilc-state.md (scan./,../project-          │
+│  MARKER (input): pilc-state.md (scan ./, ../project-          │
 │    initiation/; fallback: ask OR accept raw requirements)    │
 │                                                              │
 │  PRODUCES: Architecture Package (AP)                         │
@@ -704,7 +723,7 @@ Each package is **contract-aware** — it knows what its predecessor(s) produce 
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### AI-DWG Contract (peer-input model — OI-069)
+### AI-DWG Contract (peer-input model)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -729,7 +748,7 @@ Each package is **contract-aware** — it knows what its predecessor(s) produce 
 │  PRODUCES: Development Workspace (DW) + AI-DLC inputs         │
 │    (vision.md, technical-environment.md,                     │
 │     ui-implementation-spec.md, aidlc-rules/extensions/)      │
-│  MARKER (output):.kiro/steering/workspace-rules.md          │
+│  MARKER (output): rules/workspace-rules.md          │
 │                                                              │
 │  TESTING-STRATEGY = delegation-on-activation:                │
 │    AI-TGE active → TGE owns testing-strategy.md (DWG skips); │
@@ -753,17 +772,17 @@ Each package is **contract-aware** — it knows what its predecessor(s) produce 
 ┌─────────────────────────────────────────────────────────────┐
 │  AI-GCE  (Project layer · governance engine · companion)    │
 ├─────────────────────────────────────────────────────────────┤
-│  READS:  Development Workspace —.kiro/steering/*.md,        │
+│  READS:  Development Workspace — rules/*.md,        │
 │    DEFINITION_OF_DONE, TEAM_AGREEMENTS, CODEOWNERS, folder   │
 │    structure (the actual module layout)                      │
-│  MARKER (input):.kiro/steering/workspace-rules.md           │
+│  MARKER (input): rules/workspace-rules.md           │
 │                                                              │
 │  PRODUCES: Compliance & Enforcement Layer (continuous)       │
-│  MARKER (output):.kiro/hooks/ folder exists                 │
+│  MARKER (output): .governance/hooks/ folder exists                 │
 │                                                              │
-│  GUARANTEED:.compliance-state.json ·.kiro/hooks/*.kiro.hook│
-│    (9 always + ≤6 conditional) ·.kiro/agents/*.md (8,       │
-│    GCE-AG-01..08) ·.governance/ (rules, log, README,        │
+│  GUARANTEED: .compliance-state.json · .governance/hooks/*.kiro.hook│
+│    (9 always + ≤6 conditional) · .governance/agents/*.md (8,       │
+│    GCE-AG-01..08) · .governance/ (rules, log, README,        │
 │    AGENT-GUIDE, AGENT_REGISTRY) · compliance-dashboard.md    │
 │  TRACEABILITY: includes projectId in every JSONL event       │
 │    (CHECK/EXCEPTION/REMEDIATION/AUDIT/REDERIVATION)           │
@@ -784,12 +803,12 @@ Each package is **contract-aware** — it knows what its predecessor(s) produce 
 │  READS:  AP (AI-ADLC) + DW (AI-DWG) + aidlc-docs (AI-DLC     │
 │    state). Reads adlc-state.md directly (feedback loop)    │
 │    AND workspace-rules.md + aidlc-docs/aidlc-state.md.        │
-│  MARKER (input):.kiro/steering/workspace-rules.md           │
+│  MARKER (input): rules/workspace-rules.md           │
 │    (+ adlc-state.md + aidlc-docs/aidlc-state.md)             │
 │                                                              │
 │  PRODUCES: test strategy + register + coverage + debt        │
 │    scorecard + defect log + quality dashboard                │
-│  MARKER (output):.tge/tge-state.md                          │
+│  MARKER (output): .governance/test/tge-state.md              │
 │                                                              │
 │  OWNS testing-strategy.md WHEN activated (delegation rule);  │
 │    enrichment: ADLC required + POLC/UXD optional             │
@@ -813,14 +832,16 @@ Each package is **contract-aware** — it knows what its predecessor(s) produce 
 | **AI-ADLC** | `pilc-state.md` | `adlc-state.md` | Reads + persists `projectId` + `derivedFrom` |
 | **AI-UXD** | `pilc-state.md` / `adlc-state.md` | `uxd-state.md` | Reads + persists `projectId` + `derivedFrom` |
 | **AI-POLC** | `pilc-state.md` / `ilc-state.md` | `polc-state.md` | Reads + persists `projectId` + `derivedFrom` |
-| **AI-DWG** | `adlc-state.md` / `polc-state.md` / `uxd-state.md` (peer inputs, ≥1) | `.kiro/steering/workspace-rules.md` | Reads `projectId` → embeds in § Project Identity |
-| **AI-GCE** | `.kiro/steering/workspace-rules.md` | `.kiro/hooks/` folder | Reads `projectId` → includes in compliance log |
-| **AI-TGE** | `.kiro/steering/workspace-rules.md` | `.tge/` folder | Reads `projectId` → audit trail + quality dashboard |
+| **AI-DWG** | `adlc-state.md` / `polc-state.md` / `uxd-state.md` (peer inputs, ≥1) | `dwg-state.md` (capability gate) | Reads `projectId` → embeds in § Project Identity |
+| **AI-GCE** | `dwg-state.md` (DW) | `.governance/hooks/` folder (≥1 hook); `gce-state.md` is the capability gate | Reads `projectId` → includes in compliance log |
+| **AI-TGE** | `adlc-state.md` + DW (`.governance/workspace-manifest.yaml`) | `tge-state.md` (in `.governance/test/`) | Reads `projectId` → audit trail + quality dashboard |
 | **AI-FLO** | any package output marker | `flo-state.md` | Carries `projectId` on every routing hop |
 | **AI-PPM** | `pilc-state.md` (+ roll-up reads) | `ppm-state.md` | Keys portfolio roll-up by `projectId` |
 
 **Rule:** These marker file names are NON-NEGOTIABLE. Everything else (folder paths, project names, file ordering) is user's choice.
 
+> **Corrected 2026-09-12 (`ICG__ family:pdlc` Scan #14).** The AI-DWG/AI-GCE/AI-TGE rows previously carried pre-neutral-home paths (`.kiro/steering/workspace-rules.md`, `.kiro/hooks/`, `.tge/`) left over from before the `.governance/` single-home model (INV-L2-023) and the `dwg-state.md`/`gce-state.md` capability-gate markers were introduced. Corrected against each package's own README "Output marker" row and `core-*.md` `marker:` declarations — the ground truth this table must mirror. `.tge/` in particular is a **retired** path (AI-TGE now lives entirely under `.governance/test/`) and must never reappear here.
+>
 > **Traceability Contract reference:** The full provenance stamp schema (`derivedFrom`, `originType`, `mergedFrom`, `aliasOf`, `projectId`, `provenanceVersion`) and per-package obligations are defined in `contracts/TRACEABILITY_CONTRACT.md`.
 
 ---
@@ -840,6 +861,14 @@ Each package is **contract-aware** — it knows what its predecessor(s) produce 
 **Standalone principle (unchanged):** every package still works alone. When AI-FLO is absent, the **user is the orchestrator** — cross-layer coordination degrades to manual handoff, while same-layer marker detection works regardless. AI-FLO is additive coordination, never a single point of failure.
 
 **Why this superseded the old "one-directional signal flow" model:** automated, multi-package coordination became a real requirement (portfolio governance, parallel Project-layer packages, runtime feedback). The router (AI-FLO) provides the coupling without breaking standalone usage — the concern the original one-way decision was protecting against.
+
+---
+
+### Governance Model (Management Framework — `MANAGEMENT_FRAMEWORK_CONTRACT.md`)
+
+PDLC carries the shared governance spine at `pdlc-ws/projects/PRJ-{ABBREV}-{slug}/management_framework/` — **one shared spine per project** (not per-package), populated by every per-project producer under its own `{PHASE}-{ABBREV}-*` ID prefix (see the Producer → role folder → spine ID prefix table earlier in this Part): AI-PILC, AI-ADLC, AI-UXD, and AI-POLC each append their own rows; AI-DWG carries the spine forward into the generated `{slug}-workspace/`; AI-GCE and AI-TGE append further rows inside that dev workspace. This is a **multi-writer, ID-prefix-partitioned** model, not a single primary-writer model — no package edits another's rows (append-only, per the Cross-Package Marker File Summary's non-negotiable-marker rule above). **Link mode** = single source of truth + cross-reference for any register a package already keeps natively (no dual-write). `Lessons_Learned.md` is **adopted** (no native PDLC equivalent) via `common/lessons-capture.md` + the family-wide `LRN__` trigger, registered in every `session-orchestrator*.md` (§ Governance Spine — Lessons Capture). The governance package's own core (`ai-gce-rules/core-engine.md`) declares its contribution under a `## Management Framework (Governance Spine)` section, per the shared cross-family contract's §10 matrix.
+
+> **Added 2026-09-12 (`ICG__ family:pdlc` Scan #14).** PDLC was the one family whose `FAMILY_STRUCTURE.md` carried the governance-spine *mechanism* in prose (the Producer → role folder → spine ID prefix table, the marker summary, PART 4/5) but never the compact "Governance Model" declaration every other family states next to its own conventions. The mechanism was never missing — only its declaration was.
 
 ---
 
@@ -884,4 +913,4 @@ AI-DWG is the **hinge** of the family's change loop: it runs **forward (Mode 1: 
 
 ---
 
-*Created: 2026-06-06 | Author: Maheri | Rebuilt 2026-06-15 (v2.0.0): PART 1–5 to all 10 packages + DWG peer model (OI-053/OI-069) | Amended 2026-06-17 (v2.1.0): multi-project `projects/` layout — per-project role folders + sibling spine + per-project dev workspace + registry (OI-089)*
+*Created: 2026-06-06 | Author: Maheri | Rebuilt 2026-06-15 (v2.0.0): PART 1–5 to all 10 packages + DWG peer model | Amended 2026-06-17 (v2.1.0): multi-project `projects/` layout — per-project role folders + sibling spine + per-project dev workspace + registry*

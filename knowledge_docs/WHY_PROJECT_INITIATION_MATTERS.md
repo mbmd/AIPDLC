@@ -29,10 +29,10 @@ Project initiation is the disciplined process of transforming a raw idea or requ
 | Dimension | Impact |
 |-----------|--------|
 | Cost | Projects without initiation average 45% budget overrun (PMI Pulse of the Profession). The overrun doesn't come from slow development — it comes from scope growth, rework, and late-discovered constraints. |
-| Timeline | 67% of projects that skip formal initiation miss their original deadline by >3 months. The delay concentrates at integration and UAT — when misalignment with actual requirements finally surfaces. |
+| Timeline | Projects that skip formal initiation routinely miss their original deadline. The delay concentrates at integration and UAT — when misalignment with the actual requirements finally surfaces, and there is no time left to absorb it. |
 | Quality | Without explicit requirements and acceptance criteria, "quality" becomes subjective. Each stakeholder has different expectations. The product satisfies none of them fully because it tried to satisfy all of them implicitly. |
 | Team | Teams working without a charter have no authority to push back on scope changes. Every "can you also..." request is accepted because no document defines what's IN scope. Team members feel powerless against scope creep. |
-| Risk | Unidentified risks become unmanaged risks. A $50,000 risk mitigation investment identified during initiation costs $500,000 as emergency recovery during delivery. The math is consistent across industries. |
+| Risk | Unidentified risks become unmanaged risks. A mitigation planned during initiation is a budget line you choose; the same risk handled as an emergency during delivery is a multiple of it that you do not get to choose. |
 
 ---
 
@@ -76,11 +76,11 @@ This isn't bureaucratic overhead — it's the minimum information needed to make
 
 **"We don't need a charter — everyone knows what we're building."**
 
-If everyone knows, writing it down takes 30 minutes and costs nothing. If you're wrong — if people DON'T agree — you'll discover it in 30 minutes rather than 3 months. The charter's value isn't the document itself; it's the alignment conversation it forces.
+If everyone knows, writing it down is a short exercise that costs nothing. If you're wrong — if people DON'T agree — you discover it during that exercise rather than months into delivery. The charter's value isn't the document itself; it's the alignment conversation it forces.
 
 **"Initiation slows us down — we should just start building."**
 
-AI-PILC's Standard depth produces a complete PIP in 1–2 sessions (hours, not weeks). Minimal depth in one session. Compare that to the 4–8 weeks of rework that typically follow from skipping initiation. The investment is measured in hours; the savings are measured in months.
+AI-PILC's Standard depth produces a complete PIP in one or two sessions — hours, not weeks. Minimal depth takes one. Compare that to the rework that typically follows from skipping initiation: the investment is measured in hours; what it avoids is measured in months.
 
 **"Agile projects don't do project initiation."**
 
@@ -92,16 +92,21 @@ Every successful agile project has a Product Vision, initial backlog, Definition
 
 Project initiation is where misalignment is cheapest to fix. A requirements conversation costs hours. A scope negotiation costs days. Discovering the same misalignment during UAT costs months and often kills projects entirely. The further downstream you discover what should have been captured at initiation, the more expensive the correction. There is no cheaper time to ask "what are we actually building and why?" than before you start.
 
+```mermaid
+flowchart LR
+    Req["Requirements conversation<br/>hours"] --> Scope["Scope negotiation<br/>days"] --> UAT["Discovered at UAT<br/>months, may kill the project"]
+```
+
 ---
 
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| How PILC Workflow Engine Works | `knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
+| How PILC Workflow Engine Works | [`knowledge_docs/HOW_PILC_WORKFLOW_ENGINE_WORKS.md`](HOW_PILC_WORKFLOW_ENGINE_WORKS.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -91,8 +91,8 @@ ownership: hybrid
 - Kano Category: {Basic | Performance | Delighter}   <!-- Comprehensive — feeds Stage 6 prioritization -->
 - Journey Stage: {Acquisition | Onboarding | Activation | Core-use | Retention | Expansion | Offboarding}   <!-- Comprehensive -->
 - Business Capability: {capability-map node — a business function, not a technical component}   <!-- Comprehensive -->
-- Owning Team: {TEAM-slug from the AI-ADLC team-context-registry when team-topologies is active; else team name; else "unassigned"}   <!-- first-class; derived not elicited -->
-- Bounded Context: {BC-slug from the registry / DDD context map when present; else context name; else "n/a"}   <!-- first-class; derived not elicited -->
+- Bounded Context: {BC-slug from AI-ADLC's `context-registry.md`, minted for every project — X3; else context name; else "n/a"}   <!-- first-class; derived not elicited -->
+- Owning Team: {TEAM-slug from the same registry when team data exists (team-topologies active, or CODEOWNERS/MS-01); else team name; else "unassigned"}   <!-- first-class; derived not elicited -->
 
 ## Description
 {2-3 sentences: what this epic delivers, why it matters, who benefits}

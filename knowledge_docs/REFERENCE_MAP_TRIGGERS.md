@@ -99,18 +99,28 @@ trigger concepts exist and are documented elsewhere:
 6. Files that fail trigger → skip (don't generate)
 ```
 
+```mermaid
+flowchart TD
+    A["1. Check the always-generated list<br/>generate these unconditionally"] --> B["2. Read adlc-state.md<br/>check enabled extensions"]
+    B --> C["3. For each active extension<br/>apply override rules (force generation)"]
+    C --> D["4. For remaining conditional files<br/>evaluate trigger against AP content"]
+    D --> E{"Trigger passes?"}
+    E -->|"yes"| F["Generate the file"]
+    E -->|"no"| G["Skip — don't generate"]
+```
+
 ---
 
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| Pattern: Conditional Generation | `knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How ADLC Extensions Work | `knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md` |
-| How Lenses Work | `knowledge_docs/HOW_LENSES_WORK.md` |
-| How Team-Aligned Workspaces Work | `knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md` |
-| How Workspace HTML Publishing Works | `knowledge_docs/HOW_WORKSPACE_HTML_PUBLISHING_WORKS.md` |
-| Interaction Between Extensions and Governance | `knowledge_docs/INTERACTION_BETWEEN_EXTENSIONS_AND_GOVERNANCE.md` |
+| Pattern: Conditional Generation | [`knowledge_docs/PATTERN_CONDITIONAL_GENERATION.md`](PATTERN_CONDITIONAL_GENERATION.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How ADLC Extensions Work | [`knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md`](HOW_ADLC_EXTENSIONS_WORK.md) |
+| How Lenses Work | [`knowledge_docs/HOW_LENSES_WORK.md`](HOW_LENSES_WORK.md) |
+| How Team-Aligned Workspaces Work | [`knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md`](HOW_TEAM_ALIGNED_WORKSPACES_WORK.md) |
+| How Workspace HTML Publishing Works | [`knowledge_docs/HOW_WORKSPACE_HTML_PUBLISHING_WORKS.md`](HOW_WORKSPACE_HTML_PUBLISHING_WORKS.md) |
+| Interaction Between Extensions and Governance | [`knowledge_docs/INTERACTION_BETWEEN_EXTENSIONS_AND_GOVERNANCE.md`](INTERACTION_BETWEEN_EXTENSIONS_AND_GOVERNANCE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-05 (added new extensions + cross-links to lens / topology / HTML-publishing triggers) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

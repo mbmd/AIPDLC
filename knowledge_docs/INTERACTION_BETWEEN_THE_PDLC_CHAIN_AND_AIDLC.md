@@ -24,6 +24,16 @@ Four PDLC packages are designed to work *with* AI-DLC and carry the "Inspired By
                                 design      workspace                       while AI-DLC builds
 ```
 
+```mermaid
+flowchart LR
+    subgraph Chain["The PDLC design chain (produces the workspace)"]
+        PILC["AI-PILC<br/>initiate"] --> POLC["AI-POLC<br/>own it"] --> UXD["AI-UXD<br/>design"] --> ADLC["AI-ADLC<br/>design the design"] --> DWG["AI-DWG<br/>prepare the workspace"]
+    end
+    DWG --> DLC["AI-DLC<br/>build, external tool"]
+    DLC -.-> GCE["AI-GCE<br/>guard it"]
+    DLC -.-> TGE["AI-TGE<br/>test it"]
+```
+
 ---
 
 ## The Three Places Work Happens
@@ -33,8 +43,14 @@ To follow the interaction, separate three stages that a project passes through:
 | Stage | What happens | Who / what runs |
 |-------|--------------|-----------------|
 | **Design** | The chain turns a raw requirement into governed design artifacts — a Project Initiation Package, a Product Backlog Package, a UX Design Package, and an Architecture Package. Coherence is established here, before any code exists. | AI-PILC → AI-POLC → AI-UXD → AI-ADLC |
-| **Prepare** (the hinge) | AI-DWG reads whichever design artifacts exist and generates the **development workspace** — the steering rules, project docs, configuration, source skeleton, and the specific inputs AI-DLC reads. This is the design→build hinge. | AI-DWG |
+| **Prepare** (the hinge) | AI-DWG reads whichever design artifacts exist and generates the **development workspace** — the rules, project docs, configuration, source skeleton, and the specific inputs AI-DLC reads. This is the design→build hinge. | AI-DWG |
 | **Build + govern** | AI-DLC builds the software inside the prepared workspace. AI-GCE and AI-TGE run *alongside* it — not as steps you pass through, but as continuous companions that guard compliance and govern test coverage against the built reality. | AI-DLC · AI-GCE · AI-TGE |
+
+```mermaid
+flowchart LR
+    Design["Design<br/>PILC -> POLC -> UXD -> ADLC<br/>governed design artifacts"] --> Prepare["Prepare, the hinge<br/>AI-DWG generates<br/>the development workspace"]
+    Prepare --> Build["Build + Govern<br/>AI-DLC builds; AI-GCE + AI-TGE<br/>run alongside continuously"]
+```
 
 The design chain establishes *what to build and how it must behave*. AI-DWG *lays that down as a workspace*. AI-DLC *builds it*. AI-GCE and AI-TGE *watch the build stay honest to the design*.
 
@@ -77,9 +93,17 @@ Regardless of build method, when AI-DLC is downstream AI-DWG writes these AI-DLC
 | `vision.md` (Vision Document) | AI-POLC (PBP) | Product vision + scope + metrics — enriched with AI-UXD personas/journeys when UXP is present |
 | `technical-environment.md` (Technical Environment) | AI-ADLC (AP) | Technology stack + security + quality attributes — enriched with AI-UXD frontend patterns/tokens when UXP is present |
 | `ui-implementation-spec.md` (UI spec) | AI-UXD (UXP) | Wireframe spec + user flows |
-| `aidlc-rules/extensions/` (extension bundle) | AI-ADLC + AI-UXD + AI-TGE/AI-DWG | AP security rules + UXP accessibility baseline + testing rules |
 
-The full file-by-file mapping (all steering files, configs, and scaffolds, with their always/conditional rules) is in `REFERENCE_MAP_DWG_INPUT_TO_OUTPUT.md`.
+**The specialized governance constraints — security, accessibility and testing — are not a document in this list.** They are extracted from the same upstream sources (AI-ADLC security rules, the AI-UXD accessibility baseline, and testing rules from AI-TGE when it is active, otherwise AI-DWG), but **where they land depends on the build method**:
+
+| Build method | Where those constraints land |
+|---|---|
+| `aidlc` | Behavioural rules in `memory/project.md` plus the deterministic sensors — see the AI-DLC v2 section below |
+| `spec-driven-kiro` · `spec-driven-speckit` · `freestyle` · `manual` | Steering rules in the workspace's `rules/` directory |
+
+> **Corrected 2026-09-12.** This row previously read `aidlc-rules/extensions/` and was listed as an input document present under *every* build method. That folder was **AI-DLC v1's** delivery format and **does not exist in v2** — the owning mapping file has said so since the v2 work landed, while this table went on presenting it as current. The extraction is unchanged; only the destination moved, and it is now build-method-dependent rather than universal.
+
+The full file-by-file mapping (all rule files, configs, and scaffolds, with their always/conditional rules) is in `REFERENCE_MAP_DWG_INPUT_TO_OUTPUT.md`.
 
 ### AI-DLC v2 pre-seed — behavioural rules (`aidlc/spaces/<space>/`)
 
@@ -144,6 +168,16 @@ AI-DWG writes one summary file, `.governance/aidlc-bootstrap.yaml`, that records
 
 > **Product decisions come from AI-POLC. Experience decisions come from AI-UXD. Architecture, technology, security, data, API, and domain decisions come from AI-ADLC. Workspace mechanics — CI/CD wiring, contributing/team agreements, the source scaffold — come from AI-DWG itself. Testing posture comes from AI-ADLC unless AI-TGE is active, in which case AI-TGE owns it.** AI-DWG's entire contribution is *routing and rendering* those decisions into the exact shape AI-DLC reads — it makes no product, design, or architecture decisions of its own.
 
+```mermaid
+flowchart TD
+    POLC["AI-POLC"] -->|"product decisions"| DWG["AI-DWG:<br/>routing and rendering only"]
+    UXD["AI-UXD"] -->|"experience decisions"| DWG
+    ADLC["AI-ADLC"] -->|"architecture, tech, security,<br/>data, API, domain decisions"| DWG
+    Own["AI-DWG itself"] -->|"workspace mechanics:<br/>CI/CD, contributing, scaffold"| DWG
+    TGE["AI-TGE, when active"] -.->|"testing posture<br/>else AI-ADLC"| DWG
+    DWG --> Out["Exact shape AI-DLC reads"]
+```
+
 ---
 
 ## How AI-GCE Runs Alongside AI-DLC — and What It Adds
@@ -180,11 +214,11 @@ With the register-don't-stop model clear, here is how AI-GCE fits its work into 
 | Renders its file-checkable rules as **deterministic AI-DLC sensors** rather than standalone platform hooks | No — sensors **report** a pass/fail result inline in AI-DLC's flow | AI-DLC runs sensors as part of its own stages; expressing the checks as sensors makes them native and keeps the feedback inline |
 | Keeps the **secrets / PII check as the one pre-write blocking hook** — *only when blocking is opted in and the platform supports it* | **Only this one, and only when opted in** — otherwise it too is advisory | A secret on disk is an irreversible exposure; a report after the write is too late. This is the sole reason to prevent rather than record |
 | Expresses non-file-level rules (session discipline, role isolation, sprint governance, phase gates) as **prose rules** | No — these are guidance the agent reads, not gates | They aren't single-file checks; they belong in AI-DLC's behavioural rule surface |
-| **Skips generating its own compliance log and process agents** | n/a | AI-DLC already has native audit shards and its own learning loop — duplicating them would be noise |
+| **Keeps its own compliance log, score, trend, dashboard, drift register and process agents** — and, where a check runs as an AI-DLC sensor, **reads that outcome and records the derived event** instead of re-running the check | No — recording an outcome stops nothing | AI-DLC's audit is an event stream scoped to one work item, with no score, no trend and no milestone process checks, so it replaces none of this. Only the *duplicate execution* is removed: re-running a check AI-DLC's sensor already ran would count the same finding twice |
 | **Verifies the sensor wiring actually landed** | No — it **reports** an unwired sensor as a finding | A sensor that no stage imports fires silently; AI-GCE flags that rather than letting it pass unnoticed |
 | Reports which **enforcement surface** is present (`hooks`, `sensors`, `both`, or `docs-only`) | n/a — this is a disclosure, not an action | So a consumer knows what is actually in force instead of assuming hooks exist |
 
-The sensors AI-GCE owns for AI-DLC cover architecture conformance, API contracts, module boundaries, data classification, domain context, domain purity, sensitive-data handling, auth presence, migration safety, and accessibility. **All of these are reporting sensors** — they record a result; they do not stop a write. (Test coverage is a sensor too, but it belongs to AI-TGE — see below.) Note also that AI-DLC's own approval gates can *pause a phase transition* until a gate-fired sensor passes — but that is AI-DLC's lifecycle gate acting, not AI-GCE stopping an individual write, and it is coarser than the one pre-write hook described above.
+The sensors AI-GCE owns for AI-DLC cover architecture conformance, API contracts, module boundaries, data classification, domain context, domain purity, sensitive-data handling, auth presence, injection patterns, migration safety, and accessibility. **None of them stops a write.** Most report a result inline as the file is written. Three — auth presence, injection patterns and migration safety — are bound to an AI-DLC approval gate instead, so when you have opted into blocking for them, a failure holds the *gate* shut rather than intercepting the write. (Test coverage is a sensor too, but it belongs to AI-TGE — see below.) Note also that AI-DLC's own approval gates can *pause a phase transition* until a gate-fired sensor passes — but that is AI-DLC's lifecycle gate acting, not AI-GCE stopping an individual write, and it is coarser than the one pre-write hook described above.
 
 **What AI-GCE adds that AI-DLC v2 does not provide:** AI-DLC builds the software and can run checks; it does not, on its own, **derive** a project-specific compliance layer from *your* architecture and steering, decide which checks must exist, track baseline-versus-new violations, or produce the certification-oriented evidence a governance lead needs. AI-GCE is the source of *which* rules apply and *why* — AI-DLC is the surface that runs them. AI-GCE also deliberately leaves the AI-DLC rules-and-knowledge surface (the `aidlc/` tree) **out of its drift detection**, because that surface is co-authored by AI-DWG, AI-DLC's learning loop, and the team — drift is measured against the *design baseline*, not the living rules the team and AI-DLC edit together.
 
@@ -234,7 +268,7 @@ The division of labour is clean: **AI-GCE = "does the code follow the rules?"** 
 | [`REFERENCE_MAP_DWG_INPUT_TO_OUTPUT.md`](REFERENCE_MAP_DWG_INPUT_TO_OUTPUT.md) | The complete file-by-file map of what AI-DWG reads and where every generated file lands |
 | [`HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) | How the AI-DWG generator engine converts design artifacts into a workspace |
 | [`HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) | The marker-file detection and handoff mechanism that connects the chain |
-| [`HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) | How AI-GCE derives its compliance layer from workspace steering |
+| [`HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) | How AI-GCE derives its compliance layer from workspace rules |
 | [`HOW_GCE_COMPLIANCE_AUDIT_WORKS.md`](HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) | How AI-GCE runs compliance audits and tracks violations |
 | [`HOW_TGE_TEST_GOVERNANCE_WORKS.md`](HOW_TGE_TEST_GOVERNANCE_WORKS.md) | How AI-TGE derives a strategy and observes coverage |
 | [`HOW_PROJECT_LAYER_COLLABORATION_WORKS.md`](HOW_PROJECT_LAYER_COLLABORATION_WORKS.md) | How AI-ADLC, AI-UXD, and AI-POLC converge into AI-DWG |

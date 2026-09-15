@@ -30,7 +30,15 @@ PROJECT LAYER (AI-ADLC (Architecture Design Life Cycle), AI-UXD (UX Design), AI-
         ▲ (status relayed back up to AI-PPM)
 ```
 
-**Hard boundary:** AI-FLO carries decisions — it does NOT make them. AI-PPM decides what gets built and in what order; the operator decides overrides; AI-FLO routes those decisions and records every hop. It is advisory in v1.0 — it produces routing artifacts for human action, never auto-starting package sessions.
+```mermaid
+flowchart TD
+    Portfolio["Portfolio layer<br/>AI-PPM dispatch authorizations"] --> FLO["AI-FLO: edge router<br/>CONFIGURE -> ROUTE -> MONITOR"]
+    FLO --> Notes["Detects topology, builds routing table,<br/>dispatches down, fans out/in,<br/>tracks position, relays roll-up,<br/>flags conflicts (flag-and-hold)"]
+    Notes --> Project["Project layer<br/>AI-ADLC, AI-UXD, AI-POLC -> AI-DWG -> AI-DLC"]
+    Project -.->|"status relayed back up"| Portfolio
+```
+
+**Hard boundary:** AI-FLO carries decisions — it does NOT make them. AI-PPM decides what gets built and in what order; the operator decides overrides; AI-FLO routes those decisions and records every hop. It is **advisory by default**: it produces routing artifacts for human action and starts nothing on its own initiative. The single exception is a hand-off you have explicitly elected in advance — see [Advisory by Default, Autonomous Only by Your Election](#advisory-by-default-autonomous-only-by-your-election).
 
 ---
 
@@ -127,6 +135,20 @@ Track position, relay roll-up, detect conflicts/stalls/health — continuously.
 
 Unlike lifecycle packages that complete and stop, AI-FLO is a **continuous engine**. Projects enter, move through hops, and exit over time — there is no "workflow complete" state.
 
+```mermaid
+flowchart TD
+    subgraph Configure["Phase 1: Configure, Stages 1-3"]
+        S1["1. Workspace Detection"] --> S2["2. Routing Table Build"] --> S3["3. Flow State Init"]
+    end
+    subgraph Route["Phase 2: Route, Stages 4-7"]
+        S4["4. Dispatch (Down)"] --> S5["5. Fan-Out / Fan-In"] --> S6["6. Handoff Execution"] --> S7["7. Exceptions & Overrides"]
+    end
+    subgraph Monitor["Phase 3: Monitor, Stages 8-10 (continuous)"]
+        S8["8. Position Tracking"] --> S9["9. Roll-Up Relay"] --> S10["10. Health, Conflicts & Alerts"]
+    end
+    Configure --> Route --> Monitor
+```
+
 ---
 
 ## Sequential Routing and Validation: Coordinating the Project Layer
@@ -140,6 +162,11 @@ When AI-PPM authorizes a project, AI-FLO dispatches to **AI-POLC** (the entry po
 ```
 AI-PPM dispatch ──► AI-POLC ──► AI-UXD ──► AI-ADLC ──► AI-DWG
                     (PBP)       (UXP)       (AP)        (workspace)
+```
+
+```mermaid
+flowchart LR
+    PPM["AI-PPM dispatch"] --> POLC["AI-POLC (PBP)"] --> UXD["AI-UXD (UXP)"] --> ADLC["AI-ADLC (AP)"] --> DWG["AI-DWG (workspace)"]
 ```
 
 Each step starts when its predecessor completes. AI-FLO routes the next handoff automatically via marker detection.
@@ -156,6 +183,14 @@ AI-ADLC (AP)  ── completed step ③ ──┘   (sanity check)
 
 For brownfield/partial scenarios (where a package was skipped via profile), AI-FLO warns, shows each predecessor's status, and requires explicit user approval to proceed with fewer than three. AI-FLO records presence validation in a readiness check.
 
+```mermaid
+flowchart LR
+    POLC["AI-POLC (PBP): completed, step 1"] --> DWG["AI-DWG"]
+    UXD["AI-UXD (UXP): completed, step 2"] --> DWG
+    ADLC["AI-ADLC (AP): completed, step 3"] --> DWG
+    DWG --> Check{"All present?<br/>(sanity check)"}
+```
+
 ---
 
 ## Flag-and-Hold: The Conflict Model
@@ -169,6 +204,14 @@ The protocol:
 3. **Hold** — pause routing for that project (critical conflicts only); never advance or retreat
 4. **Alert** — surface to the operator with resolution options
 5. **Resume** — the operator resolves; AI-FLO updates state and resumes routing
+
+```mermaid
+flowchart TD
+    Detect["1. Detect: compare up-signal vs down-signal<br/>timestamps for the same projectId + field"] --> Flag["2. Flag: produce a conflict alert<br/>with both signals + timestamps"]
+    Flag --> Hold["3. Hold: pause routing for that project<br/>(critical conflicts only)"]
+    Hold --> Alert["4. Alert: surface to the operator<br/>with resolution options"]
+    Alert --> Resume["5. Resume: operator resolves,<br/>AI-FLO updates state and resumes"]
+```
 
 A conflict on one project never blocks other projects.
 
@@ -187,11 +230,24 @@ The authority chain is simple: AI-FLO ships defaults → the operator configures
 
 ---
 
-## Advisory in v1.0
+## Advisory by Default, Autonomous Only by Your Election
 
-AI-FLO records routing decisions as artifacts for human action. When a project is ready for its next hop, AI-FLO produces a handoff instruction and surfaces it — it does **not** automatically start the next package's session. The human stays in the loop on every transition.
+AI-FLO records routing decisions as artifacts for human action. When a project is ready for its next hop, AI-FLO writes a hand-off record (`_FLO_/handoffs/HO-*.md`) and surfaces it. **By default it does not start the next package's session** — you do, and you stay in the loop on every transition. That default is called `handoffMode: manual`, and under it AI-FLO behaves exactly as it always has.
 
-This keeps AI-FLO predictable and auditable: every hop, override, toggle, conflict, and exception lands in the append-only routing log, and governance-relevant events (decisions and issues) also land in the governance spine. Routine hops stay in the log only, so the spine doesn't fill with noise.
+**You can elect the other mode.** The first lifecycle package you run asks once whether AI-FLO may execute the hand-off itself when a package finishes — `manual` (the default) or `autonomous`. Your answer is recorded as a decision in the project's governance spine, is never asked again, and `HND__ mode manual` takes it back at any package boundary. Under `autonomous`, AI-FLO starts the next package for you when — and only when — every one of these holds:
+
+- the finishing package's marker says `complete`, and its own **final gate was approved by you**;
+- the target package is installed and not toggled off;
+- no hold, no conflict, and **no open HARD drift** is outstanding;
+- the whole gate stack for that hop passed.
+
+**What the election never does**, because these are the boundaries that make it safe to offer at all:
+
+- It **never skips a gate inside a package.** Autonomy acts only in the gap *between* packages, after a package's own last gate is approved. Stage gates are governed by your gate policy, not by this.
+- It **never decides *when* a continuous package should re-run.** Executing a hop the system already computed is a different thing from evaluating a condition or a threshold; condition-watching is deliberately not the router's job.
+- It **never chains two packages into one session.** The next package always opens in a fresh session, announced on the first line, so context never silently accumulates across packages.
+
+This keeps AI-FLO predictable and auditable either way: every hop, override, toggle, conflict, and exception lands in the append-only routing log, and governance-relevant events (decisions and issues) also land in the governance spine. Routine hops stay in the log only, so the spine doesn't fill with noise. A hop AI-FLO executed under your election is recorded as such — it is never logged as though a person approved it in the moment.
 
 ---
 
@@ -225,11 +281,11 @@ AI-FLO *adds* coordination; it never becomes a dependency that breaks the chain 
 
 | Document | Location |
 |----------|----------|
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| Lifecycle of a Project Through the Chain | `knowledge_docs/LIFECYCLE_OF_A_PROJECT_THROUGH_THE_CHAIN.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
-| How POLC Product Ownership Works | `knowledge_docs/HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| Lifecycle of a Project Through the Chain | [`knowledge_docs/LIFECYCLE_OF_A_PROJECT_THROUGH_THE_CHAIN.md`](LIFECYCLE_OF_A_PROJECT_THROUGH_THE_CHAIN.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
+| How POLC Product Ownership Works | [`knowledge_docs/HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md`](HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-13 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

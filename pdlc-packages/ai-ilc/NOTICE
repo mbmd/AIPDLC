@@ -1,23 +1,19 @@
-AIFLC (AI Full Life Cycle)
-Copyright © 2026 Mohammad Maheri
+AIFLC (AI Full Life Cycle) - PDLC Family
+Copyright (c) 2026 Mohammad Maheri
 
-This product includes software developed by Mohammad Maheri.
+This product includes software developed by Mohammad Maheri
+(https://github.com/mbmd/AIFLC).
 
-ATTRIBUTION REQUIREMENT (per Apache License 2.0, Section 4(d)):
-Any distribution of this work or any derivative or product substantially
-based on it must reproduce the following attribution notice in a location
-reasonably visible to end users (e.g. README, documentation, About page,
-or application footer):
+Scope: this NOTICE and the accompanying LICENSE cover the PDLC family of
+AIFLC: AI-ILC, AI-PILC, AI-PPM, AI-FLO, AI-ADLC, AI-UXD, AI-POLC, AI-DWG,
+AI-GCE, AI-TGE, AI-DFE. AIFLC is licensed per family; other families are
+published separately under their own terms. AI-DLC (awslabs/aidlc-workflows)
+is not part of AIFLC and is licensed separately by its authors.
 
-    "Built on AIFLC by Mohammad Maheri —
-     https://www.linkedin.com/in/mohammad-maheri-8399565b"
+Redistributions of this work, or of Derivative Works of it, must include a
+readable copy of the attribution notices in this file, as required by
+Section 4(d) of the Apache License, Version 2.0 (see LICENSE).
 
-This notice must not be removed, obscured, or modified to imply endorsement.
-Where the medium supports hyperlinks, the notice must link to the canonical
-AIFLC source: https://github.com/mbmd/AIFLC
-
-CONTACT CHANGE NOTICE:
-If the above URL becomes unreachable, the attribution obligation remains.
-Current contact details and the canonical source can always be found at:
-    Repository: https://github.com/mbmd/AIFLC
-    Email: mohammad.maheri.work@gmail.com
+"AIFLC" is a trademark of Mohammad Maheri. The LICENSE grants no trademark
+rights (Section 6). Permitted uses of the name, and the optional
+"Built with AIFLC" line and badge, are described in TRADEMARK_POLICY.md.

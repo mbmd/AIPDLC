@@ -3,7 +3,7 @@
 
 ## Purpose
 
-When the **DDD Tactical** extension was active in AI-ADLC, this mapping enriches the following steering files with DDD-specific patterns, rules, and conventions.
+When the **DDD Tactical** extension was active in AI-ADLC, this mapping enriches the following rule files with DDD-specific patterns, rules, and conventions.
 
 **Trigger:** `adlc-state.md` → Enabled Extensions includes `ddd-tactical`
 
@@ -18,7 +18,7 @@ During THIS activity, ALSO adopt the mindset of a **Domain Modeller (DDD Special
 - Ensure Value Objects are IMMUTABLE in rules — this is the most commonly violated DDD principle in code
 - Domain Events are the ONLY cross-aggregate communication mechanism — never direct method calls between aggregates
 - Name DDD concepts with precision: Aggregate Root is the entry point, Repository per Aggregate Root only, Factory for complex creation
-- Enrichment is ADDITIVE — DDD rules layer onto existing steering files without replacing their base content
+- Enrichment is ADDITIVE — DDD rules layer onto existing rule files without replacing their base content
 
 ### Anti-Patterns for This Activity
 - Do NOT allow repositories per child entity — only Aggregate Root gets a repository

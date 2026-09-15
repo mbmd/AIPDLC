@@ -18,6 +18,17 @@
 | Want maximum quality and traceability | Full chain |
 | Want speed over completeness | Standalone at the package you need |
 
+```mermaid
+flowchart TD
+    Start["Choosing chain vs standalone"] --> Q1{"Starting from scratch,<br/>no existing artifacts?"}
+    Q1 -->|"yes"| Chain["Run the full chain:<br/>PILC -> POLC -> UXD -> ADLC -> DWG -> GCE"]
+    Q1 -->|"no"| Q2{"What do you already have?"}
+    Q2 -->|"requirements, no architecture"| ADLC["Enter at AI-ADLC standalone"]
+    Q2 -->|"architecture docs"| DWG["Enter at AI-DWG standalone"]
+    Q2 -->|"existing codebase, need governance"| GCE["Enter at AI-GCE standalone"]
+    Q2 -->|"an idea to evaluate"| ILC["Start at AI-ILC standalone"]
+```
+
 ---
 
 ## Full Chain: When and Why
@@ -100,9 +111,9 @@ You don't have to choose one or the other for all packages:
 
 | Document | Location |
 |----------|----------|
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -7,7 +7,7 @@
 **Author:** {Role}
 **Extension:** team-topologies (opt-in) · **Produced at:** Stage 5 (Container Design)
 
-> Produced only when the `team-topologies` extension is active. Models the teams, their types, and their interaction modes, and pairs with `team-context-registry.md` (the authoritative Team ↔ BC ↔ Service ownership map).
+> Produced only when the `team-topologies` extension is active (profile-gated for `multi-team`, opt-in for `single-team`). Models the teams, their types, and their interaction modes, and pairs with `context-registry.md` (formerly `team-context-registry.md`) — the authoritative Bounded-Context ↔ Team ↔ Service ownership map, minted for every project.
 
 ---
 
@@ -23,11 +23,25 @@
 
 ## 2. Interaction Modes
 
-| # | From Team | To Team | Mode | Sanctioned Coupling (contract) | End Condition |
-|---|-----------|---------|------|-------------------------------|---------------|
-| 1 | TEAM-{slug} | TEAM-{slug} | collaboration \| x-as-a-service \| facilitating | {contract ref — for x-as-a-service} | {time-box — for collaboration/facilitating} |
+| # | From Team | To Team | Mode | Sanctioned Coupling (contract) | Mode Owner | Expiry | Intended End State |
+|---|-----------|---------|------|-------------------------------|------------|--------|--------------------|
+| 1 | TEAM-{slug} | TEAM-{slug} | collaboration \| x-as-a-service \| facilitating | {contract ref — for x-as-a-service} | {named role — collaboration/facilitating only} | {YYYY-MM-DD — collaboration/facilitating only} | x-as-a-service \| facilitating \| merge |
 
-**Interaction rules:** every team-to-team dependency names exactly one mode (TT-03); collaboration is time-boxed (TT-03); enabling engagements are temporary (TT-07); X-as-a-Service points at a published contract (TT-10).
+**Interaction rules:** every team-to-team dependency names exactly one mode (TT-03); enabling engagements are temporary (TT-07); X-as-a-Service points at a published contract (TT-10).
+
+**A `collaboration` or `facilitating` mode is a waiver, and carries all three of Mode Owner, Expiry and Intended End State (TT-03).** A mode missing any of the three is **invalid**, not merely undocumented — exactly as a drift waiver missing its owner or its expiry is rejected rather than accepted with a note. Recorded without them, a collaboration reads as designed, and reading as designed while being unbounded is the precise failure this rule exists to catch.
+
+- **Mode Owner** is a **named role, never "both teams"** — that is how a mode with two owners becomes one with none.
+- **Expiry** is a **date**, not a sprint count and not "end of the quarter", because a date is what a check can compare.
+- **Intended End State** is which of the three TT-03 outcomes this is heading for: publish a contract (**x-as-a-service**), reclassify and set an enabling engagement (**facilitating**), or move the boundary (**merge** — an inverse-Conway finding with an ADR).
+
+`x-as-a-service` takes **none** of the three: it points at a published contract and is meant to be permanent. A permanent collaboration is the thing being prevented; a permanent service relationship is the goal.
+
+> **Reaching the expiry is not a failure.** A collaboration that reaches its date means the teams learned what they needed and now owe a decision. **"Extend it again" is not one of the three outcomes** without a new owner and a stated reason — a lapsed mode is detected by AI-GCE's `GOV-TT-010` and routed as ordinary `architecture` drift, dispositioned `amend` like anything else. Pushing the date out without a decision makes the check silent again while looking maintained.
+
+---
+
+> **`facilitating` modes pair with the Enabling Engagement Register.** Where a mode is `facilitating`, the engagement's capability, exit condition, review date, owner and status are recorded in **`enabling-engagements.md`** (`templates/enabling-engagements.md`), produced only when an `enabling` team exists. It is a separate artifact deliberately — this map is the topology picture; the register is the live list of engagements with dates a check can compare. Do not restate its rows here.
 
 ---
 

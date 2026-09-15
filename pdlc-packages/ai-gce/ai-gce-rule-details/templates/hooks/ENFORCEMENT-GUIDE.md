@@ -47,7 +47,7 @@ Hooks fire automatically on IDE events. They warn when compliance rules are viol
 > - `SDC__` — Session discipline: spec-before-code, never-vibe-code (was `session-discipline.json`)
 > - `CAA__` — Full compliance audit (was `periodic-audit.json`)
 > - `PRC__` — Pre-PR quality checklist (was `pre-pr-checklist.json`)
-> - `SQC__` — Steering file quality review (was `steering-quality-check.json`)
+> - `SQC__` — Rule file quality review (was `steering-quality-check.json`)
 >
 > **Why `session-discipline` is an agent and not a Tier 1 hook.** It fired on **every prompt** — the noisiest event surface available — and this guide's own removal guidance used to list it first. The checks are unchanged in `SDC__`; what a hook gave and an agent does not is **interception**, so a violating prompt now proceeds and is reviewed afterwards. A team that wants that timing back can enable an opt-in `promptSubmit` hook shipping disabled, the same pattern `package-activation-guard` uses.
 

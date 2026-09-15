@@ -27,6 +27,19 @@ The two engines are coupled through a **bilateral contract** (`data-refresh-sign
 
 Crucially, the `signals/` folder is a narrow, explicit **write exception**: AI-FLO may write signal files there and only there. Signals are **messages, never data products** — they never appear in the registry and are never served to a consumer. AI-DFE remains the sole writer of all actual data, preserving its single-writer integrity.
 
+```mermaid
+sequenceDiagram
+    participant FLO as AI-FLO
+    participant Signals as signals/ folder
+    participant DFE as AI-DFE
+
+    FLO->>Signals: 1. Emits flo-refresh-{epoch-ms}.signal.md<br/>(fire-and-forget)
+    Note over FLO: FLO moves on, never waits
+    DFE->>Signals: 3. On next pass, scans FIFO (oldest first)
+    DFE->>DFE: Scoped gather, shape, distribute<br/>for the named package
+    DFE->>Signals: 4. Archives to signals/processed/<br/>(kept ~30 days)
+```
+
 ---
 
 ## How Often FLO Emits — the Granularity Setting
@@ -46,6 +59,13 @@ Each signal still triggers only a **scoped** refresh of the one advancing packag
 ## Instant vs Next-Pass
 
 By default, DFE processes pending signals on its **next activation** — a small delay. A workspace that wants **same-session, near-real-time** refresh can have a `PostFileCreate` hook installed that fires when a signal file appears and prompts DFE to process it immediately. That hook is generated into the consumer's workspace by the AI-Driven Governance & Compliance Engine (AI-GCE) only when both AI-FLO and AI-DFE are present; it is a latency optimization, and the file-based model works fully without it.
+
+```mermaid
+flowchart TD
+    Signal["Signal file appears"] --> Hook{"PostFileCreate hook installed?<br/>AI-GCE generates it when both<br/>FLO and DFE are present"}
+    Hook -->|"yes"| Instant["Instant: hook fires,<br/>DFE processes immediately"]
+    Hook -->|"no"| NextPass["Next-pass: DFE processes on<br/>its next normal activation"]
+```
 
 ---
 
@@ -77,10 +97,10 @@ A confirmed signal takes priority over the timestamp check, and the normal times
 
 | Document | Location |
 |----------|----------|
-| How DFE Data Fabric Works | `knowledge_docs/HOW_DFE_DATA_FABRIC_WORKS.md` |
-| How to Run the Data Fabric | `knowledge_docs/HOW_TO_RUN_THE_DATA_FABRIC.md` |
-| How Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| How to Use the Dashboard | `knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md` |
-| How the Communication Fabric Works | `knowledge_docs/HOW_COMMUNICATION_FABRIC_WORKS.md` |
+| How DFE Data Fabric Works | [`knowledge_docs/HOW_DFE_DATA_FABRIC_WORKS.md`](HOW_DFE_DATA_FABRIC_WORKS.md) |
+| How to Run the Data Fabric | [`knowledge_docs/HOW_TO_RUN_THE_DATA_FABRIC.md`](HOW_TO_RUN_THE_DATA_FABRIC.md) |
+| How Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| How to Use the Dashboard | [`knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md`](HOW_TO_USE_THE_DASHBOARD.md) |
+| How the Communication Fabric Works | [`knowledge_docs/HOW_COMMUNICATION_FABRIC_WORKS.md`](HOW_COMMUNICATION_FABRIC_WORKS.md) |
 
 *Knowledge Document | Created: 2026-09-05 | Updated: 2026-09-05 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

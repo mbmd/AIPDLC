@@ -99,7 +99,7 @@ Every package that emits a dashboard follows the same rule:
       → CREATE dashboards/ + DASHBOARDS.md marker + this package's dashboard file.
       → Self-contained standalone.
 4. Refresh = overwrite own `ownership: generated` file only.
-   Human-authored notes within `<!-- custom -->` markers are preserved (/ DWG Rule 6).
+   Human-authored notes within `<!-- custom -->` markers are preserved (DWG Rule 6).
 ```
 
 ---
@@ -139,7 +139,7 @@ Every dashboard carries:
 ---
 generatedBy: AI-TGE
 generatedVersion: 1.0.0
-source:.tge/coverage-report.md,.tge/debt-scorecard.md
+source: .governance/test/coverage-report.md, .governance/test/debt-scorecard.md
 generatedOn: {date}
 ownership: generated
 projectId: {Project ID}

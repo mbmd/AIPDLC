@@ -85,7 +85,7 @@ Pattern: `{3-LETTER-UPPERCASE}__` (three capital letters + double underscore)
 - Letters must form a recognizable abbreviation of the agent's purpose
 - Double underscore suffix is non-negotiable (consistent with the `IQA__` precedent)
 - Must be unique across the entire workspace (no collisions)
-- Registered in workspace-rules steering file for the AI to recognize
+- Registered in workspace-rules rule file for the AI to recognize
 
 **Generated shortcuts (destination workspaces — AI-GCE output):**
 - `SDC__` — Session Discipline Check
@@ -145,7 +145,7 @@ type: {infrastructure | process | audit}
 {Include: file paths where output lands}
 
 ## Related
-{Cross-references to other agents, hooks, or steering files}
+{Cross-references to other agents, hooks, or rule files}
 ```
 
 **Validation rule:** Any agent missing a required section fails the V7 structural check in `common/validation-rules.md`.
@@ -159,8 +159,8 @@ Each package owns agents for **its own domain only**. Every package ships its ow
 ### Distributed Agent Model
 
 **Principle:** When a user installs and runs any AI-* family package, that package:
-1. Installs its own agents into `.kiro/agents/`
-2. Appends its own shortcut block to `.kiro/steering/workspace-rules.md` (using `<!-- BEGIN/END -->` markers scoped by package name)
+1. Installs its own agents into `.governance/agents/`
+2. Appends its own shortcut block to `rules/workspace-rules.md` (using `<!-- BEGIN/END -->` markers scoped by package name)
 3. Registers its agents in `.governance/AGENT_REGISTRY.md` (creates the file if it doesn't exist; appends if it does)
 4. Updates `.governance/AGENT-GUIDE.md` with its own section (creates if doesn't exist; appends its section if it does)
 
@@ -174,25 +174,34 @@ Each package owns agents for **its own domain only**. Every package ships its ow
 | **AI-PILC** | `initiation-quality-agent` | `IQA__` | Process | PIP completeness, gate compliance, stakeholder coverage |
 | **AI-ADLC** | `architecture-decision-agent` | `ADA__` | Process | ADR quality, decision traceability, pattern compliance |
 | **AI-UXD** | `ux-consistency-agent` | `UXC__` | Audit | Design system adherence, traceability, accessibility spec match |
+| **AI-UXD** | `figma-sync-agent` (UXD-AG-02) | `UXC__ sync-figma` | Process | Reconciles a Figma export dropped in `integrations/figma/in/` against the design system |
 | **AI-POLC** | `backlog-health-agent` | `BLH__` | Process | Backlog structure, prioritization coherence, DoR/DoD, traceability, handoff readiness |
-| **AI-DWG** | `workspace-integrity-agent` | `WIA__` | Audit | Steering file completeness, workspace structure, config consistency |
-| **AI-GCE** | `compliance-audit-agent` | Manual / scheduled | Audit | Full codebase compliance scoring |
-| **AI-GCE** | `project-init-agent` | First-time only | Infrastructure | Project scaffolding (5 questions → workspace) |
-| **AI-GCE** | `session-discipline-agent` | `SDC__` | Process | Spec-before-code, session methodology |
-| **AI-GCE** | `sprint-governance-agent` | `SGV__` | Process | Sprint plan, goals, retro actions |
-| **AI-GCE** | `code-review-agent` | `CRV__` | Audit | Reviewer separation, trust spectrum |
-| **AI-GCE** | `steering-quality-agent` | `SQC__` | Audit | Steering file meta-governance |
-| **AI-GCE** | `change-management-agent` | `CMG__` | Process | Release governance, rollback criteria |
-| **AI-GCE** | `dod-gate-agent` | `DOD__` | Process | Definition of Done validation |
-| **AI-GCE** | `pre-pr-checklist-agent` | `PRC__` | Process | PR readiness — governance, tests, naming, API contracts, segregation, DoD |
+| **AI-DWG** | `workspace-integrity-agent` | `WIA__` | Audit | Rule file completeness, workspace structure, config consistency |
+| **AI-GCE** | `compliance-audit-agent` (GCE-AG-01) | `CAA__` / scheduled | Audit | Full codebase compliance scoring |
+| **AI-GCE** | `project-init-agent` (GCE-AG-02) | First-time only | Infrastructure | Project scaffolding (5 questions → workspace) |
+| **AI-GCE** | `session-discipline-agent` (GCE-AG-03) | `SDC__` | Process | Spec-before-code, session methodology |
+| **AI-GCE** | `sprint-governance-agent` (GCE-AG-04) | `SGV__` | Process | Sprint plan, goals, retro actions |
+| **AI-GCE** | `code-review-agent` (GCE-AG-05) | `CRV__` | Audit | Reviewer separation, trust spectrum |
+| **AI-GCE** | `steering-quality-agent` (GCE-AG-06) | `SQC__` | Audit | Rule file meta-governance |
+| **AI-GCE** | `change-management-agent` (GCE-AG-07) | `CMG__` | Process | Release governance, rollback criteria |
+| **AI-GCE** | `dod-gate-agent` (GCE-AG-08) | `DOD__` | Process | Definition of Done validation |
+| **AI-GCE** | `pre-pr-checklist-agent` (GCE-AG-09) | `PRC__` | Process | PR readiness — governance, tests, naming, API contracts, segregation, DoD |
+| **AI-GCE** | `drift-detect-agent` (GCE-AG-10) | `DFT__` | Audit | Drift detection across governed elements — baseline vs current |
+| **AI-GCE** | `ai-governance-agent` (GCE-AG-11) — **AI-LENS only** | `AIG__` | Audit | AI-feature governance: EU AI Act obligations, responsible-AI, operational governance |
+| **AI-GCE** | `automation-governance-agent` (GCE-AG-12) — **Automation-LENS only** | `ATG__` | Audit | Automation governance: audit-trail, kill-switch/loop-guard, segregation of duties |
+| **AI-GCE** | `session-end-compliance-agent` (GCE-AG-13) | `SEC__` (manual or hook-triggered) | Audit | Consolidated session-end sweep: module boundaries, domain purity, coverage, naming |
 | **AI-TGE** | `test-governance-agent` | `TGV__` | Audit | Test strategy, coverage, quality metrics |
 | **AI-TGE** | `coverage-review-agent` | `CVR__` | Audit | Test coverage analysis |
+| **AI-TGE** | `ai-quality-agent` (TGE-AG-03) — **AI-LENS only** | `AIQ__` | Audit | AI feature quality + drift evaluation using couriered `.ai-lens/manifest.json` |
+| **AI-TGE** | `automation-quality-agent` (TGE-AG-04) — **Automation-LENS only** | `ATQ__` | Audit | Automated-feature quality + loop/idempotency verification using couriered `.automation-lens/manifest.json` |
 | **AI-FLO** | `flow-integrity-agent` | `FIA__` | Audit | Routing/flow integrity, fan-in readiness, conflict detection |
 | **AI-PPM** | `portfolio-governance-agent` | `PGA__` | Audit | Portfolio currency, completeness, decision quality, health monitoring |
 
 > **Family upgrade agents (`UPG__`)** — every published family ships a family-level **Migration** agent (`family-upgrade-agent.md`, type: Migration, trigger `UPG__`). It is family-scoped (not package-scoped): one agent per family, installed create-if-absent by whichever package installs first. It retrofits new output features (clickable reference links, visual pairing, future migrations) into an existing `{family}-ws/` workspace — detect-by-inspection, report-and-confirm per package, idempotent. `UPG__` is reserved as a **family-level trigger** across all families: `BALC-UPG-01`, `PDLC-UPG-01`, `SFLC-UPG-01`, etc. It does NOT conflict with per-package `XXX__` shortcuts because `UPG__` is a family umbrella (not a package domain). Register `UPG__` in each family's `TRIGGER_KEYS_REFERENCE.md`; never allocate `UPG__` to a package-domain agent.
 
 > **Coverage note (2026-06-15c):** All 10 packages now ship their own validation agent. AI-POLC's `backlog-health-agent` (`BLH__`, POLC-AG-01) was the last to ship. Every package is registered with `{PKG}-AG-NN` IDs.
+>
+> **Backfill note (2026-09-12):** the rows above previously stopped at AI-GCE's first 9 agents and AI-TGE's first 2 — `drift-detect-agent` (GCE-AG-10), the two lens-facet agents on each of GCE/TGE (GCE-AG-11/12, TGE-AG-03/04), `session-end-compliance-agent` (GCE-AG-13), and AI-UXD's `figma-sync-agent` (UXD-AG-02) had all already been built, IDed in their own package's registry template or core file, and shipped — this table simply had not been updated to match. No new agent was created by this fix; every ID above already existed as self-documented ground truth in its owning package.
 
 > **Build-tooling agents are out of scope for this contract.** The package-development environment maintains its own internal governance agents (perishable capture, structural checks, hook/agent reviews) under separately reserved triggers. These are **never** installed into, generated for, or referenced by destination workspaces, and are not part of the AI-* family's shipped agent set.
 
@@ -220,32 +229,32 @@ Each package owns agents for **its own domain only**. Every package ships its ow
 
 ```
 After running AI-PILC:
-  .kiro/agents/initiation-quality-agent.md
-  .kiro/steering/workspace-rules.md  ← appends <!-- BEGIN AI-PILC AGENT SHORTCUTS --> block
+  .governance/agents/initiation-quality-agent.md
+  rules/workspace-rules.md  ← appends <!-- BEGIN AI-PILC AGENT SHORTCUTS --> block
   .governance/AGENT_REGISTRY.md      ← creates or appends AI-PILC entries
   .governance/AGENT-GUIDE.md         ← creates or appends AI-PILC section
 
 After running AI-ADLC:
-  .kiro/agents/architecture-decision-agent.md
-  .kiro/steering/workspace-rules.md  ← appends <!-- BEGIN AI-ADLC AGENT SHORTCUTS --> block
+  .governance/agents/architecture-decision-agent.md
+  rules/workspace-rules.md  ← appends <!-- BEGIN AI-ADLC AGENT SHORTCUTS --> block
   .governance/AGENT_REGISTRY.md      ← appends AI-ADLC entries
   .governance/AGENT-GUIDE.md         ← appends AI-ADLC section
 
 After running AI-DWG:
-  .kiro/agents/workspace-integrity-agent.md
-  .kiro/steering/workspace-rules.md  ← appends <!-- BEGIN AI-DWG AGENT SHORTCUTS --> block
+  .governance/agents/workspace-integrity-agent.md
+  rules/workspace-rules.md  ← appends <!-- BEGIN AI-DWG AGENT SHORTCUTS --> block
   .governance/AGENT_REGISTRY.md      ← appends AI-DWG entries
   .governance/AGENT-GUIDE.md         ← appends AI-DWG section
 
 After running AI-GCE:
-  .kiro/agents/{9 agents}
-  .kiro/steering/workspace-rules.md  ← appends <!-- BEGIN AI-GCE AGENT SHORTCUTS --> block
+  .governance/agents/{11 always-shipped agents; +2 more (AIG__/ATG__) when their lens is ON}
+  rules/workspace-rules.md  ← appends <!-- BEGIN AI-GCE AGENT SHORTCUTS --> block
   .governance/AGENT_REGISTRY.md      ← appends AI-GCE entries
   .governance/AGENT-GUIDE.md         ← appends AI-GCE section (largest)
 
 After running AI-TGE:
-  .kiro/agents/{2 agents}
-  .kiro/steering/workspace-rules.md  ← appends <!-- BEGIN AI-TGE AGENT SHORTCUTS --> block
+  .governance/agents/{2 always-shipped agents; +2 more (AIQ__/ATQ__) when their lens is ON}
+  rules/workspace-rules.md  ← appends <!-- BEGIN AI-TGE AGENT SHORTCUTS --> block
   .governance/AGENT_REGISTRY.md      ← appends AI-TGE entries
   .governance/AGENT-GUIDE.md         ← appends AI-TGE section
 ```
@@ -273,9 +282,9 @@ Agents follow the same three-tier progressive model as hooks:
 ### Creation
 1. Package author creates the agent template in `templates/agents/`
 2. Generator logic in `agents-from-steering.md` populates it with project-specific content
-3. Generated agent is installed into `.kiro/agents/` in the destination workspace
+3. Generated agent is installed into `.governance/agents/` in the destination workspace
 4. Agent is registered in `.governance/AGENT_REGISTRY.md`
-5. Shortcut is registered in workspace-rules steering file
+5. Shortcut is registered in workspace-rules rule file
 
 ### Versioning
 - Agent version follows its parent package version (AI-GCE v1.0.0 → agents are v1.0.0)
@@ -349,14 +358,16 @@ The packages can be installed in any order. The shared files (AGENT_REGISTRY, AG
 | AI-ADLC | `ADLC-AG-` | `ADLC-AG-01` |
 | AI-DWG | `DWG-AG-` | `DWG-AG-01` |
 | AI-POLC | `POLC-AG-` | `POLC-AG-01` |
-| AI-GCE | `GCE-AG-` | `GCE-AG-01` through `GCE-AG-09` |
-| AI-TGE | `TGE-AG-` | `TGE-AG-01`, `TGE-AG-02` |
+| AI-GCE | `GCE-AG-` | `GCE-AG-01` through `GCE-AG-13` |
+| AI-TGE | `TGE-AG-` | `TGE-AG-01` through `TGE-AG-04` |
 | AI-FLO | `FLO-AG-` | `FLO-AG-01` |
 | AI-PPM | `PPM-AG-` | `PPM-AG-01` |
-| AI-UXD | `UXD-AG-` | `UXD-AG-01` |
+| AI-UXD | `UXD-AG-` | `UXD-AG-01`, `UXD-AG-02` |
 | Custom (team) | `CUST-AG-` | `CUST-AG-01+` |
 
 **Why this works:** Each package owns its own counter — no range ceiling, no cross-file coordination, no collision risk. The prefix makes ownership immediately visible in the registry.
+
+> **2026-09-12 backfill (`ICG__ family:pdlc` Scan #14):** the example column above was stale — AI-GCE had already grown to `GCE-AG-13` (drift-detect, the two lens-facet agents, and the session-end sweep, all already IDed in `ai-gce-rule-details/templates/agents/agent-registry.md`), AI-TGE to `TGE-AG-04` (the two conditional lens agents, already IDed in `ai-tge-rules/core-engine.md`), and AI-UXD to `UXD-AG-02` (`figma-sync-agent`, already IDed in `ai-uxd-rule-details/assemble/agent-installation.md`) — none of these were new agents, only the contract's example column had not been updated to match what the packages already shipped and self-documented.
 
 ---
 

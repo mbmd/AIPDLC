@@ -24,7 +24,7 @@ inclusion: always
 | Role | Responsibilities | MUST NOT |
 |------|-----------------|----------|
 | Architect | Define architecture, approve ADRs, review boundary changes | Write feature code without ADR for decisions |
-| Developer | Implement per steering rules, write tests | Make arch decisions without ADR, violate boundaries |
+| Developer | Implement per rules, write tests | Make arch decisions without ADR, violate boundaries |
 | QA | Define test scenarios, verify acceptance criteria | Skip security tests, approve without verification |
 | Security | Review auth/authz changes, validate security rules | Block non-security PRs, override architect |
 | PM | Define requirements, prioritize, accept deliverables | Dictate technical approach |
@@ -37,7 +37,7 @@ inclusion: always
 
 | AI MUST | AI MUST NOT |
 |---------|------------|
-| Follow ALL steering files | Invent patterns outside steering |
+| Follow ALL rule files | Invent patterns outside steering |
 | Ask when unclear | Assume when rules conflict |
 | Match coding-standards.md | Use patterns from other projects |
 | Respect module boundaries | Create cross-module deps without flagging |
@@ -55,7 +55,7 @@ inclusion: always
 | Architecture decisions | Architect |
 | Code changes | Peer + CODEOWNER |
 | Security-sensitive changes | Security role |
-| Steering file changes | Architect / Tech Lead |
+| Rule file changes | Architect / Tech Lead |
 | DoD exceptions | Tech Lead (documented) |
 | Scope changes | PM + Architect |
 

@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Security & Compliance Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate security-related steering files
+> **Purpose:** Used by the project-init-agent to generate security-related rule files
 > in the target project's `rules/` folder. These templates encode authentication,
 > authorization, data protection, and audit trail standards derived from `security-rules.md`.
 

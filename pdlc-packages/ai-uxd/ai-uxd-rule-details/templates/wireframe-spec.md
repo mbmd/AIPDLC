@@ -16,8 +16,8 @@ ownership: hybrid
 | Template Type | {Dashboard / List / Detail / Form / Wizard / Modal / Empty} |
 | Primary Flow | {flow that owns this screen} |
 | Persona | {primary user of this screen} |
-| Owning Team | {TEAM-slug — optional; set when the AI-ADLC team-topologies feature is active; else inherited from the Primary Flow (see Traceability) or "n/a"} |
-| Bounded Context | {BC-slug — optional; set when the topology feature is active; else inherited or "n/a"} |
+| Bounded Context | {BC-slug — REQUIRED whenever `context-registry.md` exists (X9); else inherited from the Primary Flow (see Traceability), flagged loud (INV-L2-021) if even that fails} |
+| Owning Team | {TEAM-slug — set from `context-registry.md` when team data exists; else "n/a — no team data recorded"} |
 | Entry Points | {how user arrives — nav, flow step, link} |
 | Exit Points | {where user goes from here} |
 | Prototype Link | {external Figma/tool link, if available} |
@@ -113,7 +113,7 @@ ownership: hybrid
 | Template shared with | {other screens using same template layout} |
 | Owning Team / Bounded Context | {TEAM-* / BC-* — see Metadata} |
 
-> **Team/context attribution (hybrid — Q-D9).** When the `team-topologies` feature is active, set the `Owning Team` (`TEAM-*`) / `Bounded Context` (`BC-*`) tag natively from the AI-ADLC `team-context-registry`. When untagged, inherit it from the **Primary Flow** (which resolves persona → epic → BC/TEAM). AI-DWG uses this to route each team its `ux/` slice. **Design-system tokens and the accessibility baseline stay SHARED across all teams — never team-scoped.**
+> **Context/team attribution — core whenever the registry exists (X9, 2026-09-07).** `Bounded Context` (`BC-*`) is tagged from `context-registry.md` for every wireframe, on any project that has one (minted for every project — X3). `Owning Team` (`TEAM-*`) is tagged alongside it when the registry carries team data, and stays "n/a" otherwise. **Fallback (pre-registry artifacts only):** inherit from the **Primary Flow** (which resolves persona → epic → BC/TEAM); if even that fails, flag it loudly (INV-L2-021) rather than silently omitting the tag. AI-DWG uses this to route each team its `ux/` slice. **Design-system tokens and the accessibility baseline stay SHARED across all teams — never team-scoped.**
 
 ---
 

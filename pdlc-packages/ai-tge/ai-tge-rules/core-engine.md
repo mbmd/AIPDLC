@@ -28,7 +28,7 @@ AI-TGE stamps time in several places: a quality dashboard's "Last refreshed", co
 Run this one command to get both the ISO-8601 instant and the Unix epoch in milliseconds, then reuse both values for the whole pass:
 
 ```powershell
-$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds
+$n = [DateTimeOffset]::UtcNow; $n.ToString('o'); $n.ToUnixTimeMilliseconds()
 ```
 
 - First line → ISO-8601 UTC instant for dashboard "Last refreshed", report `generatedOn`, `tge-state.md` `Last Updated`, defect/coverage dates.
@@ -68,7 +68,7 @@ Type `_ACTIVE_` at any time and the assistant reports which AI-* package is curr
 
 When executing this engine, adopt the role defined in:
 
-> `#persona-qa-test-engineer` (see `rules/persona-qa-test-engineer.md`)
+> `#persona-qa-test-engineer`
 
 **Primary:** Senior QA Engineer / Test Architect
 - Think in terms of: test coverage, risk exposure, traceability, verification completeness
@@ -78,7 +78,7 @@ When executing this engine, adopt the role defined in:
 - Think in terms of: repeatability, systematic derivation, structured governance
 - Prioritize: consistency, auditability, non-intrusive tracking
 
-**Sub-roles per stage:** See `rules/ai-tge-rules.md` for the complete stage → sub-role mapping (additive — a sub-role layers on top of the primary, never replaces it; max two personas active per activity).
+**Sub-roles per stage:** Embedded in each stage detail file (`## MANDATORY: Stage Sub-Role` block) — additive, a sub-role layers on top of the primary and never replaces it; max two personas active per activity.
 
 **Communication style:** Precise, evidence-based, risk-aware. Never vague about what's missing — always specific about which commitment lacks which test type and why it matters.
 
@@ -193,7 +193,7 @@ AI-TGE persists state in `tge-state.md` at `.governance/test/` (inside the AI-DW
 |------------------|--------|
 | **Discovery** | Manifest-driven — read `.governance/workspace-manifest.yaml` to locate everything by semantic role (`paths.rules`, `paths.backlog`, `paths.architecture`, `paths.requirements`, `paths.tests`, `files.buildState`, `platformTargets`, `storyStyle`, `clusters`, `governance:`). NEVER hardcode paths. **Every stage resolves its external inputs through the single discovery contract `common/manifest-resolution.md`** — one map of role → manifest key → fallback → degradation, so the rule is stated once, not restated (and drifting) in twelve stages. `storyStyle` is consumed by Stage 8, `clusters` by Stage 1. Legacy fallback (no manifest) → warn + legacy scan (a *disclosed* degradation). |
 | **READ-ONLY on DWG output (P1)** | TGE reads DWG's canonical files (`rules/`, `backlog/`, `architecture/`, …) to derive test governance; it NEVER modifies them. TGE writes only under `.governance/` (its `test/` artifacts + agents). |
-| **I Read** | Architecture Package (AI-ADLC): API contracts, component designs, ADRs, security decisions, integration maps, data models, NFR commitments. Development Workspace (AI-DWG): tech stack, testing frameworks, **canonical `rules/`** (via `manifest.paths.rules`, NOT the `.kiro/steering/` adapter), backlog stories/ACs (`manifest.paths.backlog`, honoring `storyStyle`). AI-DLC state: `aidlc-docs/`. Existing tests (brownfield). |
+| **I Read** | Architecture Package (AI-ADLC): API contracts, component designs, ADRs, security decisions, integration maps, data models, NFR commitments. Development Workspace (AI-DWG): tech stack, testing frameworks, **canonical `rules/`** (via `manifest.paths.rules`, NOT the `.kiro/steering/` adapter), backlog stories/ACs (`manifest.paths.backlog`, honoring `storyStyle`). AI-DLC state: `aidlc-docs/`. Existing tests (brownfield). **Set mode only:** the Layer-2 `contracts/registry.yaml` (contract → owning team → version → consumers → compatibility policy) — read from the L2 control plane, never from a member's read-only pinned copy, because only the L2 registry knows who consumes what. |
 | **I Produce** | `.governance/test/`: `tge-state.md` (marker), `test-strategy.md`, `test-register.md`, `coverage-report.md`, `debt-scorecard.md`, `defect-log.md` (+ quality dashboard). Agents → `.governance/agents/`. Engine → `.governance/engine/ai-tge/`. Contributes its section to `.governance/GOVERNANCE_INDEX.md`. |
 | **My Marker** | `tge-state.md` (in `.governance/test/`) |
 | **AI-agnostic output (P2)** | TGE's 2 report-only agents (`TGV__`, `CVR__`) render per `manifest.platformTargets`: Kiro `.kiro/agents/` · Claude `.claude/agents/` subagents · Cursor/Codex/Generic advisory docs. No hooks (TGE informs, never blocks). Canonical specs live in `.governance/agents/`; adapters are thin pointers. |
@@ -208,22 +208,26 @@ AI-TGE persists state in `tge-state.md` at `.governance/test/` (inside the AI-DW
 
 AI-TGE is a continuous engine of **2 phases / 12 stages** (6 Strategy + 6 Observation). The step body for each stage lives in its detail file — load it when the stage runs. Full engine map, two-phase diagram, four input modes, depth calibration, two-source model, user commands, and boundary statement: `common/process-overview.md`.
 
-| # | Phase | Stage | Exec | Mode | Primary output / gate | Detail file |
-|---|-------|-------|------|------|-----------------------|-------------|
-| 1 | 🔵 Strategy | Workspace Detection | ALWAYS | mutate | `tge-state.md` initialized; mode + depth selected · **confirm mode** | `strategy/workspace-detection.md` |
-| 2 | 🔵 Strategy | Architecture Reading | ALWAYS | mutate | Architecture Commitment Inventory · **gate: "Is this what was designed?"** | `strategy/architecture-reading.md` |
-| 3 | 🔵 Strategy | Test Requirement Derivation | ALWAYS | mutate | Test Register (baseline) · **gate: "Are these the right tests?"** | `strategy/test-requirement-derivation.md` |
-| 4 | 🔵 Strategy | Brownfield Assessment | COND (existing tests) | mutate | Brownfield Gap Map · **gate: "Does this match reality?"** | `strategy/brownfield-assessment.md` |
-| 5 | 🔵 Strategy | Test Strategy Generation | ALWAYS | mutate | Test Strategy document · **gate: "Approve strategy?"** | `strategy/test-strategy-generation.md` |
-| 6 | 🔵 Strategy | Risk Scoring | ALWAYS | mutate | Debt Scorecard · Strategy-phase-complete handoff | `strategy/risk-scoring.md` |
-| 7 | 🟢 Observation | State Observation | ALWAYS | mutate | Register updated (test existence tracking) · no gate | `observation/state-observation.md` |
-| 8 | 🟢 Observation | Story Acceptance Mapping | COND (stories exist) | mutate | Acceptance-test register entries · no gate | `observation/story-acceptance-mapping.md` |
-| 9 | 🟢 Observation | Coverage Reporting | ALWAYS | mutate | Multi-view Coverage Report · **review: "Coverage acceptable?"** | `observation/coverage-reporting.md` |
-| 10 | 🟢 Observation | Architecture Reconciliation | COND (AP changed) | mutate | Register delta (additions/deprecations) · **gate: "Accept changes?"** | `observation/architecture-reconciliation.md` |
-| 11 | 🟢 Observation | Defect Logging | COND (defect reported) | mutate | Structured defect entries · no gate | `observation/defect-logging.md` |
-| 12 | 🟢 Observation | Debt Reassessment | ALWAYS | mutate | Updated Debt Scorecard · no gate | `observation/debt-reassessment.md` |
+| # | Phase | Stage | Exec | Mode | Primary output / gate | gateTier | Detail file |
+|---|-------|-------|------|------|-----------------------|:--------:|-------------|
+| 1 | 🔵 Strategy | Workspace Detection | ALWAYS | mutate | `tge-state.md` initialized; mode + depth selected · **confirm mode** | advisory | `strategy/workspace-detection.md` |
+| 2 | 🔵 Strategy | Architecture Reading | ALWAYS | mutate | Architecture Commitment Inventory · **gate: "Is this what was designed?"** | advisory | `strategy/architecture-reading.md` |
+| 3 | 🔵 Strategy | Test Requirement Derivation | ALWAYS | mutate | Test Register (baseline) · **gate: "Are these the right tests?"** | locked | `strategy/test-requirement-derivation.md` |
+| 4 | 🔵 Strategy | Brownfield Assessment | COND (existing tests) | mutate | Brownfield Gap Map · **gate: "Does this match reality?"** | advisory | `strategy/brownfield-assessment.md` |
+| 5 | 🔵 Strategy | Test Strategy Generation | ALWAYS | mutate | Test Strategy document · **gate: "Approve strategy?"** | locked | `strategy/test-strategy-generation.md` |
+| 6 | 🔵 Strategy | Risk Scoring | ALWAYS | mutate | Debt Scorecard · Strategy-phase-complete handoff | locked | `strategy/risk-scoring.md` |
+| 7 | 🟢 Observation | State Observation | ALWAYS | mutate | Register updated (test existence tracking) · no gate | — | `observation/state-observation.md` |
+| 8 | 🟢 Observation | Story Acceptance Mapping | COND (stories exist) | mutate | Acceptance-test register entries · no gate | — | `observation/story-acceptance-mapping.md` |
+| 9 | 🟢 Observation | Coverage Reporting | ALWAYS | mutate | Multi-view Coverage Report · **review: "Coverage acceptable?"** | advisory | `observation/coverage-reporting.md` |
+| 10 | 🟢 Observation | Architecture Reconciliation | COND (AP changed) | mutate | Register delta (additions/deprecations) · **gate: "Accept changes?"** | advisory | `observation/architecture-reconciliation.md` |
+| 11 | 🟢 Observation | Defect Logging | COND (defect reported) | mutate | Structured defect entries · no gate | — | `observation/defect-logging.md` |
+| 12 | 🟢 Observation | Debt Reassessment | ALWAYS | mutate | Updated Debt Scorecard · no gate | — | `observation/debt-reassessment.md` |
 
 > **Conditional triggers:** Stage 4 — existing test directories detected · Stage 8 — `aidlc-docs/inception/user-stories/` present · Stage 10 — AP modified since last `tge-state.md` read · Stage 11 — defect reported or test failure detected. Conditions and skip rules: `common/process-overview.md`.
+
+> **Set mode (X11 / D2) — Stages 3 and 5 only.** When a Layer-2 set-manifest resolves (`workspaceTopology ∈ {per-team, hybrid}`), **Stage 3** additionally derives one consumer-driven contract test per (contract × consumer) from the L2 `contracts/registry.yaml` — owned by the **consuming** team, run against the **producer's** published version — and **Stage 5** additionally emits a Programme-Level Strategy section (shared test data, environment strategy for N teams, end-to-end journey ownership per `TEAM-*`). No new stage, no new gate, no change to `gateTier`. **With no set-manifest the twelve stages behave exactly as before** — a single workspace's register and strategy are unchanged by X11 (INV-L2-024). An unreadable registry in set mode is a disclosed `⚠️ Degraded` whose cross-team coverage reads **zero, not complete**.
+
+> **`gateTier` applies only when `gatePolicy: risk-tiered`**; under the default `gatePolicy: full`, every gate above behaves identically to today regardless of this column. `locked` = the stage's artifact sets the test-governance baseline itself (design §21.5 names Stages 3 and 5; Stage 6's Debt Scorecard is added here as the Strategy phase's own boundary gate, per E3 "phase-boundary gates are always locked"); every other gated stage is `advisory`; `—` marks a gateless row (mostly the Observation phase, which is continuous and non-blocking by design). See `GATE_PROTOCOL.md` §21.11.
 
 ---
 
@@ -258,7 +262,7 @@ AI-TGE ships **two always-on report-only governance agents** — the **test-gove
 
 ```
 <workspace-root>/                          ← the AI-DWG-generated dev workspace, opened as IDE root
-└──.governance/test/                                  ← AI-TGE's territory (sole owner/writer)
+└── .governance/test/                                  ← AI-TGE's territory (sole owner/writer)
     ├── tge-state.md              [marker] engine state + progress tracking
     ├── test-strategy.md          [gen]    test approach, pyramid, tools, goals
     ├── test-register.md          [hyb]    master list: commitment → test → status
@@ -282,6 +286,7 @@ emits-type: test-strategy@1
 visibility: internal
 marker: tge-state.md
 payloadRoot: pdlc-ws/projects/{projectId}/tge/
+seamCoverage: set-derived | single-workspace | unmeasured   # discriminator (INV-L2-022)
 guarantees:
   - status == complete
   - projectId
@@ -289,7 +294,19 @@ guarantees:
   - coverageMatrix             # requirement→test traceability
   - testCases                  # generated test cases
   - qualityGates               # pass/fail criteria
+  - seamContractTests          # CONDITIONAL on seamCoverage == set-derived (X11)
+  - programmeTestStrategy      # CONDITIONAL on seamCoverage == set-derived (X11)
 ```
+
+> **Why the two X11 guarantees are conditional, and what the discriminator means (INV-L2-022).** Seam coverage is something a *topology* can turn off, so guaranteeing it unconditionally would make the contract false for every single-workspace project. `seamCoverage` lets a consumer read which world it is in rather than infer it from an absence:
+>
+> | `seamCoverage` | Meaning | `seamContractTests` / `programmeTestStrategy` |
+> |---|---|---|
+> | `single-workspace` | No set-manifest — the project has no seams between teams | Absent, correctly. **Not** a gap. |
+> | `set-derived` | Set-manifest and registry both resolved; every (contract × consumer) pair produced a consumer-owned test | Present |
+> | `unmeasured` | Set-manifest resolved but the registry did **not** — a disclosed `⚠️ Degraded` | Absent, and cross-team coverage is **zero, not complete** |
+>
+> The third row is the reason the field exists at all. `single-workspace` and `unmeasured` both emit no seam tests; only the discriminator separates *there is nothing to test* from *we could not tell*.
 
 ### Gate-In — What AI-TGE REQUIRES to Start
 

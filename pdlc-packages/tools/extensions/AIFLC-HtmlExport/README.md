@@ -1,6 +1,6 @@
 # AIFLC HTML Export
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 **Extension Code:** AIFLC-HtmlExport
 **Status:** Phase 1 (document mirror) — under active development
 

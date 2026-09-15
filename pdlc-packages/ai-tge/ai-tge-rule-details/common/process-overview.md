@@ -184,6 +184,8 @@ Each mode **declares** a set of inputs. Once a mode is selected, an input that m
 | **Standard** | Score 11-18 — moderate complexity, multi-role auth, several integrations | + Coverage reports + detailed debt scoring + brownfield assessment |
 | **Comprehensive** | Score 19-25 — high complexity, distributed, multi-tenant, >15 components | + Full traceability matrix + reconciliation + story-level mapping |
 
+**"Express"** is `Minimal` depth combined with `Gate Policy: risk-tiered` — a separate, per-project parameter, not a fourth depth level. See *How Depth Levels Work* § Express.
+
 **Depth scoring factors (1-5 each):**
 
 | Factor | Score 1 (Low) | Score 3 (Medium) | Score 5 (High) |

@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE.
+#
+# AIFLC control plane - GitLab CI template
+# ========================================
+# Copy the contents into YOUR project's .gitlab-ci.yml (or include this file)
+# and adjust the three values under `variables`. Inert where it ships.
+#
+# Publishes a STATIC site. Nothing in the method depends on it being up: if this
+# job never runs, every governance gate still passes exactly as before.
+
+variables:
+  # --- adjust these three -------------------------------------------------
+  FAMILY: pdlc                              # your family code
+  WORKSPACE: pdlc-ws                        # the workspace directory in this repo
+  TOOLS: pdlc-packages/tools/extensions     # where the extensions were installed
+  # ------------------------------------------------------------------------
+
+stages:
+  - publish
+
+pages:
+  stage: publish
+  image: python:3.11-slim
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "**-ws/**"
+    # Weekly, so a stale page cannot quietly pass for a current one.
+    # Configure the schedule itself under CI/CD > Schedules.
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+  before_script:
+    # scorecard.py needs nothing beyond the standard library. Only the Markdown
+    # mirror has dependencies, pinned so a broken upstream release cannot change
+    # what a governance page says.
+    - pip install 'markdown==3.6' 'PyYAML==6.0.1'
+  script:
+    - python "${TOOLS}/AIFLC-HtmlExport/publish.py" --family "${FAMILY}" --source "${WORKSPACE}"
+    - python "${TOOLS}/AIFLC-HtmlExport/scorecard.py"
+        --data-root "${WORKSPACE}/data"
+        --out ".publish/${FAMILY}-html/scorecard.html"
+    # A silently empty publish is worse than a failed one: the old site stays up
+    # and keeps looking current.
+    - test -f ".publish/${FAMILY}-html/index.html" || { echo "No index.html - check the workspace path."; exit 1; }
+    - test -f ".publish/${FAMILY}-html/scorecard.html" || { echo "No scorecard - check the data surface path."; exit 1; }
+    - mv ".publish/${FAMILY}-html" public
+  artifacts:
+    paths:
+      - public
+
+# ---------------------------------------------------------------------------
+# Publishing somewhere other than GitLab Pages
+#
+# Rename the job (it need not be called `pages`), drop the `artifacts` block and
+# the `mv`, and end the script with whatever moves a directory in your
+# organisation - an internal bucket, a web server, a shared drive. The build half
+# is unchanged; the output is just a directory of static files.
+# ---------------------------------------------------------------------------

@@ -29,6 +29,8 @@ This is the orientation stage. Before any product work begins, AI-POLC must unde
 | **Standard** | Full scan, ask user for missing context factors, confirm mode |
 | **Comprehensive** | Full scan + detailed exploration of each context factor's impact on governance |
 
+**"Express"** is `Minimal` depth combined with `Gate Policy: risk-tiered` — a separate, per-project parameter, not a fourth depth level. See *How Depth Levels Work* § Express.
+
 ---
 
 ## Steps
@@ -101,6 +103,8 @@ At **Comprehensive** depth: ask all, explain impact of each.
 
 > **Delivery method (velocity-model seed — not one of the 13 factors).** Also capture *how the product is built* — manual / AI-assisted / AI-driven / hybrid. Inherit from `pilc-state.md` when present; else ask per `strategy/delivery-method-timing.md` (Q-DM1..Q-DM4). **Manual is the default** and needs no AI-tool detail. This is kept separate from the *Delivery Methodology* factor (Scrum/Kanban/SAFe) and seeds the `## Velocity Model` section that drives dual-track timing at Stages 5/7. It is intentionally not added to the 13 governance factors above. The inherit-or-ask-once behaviour here is the `deliveryMethod` case of the shared project-parameter intake (`project-intake@1.0`, `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`): read state first, ask only if absent, never re-prompt.
 
+> **Program profile, program type, and gate policy (PILC-absent fallback).** When AI-PILC is absent from the chain, AI-POLC is the shared-parameter originator for these three fields too. Inherit `Program Profile` / `Program Profile Source` / `Program Type` / `Gate Policy` from `pilc-state.md` when present (never re-ask); when absent, resolve each lazily at first touch via the same `project-intake@1.0` protocol — ask once, record to `polc-state.md`'s `## Program Profile` block (see `templates/polc-state.md`), never re-prompt. Defaults: `programProfile: single-team`, `programType: build`, `gatePolicy: full`. `programProfile` may still be auto-derived later by AI-ADLC at Stage 5 if it stays unset here. **`handoffMode` follows the same protocol here regardless of whether PILC is present** — it is elicited by whichever package the user runs first: read `Handoff Mode` (own state → `pilc-state.md` → `ilc-state.md` → spine latest row); present → continue; absent → ask once — *"When a package finishes, should AI-FLO start the next one for you in a fresh session, or present the hand-off and wait? Recorded once; change any time with `HND__ mode`; gates inside a package are unaffected."* — record a `POLC-D-NNN` Decision Log row (the authority) and mirror it to `polc-state.md`. Default `manual`.
+
 ### Step 1.4: Scan for Upstream Changes (Resume Only)
 
 If `polc-state.md` already exists (resume session), run the session-start routine:
@@ -108,9 +112,11 @@ If `polc-state.md` already exists (resume session), run the session-start routin
 1. Check `ilc-state.md` for Route=feature (new feature brief?)
 2. Check governance spine for new PILC-C entries since last read
 3. Check `uxd-state.md` timestamp vs. recorded
-4. Check `aidlc-docs/` for changes since last review
+4. Check AI-DLC build progress for changes since last review — resolved by contract, never a hardcoded folder name (R11): see `operations/acceptance-feedback.md` §Step 15.1
 
 Present detected changes to user. User decides: process now or defer.
+
+**Observation fidelity (R11).** Item 4's resolution is recorded here, not silently retried each session: write `Progress Read Fidelity: {✅ Full | ⚠️ Degraded | ❌ Unknown}` plus `Contract Version Read: {version or "n/a"}` into `polc-state.md` (`common/session-continuity.md` §Progress Read Fidelity — INV-L2-021 loud degradation, mirroring the pattern AI-TGE established in `ai-tge-rule-details/common/observation-fidelity.md`). `❌ Unknown` (never assessed) is treated as `⚠️ Degraded` by every consumer, never as `✅ Full`.
 
 ### Step 1.5: Determine Depth Level
 

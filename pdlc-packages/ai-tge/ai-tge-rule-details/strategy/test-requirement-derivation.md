@@ -129,6 +129,48 @@ For each user story:
 
 ---
 
+### Step 4b: Seam-Derived Contract Tests — SET MODE ONLY (X11 / D2)
+
+**Execute IF:** a Layer-2 set-manifest resolved and its `contracts/registry.yaml` was read (`common/manifest-resolution.md` §Resolving the registry).
+**Skip IF:** no set-manifest — **a single workspace runs Steps 1–4 and 5 onward exactly as before; this step contributes nothing and changes no count.**
+
+A per-team workspace set has a class of test obligation a single workspace does not: the **seam**. Every published contract is a promise one team makes and another team's code depends on, and the failure that matters is not "the producer's tests broke" — the producer's suite can be entirely green while a change quietly breaks a consumer that pinned an older shape. So the test that guards a seam belongs to the side that gets hurt.
+
+**The rule: one contract test per (contract × consumer), owned by the CONSUMING team, run against the PRODUCER's published version.**
+
+Derive from the registry, never from a hand-listed set of seams (the registry is the source of truth; a hand-list drifts the moment a team publishes something):
+
+```
+FOR each contract in registry.contracts:
+  FOR each consumer in contract.consumers:
+    Register ONE entry:
+      ID              = CTR-{contract.id}-{consumer}
+      Level           = Integration
+      Type            = Functional
+      Sub-Type        = Contract
+      Source          = Contract
+      Owning team     = {consumer}                  ← the CONSUMER, not contract.owningTeam
+      Runs against    = {contract.owningTeam} @ {contract.version}
+      Compatibility   = {contract.compatibilityPolicy}
+      Status          = Required
+```
+
+**Register columns in set mode.** The register gains two columns for these entries only — `Owning Team` and `Runs Against`. Architecture-, baseline- and story-derived entries leave them blank; they are per-member obligations and the member's own team already owns them.
+
+| Registry field | What it decides |
+|---|---|
+| `consumers[]` | **How many tests exist.** A contract with three consumers yields three tests, not one — each consumer depends on a different subset of the contract and pins its own version. |
+| `owningTeam` | **What the test runs against** — the producer's published version, not the consumer's local copy of it. A consumer testing its own read-only copy proves only that it can read its own file. |
+| `version` + the consumer's pin | **Which version is authoritative.** When the producer's current major exceeds the consumer's pin under a `backward`/`full` policy, that is a *governance* violation `GOV-TT-008` already reports — do **not** duplicate it as a test entry. Register the test against the pinned version and let the compatibility rule speak for itself. |
+| `compatibilityPolicy` | Recorded on the entry so a later reader knows what the test is protecting. It does not change how many tests are derived. |
+| `format` (`openapi` / `asyncapi` / `json-schema`) | The technique the test uses — request/response schema for OpenAPI, publish/consume + payload-schema for AsyncAPI/JSON-schema. |
+
+**A contract with zero consumers gets zero tests, and that is a finding worth saying out loud** — a published contract nobody consumes is either dead or the registry is incomplete. Record it in the review (Step 7) as an observation; do not invent a test for it.
+
+**Deduplication against Step 2.** A producing team's own architecture-derived `api-contract` test and a consumer's contract test look similar and are not the same test: the first asks *did we build what we designed*, the second asks *can I still depend on you*. They are never merged. If the producer's register already contains an identical assertion, link it (`Corroborated by: {ARCH-ID}`) — the consumer entry still stands on its own, because deleting it would remove the only test that fails when the producer breaks the consumer.
+
+---
+
 ### Step 5: Compile the Test Register
 
 Assemble all derived entries into the register format:
@@ -149,6 +191,7 @@ Assemble all derived entries into the register format:
 | Architecture-derived | {n} |
 | Baseline-applied | {n} |
 | Story-derived | {n} |
+| Contract-derived (seams) | {n} _(SET MODE ONLY — omit this row entirely in a single workspace)_ |
 | Baseline satisfied by architecture | {n} (linked, not counted separately) |
 | **Total unique test requirements** | **{N}** |
 
@@ -168,6 +211,8 @@ Assemble all derived entries into the register format:
 | {auto} | {commit_id} | {level} | {type} | {subtype} | {descriptive name} | {source} | _[pending Stage 6]_ | Required |
 ```
 
+**Set mode adds two columns — `Owning Team` and `Runs Against` — and only Contract-source rows populate them.** A single workspace emits the nine-column table above unchanged.
+
 **Risk scores are LEFT BLANK** in this stage — they are calculated in Stage 6 (Risk Scoring). Mark as `_[pending Stage 6]_`.
 
 ---
@@ -184,6 +229,8 @@ Before presenting, run these checks:
 | Baseline coverage complete | All applicable baseline rules applied for detected components | Add missing baseline entries |
 | Source traceability intact | Every entry links to a commitment ID, baseline rule, or story | Fix broken links |
 | No invented tests | Every entry traces to a specific source — no "I think we should test X" | Remove unsourced entries; if valid, mark Source = Manual and note rationale |
+| **Seam coverage complete** *(set mode only)* | Every (contract × consumer) pair in `registry.yaml` has exactly one Contract-source entry; each is owned by the **consumer** and runs against the **producer's** version | Derive the missing pair. An entry owned by the producing team is a derivation defect — reassign it |
+| **Registry actually read** *(set mode only)* | The registry resolved (not merely "no contract entries were produced") | If it did not resolve, report ⚠️ Degraded and state cross-team coverage as **zero, not complete** — never let an unread registry render as a clean seam surface |
 
 ---
 
@@ -206,6 +253,11 @@ I've derived the test register from your architecture commitments + universal ba
 - Acceptance: {n} ({n}%)
 
 **Baseline enrichment:** {n} entries where baseline adds coverage the architecture didn't explicitly call for
+
+**Seams (set mode only — omit this whole block in a single workspace):**
+- Contracts in the registry: {n} · consumer pairs: {n} → {n} contract tests, each owned by the consuming team
+- Contracts with zero consumers: {list or "none"} — no test derived; either unused or the registry is incomplete
+- Registry read: ✅ resolved / ⚠️ **Degraded — cross-team coverage is ZERO, not complete** ({reason})
 
 **Key derivation highlights:**
 - {API-001}: POST /users → 4 tests (contract, validation error, auth required, response schema)
@@ -253,3 +305,5 @@ I've derived the test register from your architecture commitments + universal ba
 | Register stats calculated | Total, by-level, by-source counts accurate |
 | User approved | Register confirmed as correct test obligations |
 | State file updated | Stage 3 = complete; register stats in state |
+| **Seam derivation** *(set mode only)* | One Contract-source entry per (contract × consumer), consumer-owned, running against the producer's published version; registry-read status recorded as resolved or ⚠️ Degraded |
+| **Single-workspace regression** | With no set-manifest, the register is byte-identical to what this stage produced before X11 — no extra columns, no extra summary row, no seam block |

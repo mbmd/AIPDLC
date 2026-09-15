@@ -133,7 +133,7 @@ impact disclose  mapping rules       per cluster         cluster
 |------|-------------|-----------|
 | **DETECT & READ** | Scan for all three peer markers. Load present inputs. Quality-impact disclosure for absent inputs. If ADLC present: load AP artifacts, detect extensions via `adlc-state.md`. If POLC present: load PBP. If UXD present: load UXP. | `common/ap-reading-guide.md` |
 | **MAP** | Transform each present input into workspace artifact(s) using per-cluster mapping rules. Extension-enrichment mappings loaded if ADLC present with extensions. | `mapping/*.md` files |
-| **GENERATE** | Produce steering files, operational docs, configs, folder structure — only for clusters whose input is present. Content is populated from input decisions — NOT placeholders. | `templates/*.md` files |
+| **GENERATE** | Produce rule files, operational docs, configs, folder structure — only for clusters whose input is present. Content is populated from input decisions — NOT placeholders. | `templates/*.md` files |
 | **VALIDATE** | Cross-check per cluster: principles encoded? Constraints reflected? No contradictions? Folder structure matches C4 L3 (if ADLC)? | `common/validation-rules.md` |
 | **OUTPUT** | Present summary (input coverage, file count, conditional files generated/skipped, next steps). Signal AI-GCE if applicable. | Core generator |
 
@@ -249,7 +249,7 @@ Plus: **src folder structure** (derived from C4 L3), config files (`.gitignore`,
 
 | Output | Purpose | Location |
 |--------|---------|----------|
-| `design-system.md` | Steering file: design tokens, component rules, pattern inventory | `rules/` |
+| `design-system.md` | Rule file: design tokens, component rules, pattern inventory | `rules/` |
 | `frontend-standards.md` | Prescriptive UI patterns (or enriches ADLC-generated version if both present) | `rules/` |
 | `ux/ui-implementation-spec.md` | AI-DLC UI codegen input (wireframes + components + flows) | `ux/` |
 | `ux/wireframes/` | Per-screen wireframe specifications (if present in UXP) | `ux/wireframes/` |
@@ -286,7 +286,7 @@ When AI-ADLC extensions were active during architecture design, AI-DWG detects t
 │  2. For each active extension:                                    │
 │     • Load extension-enrichment mapping file                      │
 │     • Override conditional triggers (force-generate if needed)    │
-│     • Enrich relevant steering files with pattern-specific rules  │
+│     • Enrich relevant rule files with pattern-specific rules  │
 │                                                                   │
 │  3. Extension enrichments are ADDITIVE — they add rules,          │
 │     they don't replace core generation logic                      │
@@ -345,7 +345,7 @@ AI generates files for all present clusters in one pass
   │
   ▼
 AI presents summary:
-  "✅ Generated from {n}/3 inputs: {m} steering files, {p} config files, {q} operational docs"
+  "✅ Generated from {n}/3 inputs: {m} rule files, {p} config files, {q} operational docs"
   │
   ▼
 Done. User verifies and starts working.
@@ -381,7 +381,7 @@ AI presents proposed changes:
 | "Why was {file} generated?" | Show provenance (which AP artifact triggered it) |
 | "Why was {file} skipped?" | Show conditional trigger that wasn't met |
 | "Show conditional files" | List which conditional files were generated/skipped and why |
-| "Regenerate {file}" | Re-derive a single steering file from current AP |
+| "Regenerate {file}" | Re-derive a single rule file from current AP |
 | "Add governance" / "Overlay" / "Brownfield" | Trigger Mode 3 |
 
 ---
@@ -495,7 +495,7 @@ AI-DWG treats {ADLC, POLC, UXD} as **equal-impact peer inputs**. None dominates.
 
 ### Prescriptive Over Descriptive (Unchanged)
 
-Generated steering files are **rules**, not documentation:
+Generated rule files are **rules**, not documentation:
 
 | ❌ Descriptive (Avoid) | ✅ Prescriptive (Do This) |
 |------------------------|--------------------------|
@@ -503,7 +503,7 @@ Generated steering files are **rules**, not documentation:
 | "The project follows REST conventions" | "All endpoints MUST use kebab-case URLs, return JSON envelope format, and use standard HTTP status codes. See api-standards.md for the complete contract." |
 | "Tenants are isolated" | "Every database query MUST include `tenant_id` in WHERE clause. NEVER query across tenants. Tenant context is propagated via middleware — do NOT access it directly from request." |
 
-This makes steering files **enforceable** by AI-GCE and **unambiguous** for developers.
+This makes rule files **enforceable** by AI-GCE and **unambiguous** for developers.
 
 
 ## Stage Flow (visual)

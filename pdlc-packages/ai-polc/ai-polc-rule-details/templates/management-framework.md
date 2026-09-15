@@ -81,7 +81,7 @@ Records product ownership insights.
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `POLC-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 

@@ -3,7 +3,7 @@
 
 ## Purpose
 
-This mapping rule transforms the **bounded context definitions, entity model, and domain language** from the Component Design (C4 L3) document into a steering file that prevents the AI from inventing synonyms, violating domain boundaries, or misusing domain terminology during development.
+This mapping rule transforms the **bounded context definitions, entity model, and domain language** from the Component Design (C4 L3) document into a rule file that prevents the AI from inventing synonyms, violating domain boundaries, or misusing domain terminology during development.
 
 **Output:** `rules/domain-context.md`
 
@@ -59,7 +59,7 @@ A good output from this activity sounds like:
 
 ### Role
 
-This steering file establishes the **ubiquitous language** — the single correct vocabulary for the project. It prevents:
+This rule file establishes the **ubiquitous language** — the single correct vocabulary for the project. It prevents:
 - AI inventing alternative names for established concepts
 - Developers using synonyms that create confusion
 - Cross-context pollution (using Context A's terms inside Context B)
@@ -333,4 +333,4 @@ When the DDD Tactical extension was active in AI-ADLC, the domain-context.md get
 | New domain term defined | New row in ubiquitous language | Add; derive "NEVER Call It" synonyms |
 | Domain rule added | New DR-N entry | Add; signal AI-GCE for enforcement |
 | Context relationship changed | Context map update | Update diagram + table; review affected module communication |
-| Term renamed | All occurrences across ALL steering files | Flag for global rename — affects naming-conventions, api-standards, database-rules |
+| Term renamed | All occurrences across ALL rule files | Flag for global rename — affects naming-conventions, api-standards, database-rules |

@@ -4,8 +4,7 @@
 
 **Version:** 1.1.0
 **Created By:** Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)
-**Inspired By:** [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0)
-**License:** Apache 2.0 with Attribution Addendum — See `LICENSE` and `NOTICE`
+**License:** Apache 2.0 — See `LICENSE` and `NOTICE`
 
 ---
 
@@ -312,7 +311,7 @@ An AI assistant can install AI-TGE by parsing and executing the block below. All
 ```yaml
 # AIFLC INSTALL MANIFEST — AI-TGE
 package: AI-TGE
-family: pdlc                       # package home:.aiflc/pdlc/
+family: pdlc                       # package home: .aiflc/pdlc/
 version: 1.1.0
 runtime: none                      # pure Markdown; no deps, no build
 role: layer-3-companion            # normally provisioned by AI-DWG; direct install for standalone/brownfield
@@ -323,34 +322,34 @@ status_key: "_ACTIVE_"             # reports which package is currently active
 depends_on: []                     # standalone-capable; four auto-detected input modes
 optional_inputs:
   - marker: adlc-state.md                         # AP — architectural commitments to test
-  - marker:.governance/workspace-manifest.yaml   # AI-DWG discovery contract (primary)
+  - marker: .governance/workspace-manifest.yaml   # AI-DWG discovery contract (primary)
   - marker: rules/workspace-rules.md              # legacy DW fallback
   - marker: aidlc-docs/aidlc-state.md             # AI-DLC build state (observation)
 emits_capability: "test-strategy@1"
-output_marker: tge-state.md        # in.governance/test/
-output_dir:.governance/test/      # test-governance layer written into the target workspace root
+output_marker: tge-state.md        # in .governance/test/
+output_dir: .governance/test/      # test-governance layer written into the target workspace root
 copy:
   - from: ai-tge/ai-tge-rules
-    to:.aiflc/pdlc/ai-tge-rules
+    to: .aiflc/pdlc/ai-tge-rules
   - from: ai-tge/ai-tge-rule-details
-    to:.aiflc/pdlc/ai-tge-rule-details
+    to: .aiflc/pdlc/ai-tge-rule-details
 orchestrator:
   source: session-orchestrator.md            # the ONLY always-loaded file
   source_claude: session-orchestrator.claude.md   # use this source for claude-code
   slot:
-    kiro:.kiro/steering/session-orchestrator-pdlc.md
-    amazonq:.amazonq/rules/pdlc/session-orchestrator.md
-    cursor:.cursor/rules/pdlc-session-orchestrator.mdc   # + frontmatter alwaysApply: true
-    cline:.clinerules/pdlc-session-orchestrator.md
+    kiro: .kiro/steering/session-orchestrator-pdlc.md
+    amazonq: .amazonq/rules/pdlc/session-orchestrator.md
+    cursor: .cursor/rules/pdlc-session-orchestrator.mdc   # + frontmatter alwaysApply: true
+    cline: .clinerules/pdlc-session-orchestrator.md
     claude-code: CLAUDE_PDLC_ORCHESTRATOR.md              # import from root CLAUDE.md
-    copilot:.github/copilot-instructions-pdlc-orchestrator.md
+    copilot: .github/copilot-instructions-pdlc-orchestrator.md
     codex: AGENTS.md
     vscode: AGENTS.md
-core_entry:.aiflc/pdlc/ai-tge-rules/core-engine.md       # orchestrator Reads this on activation
-rule_details_home:.aiflc/pdlc/ai-tge-rule-details/       # core resolves these on demand
+core_entry: .aiflc/pdlc/ai-tge-rules/core-engine.md       # orchestrator Reads this on activation
+rule_details_home: .aiflc/pdlc/ai-tge-rule-details/       # core resolves these on demand
 verify:
-  - path_exists:.aiflc/pdlc/ai-tge-rules/core-engine.md
-  - path_exists:.aiflc/pdlc/ai-tge-rule-details/
+  - path_exists: .aiflc/pdlc/ai-tge-rules/core-engine.md
+  - path_exists: .aiflc/pdlc/ai-tge-rule-details/
   - orchestrator_present_in_platform_slot: true
   - action: 'say "Using AI-TGE, establish test governance" and expect the AI-TGE mode detection'
 ```
@@ -493,7 +492,7 @@ AI-TGE operationalizes **test governance** — deciding what MUST be tested and 
 - **ISTQB** — Test levels, types, and techniques taxonomy
 - **IEEE 829** — Test documentation standards (adapted for agile governance)
 - **Risk-Based Testing** — Prioritization by architectural and business risk
-- **AIDLC** — Adaptive workflow structure and interaction patterns (inspired by [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows))
+- **AIDLC** — Adaptive workflow structure and interaction patterns
 
 The table maps each to *what AI-TGE applies* and *where it stops*. AI-TGE **aligns with** these bodies of knowledge and adapts them to an AI-assisted governance engine; it does not certify against any of them.
 
@@ -564,17 +563,14 @@ Deep-dive knowledge documents for this package (in the family repo under `knowle
 
 ## License
 
-**Apache License 2.0 with Attribution Addendum**
+**Apache License 2.0**
 
 - **Free to use:** Personal, commercial, educational, and organizational use — all permitted
 - **Modify and distribute:** Create derivative works, redistribute, sublicense — all permitted
-- **Attribution required:** Any distributed product substantially based on this work must include:
-
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
-
+- **Keep the notices:** Redistributions retain the copyright and attribution notices in `NOTICE` (Apache 2.0 Section 4(d))
 - **No warranty:** Provided "AS IS" without warranties of any kind
 
-See `LICENSE` and `NOTICE` in this directory for full terms.
+A visible *Built with AIFLC* credit is welcome and voluntary — see `TRADEMARK_POLICY.md` at the family root. See `LICENSE` and `NOTICE` in this directory for full terms.
 
 **Copyright:** © 2026 Mohammad Maheri
 

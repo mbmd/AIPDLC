@@ -11,14 +11,14 @@ Learn which family DFE is operating on and the workspace anchors it needs — so
 ## Inputs (all present in the destination workspace at runtime)
 
 - `{family}-ws/.ai-family-manifest.json` — family install manifest (family code + installed packages). The family-identity anchor.
-- `.kiro/{family}/ai-{pkg}-rule-details/data-schema/SOURCE_MAP.md` (per package) — each declares **its own** source paths (the producer → role-folder mapping, distributed not central).
+- `.aiflc/{family}/ai-{pkg}-rule-details/data-schema/SOURCE_MAP.md` (per package) — each declares **its own** source paths (the producer → role-folder mapping, distributed not central).
 - `{family}-ws/projects/PROJECTS.md` — the project registry.
 - The workspace root and the `{family}-ws/` folder.
 
 ## Logic
 
 1. Resolve the family code and workspace anchors:
-   - Read `{family}-ws/.ai-family-manifest.json` for the family code + installed-package list. If absent, fall back to detecting the single `{family}-ws/` folder at the workspace root and the installed `.kiro/{family}/` rule-details.
+   - Read `{family}-ws/.ai-family-manifest.json` for the family code + installed-package list. If absent, fall back to detecting the single `{family}-ws/` folder at the workspace root and the installed `.aiflc/{family}/` rule-details.
    - Confirm `{family}-ws/` exists.
 2. Record the family map in `dfe-state.md` under a `family` key: `{ code, workspaceRoot, dataRoot, projectsRoot, portfolioRoot, ideasRoot }` (derived from the `{family}-ws/` layout, which is fixed by the family workspace contract).
 3. **Do not** build a central producer→role-folder table here — each package's `SOURCE_MAP.md` carries its own paths and is read in Stage 1.2 (Package Discovery). Stage 1.1 only establishes family identity + anchors + the project set.
@@ -33,7 +33,7 @@ Learn which family DFE is operating on and the workspace anchors it needs — so
 | Situation | Behaviour |
 |-----------|-----------|
 | `{family}-ws/` absent | Installer didn't bootstrap; report and stop (nothing to fabric yet). |
-| `.ai-family-manifest.json` absent | Degrade gracefully — derive the family code from the single `{family}-ws/` folder + installed `.kiro/{family}/`. Still functional. |
+| `.ai-family-manifest.json` absent | Degrade gracefully — derive the family code from the single `{family}-ws/` folder + installed `.aiflc/{family}/`. Still functional. |
 | `FAMILY_TABLE_MAP.md` "missing" | **Expected and correct** — it is a build-time registry, never installed. DFE must NOT require it. (This is why DHC-2026-06-23 PC-5 was reclassified — see `data-fabric-health-check.md`.) |
 | `PROJECTS.md` empty | No projects yet — DFE still bootstraps an empty, valid data surface. |
 | Multiple families present | Defer to master-mode resolution (`operate/cross-family.md`). |

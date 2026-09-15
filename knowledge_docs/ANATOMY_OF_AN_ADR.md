@@ -52,6 +52,21 @@ None
 - ADR-001 (Tech Stack — PostgreSQL selected there)
 ```
 
+**The anatomy at a glance:**
+
+```mermaid
+flowchart TD
+    ADR["ADR document"] --> Status["Status: Proposed / Accepted /<br/>Superseded / Deprecated"]
+    ADR --> Date["Date decided"]
+    ADR --> Context["Context: problem, constraints,<br/>quality attributes"]
+    ADR --> Options["Options Considered (2 or more)"]
+    ADR --> Decision["Decision: one clear statement"]
+    ADR --> Rationale["Rationale: why this option won"]
+    ADR --> Consequences["Consequences: positive + negative<br/>+ downstream impact"]
+    ADR --> Supersedes["Supersedes / Superseded By"]
+    ADR --> Related["Related ADRs"]
+```
+
 ---
 
 ## Section-by-Section Reference
@@ -157,7 +172,7 @@ Links to ADRs that:
 ```
 AI-ADLC produces ADRs (recorded in adlc-state.md: ADR Count = N)
     │
-    ├── AI-DWG reads ADRs → derives steering files from decisions
+    ├── AI-DWG reads ADRs → derives rule files from decisions
     │   (ADR-003 Database → data-standards.md with Redis caching rules)
     │
     ├── AI-GCE reads steering (derived from ADRs) → derives governance rules
@@ -165,6 +180,13 @@ AI-ADLC produces ADRs (recorded in adlc-state.md: ADR Count = N)
     │
     └── AI-TGE (Test Governance Engine) reads ADRs → derives test requirements
         (ADR-003 → TR-015: Redis cache invalidation test required)
+```
+
+```mermaid
+flowchart TD
+    ADR["AI-ADLC produces ADRs<br/>(adlc-state.md: ADR Count = N)"] --> DWG["AI-DWG reads ADRs<br/>derives rule files from decisions<br/>e.g. ADR-003 Database -> data-standards.md"]
+    ADR --> TGE["AI-TGE reads ADRs<br/>derives test requirements<br/>e.g. ADR-003 -> TR-015 cache invalidation test"]
+    DWG --> GCE["AI-GCE reads steering (derived from ADRs)<br/>derives governance rules<br/>e.g. data-standards.md -> DATA-01 cache invalidation rule"]
 ```
 
 **Traceability chain:** ADR → Steering → Rule → Hook → Enforcement
@@ -204,11 +226,11 @@ Before an ADR passes its stage gate:
 
 | Document | Location |
 |----------|----------|
-| How ADLC Progressive Decomposition Works | `knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| How to Choose Architecture Extensions | `knowledge_docs/HOW_TO_CHOOSE_ARCHITECTURE_EXTENSIONS.md` |
-| Pattern: Gate Before Transition | `knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md` |
-| Pattern: Downstream Signaling | `knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md` |
-| Why Architecture Before Code Matters | `knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md` |
+| How ADLC Progressive Decomposition Works | [`knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md`](HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| How to Choose Architecture Extensions | [`knowledge_docs/HOW_TO_CHOOSE_ARCHITECTURE_EXTENSIONS.md`](HOW_TO_CHOOSE_ARCHITECTURE_EXTENSIONS.md) |
+| Pattern: Gate Before Transition | [`knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md`](PATTERN_GATE_BEFORE_TRANSITION.md) |
+| Pattern: Downstream Signaling | [`knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md`](PATTERN_DOWNSTREAM_SIGNALING.md) |
+| Why Architecture Before Code Matters | [`knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md`](WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -40,6 +40,8 @@ project-name: "{product/project name}"
 - Prioritized: {N}
 - In Release Plan: {N}
 - Current Priority Model: {WSJF | MoSCoW | value-effort | custom | "not yet selected"}
+- Outcome Hypotheses Recorded: {N} of {N} epics <!- A1 — core DoR field, not the analytics extension -->
+- Outcomes Measured: {N} of {N} recorded  <!-- Stage 16 Step 16.0a; full detail in po.outcomes[] (polc-data.schema.json) -->
 
 ## Upstream Reads (last timestamps)
 
@@ -47,7 +49,15 @@ project-name: "{product/project name}"
 - adlc-state.md: {ISO-date or "not detected"}
 - uxd-state.md: {ISO-date or "not detected"}
 - ilc-state.md: {ISO-date or "not detected"}
-- aidlc-docs/: {ISO-date or "not detected"}
+- AI-DLC build progress (resolved by contract, R11 — never a hardcoded `aidlc-docs/` path): {ISO-date or "not detected"}
+
+## Progress Read Fidelity (R11 — INV-L2-021)
+
+- Fidelity: {✅ Full | ⚠️ Degraded | ❌ Unknown}
+- Contract Version Read: {the `aidlc-v2-output-contract.md` version pinned at read time, or "n/a" — }
+- Assessed At: {ISO-date}
+- Substitute Used (if Degraded): {— | description}
+- Unmeasured Consequence (if Degraded): {— | description}
 
 ## DoR/DoD Version
 
@@ -71,6 +81,18 @@ dashboard-summary:
     totalCriteria: {N}
     validated: {N}
 ```
+
+## Program Profile
+
+> Populated at Stage 1 when AI-PILC is absent (PILC-absent fallback) — inherited from `pilc-state.md` when present, never duplicated. Shared project parameters under `project-intake@1.0` (`contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`); ask-once, never re-prompted.
+
+- Program Profile: {single-team (default) | multi-team}
+- Program Profile Source: {declared | derived | "n/a"}
+- Program Type: {build (default) | cots | brownfield | regulated | data-ml | saas-platform | migration}
+- Gate Policy: {full (default) | risk-tiered}
+- Challenge Window Open Since: {ISO-date | "n/a"} <!- set when the first digest gate under risk-tiered opens; cleared at the next locked gate -->
+- Pending Digests: [{list of {stage, path}} or "none"]  <!-- advisory-tier stages logged since the window opened; presented together at the next locked gate, GATE_PROTOCOL.md §21.11; always empty under gatePolicy: full -->
+- Handoff Mode: {manual (default) | autonomous} <!- user direction; authority = spine Decision_Log latest handoffMode row, mirrored here; elicited at Stage 1 by whichever package ran first; read by AI-FLO after Stage 13 sets status=ready; change with HND__ mode -->
 
 ## Velocity Model
 
@@ -102,7 +124,7 @@ dashboard-summary:
 - domain-topology-map: {generated | stale | not-generated}
 - release-relevance-grouping: {generated | stale | not-generated}
 - capacity-planning-matrix: {generated | stale | not-generated}
-- Team Roster: [{TEAM-slug, ...} or "none"]   <!-- teams seen on epic Owning Team fields (from the AI-ADLC team-context-registry when present); recorded for AI-DWG per-team workspace detection -->
+- Team Roster: [{TEAM-slug, ...} or "none"]   <!-- teams seen on epic Owning Team fields (from AI-ADLC's context-registry.md when team data exists); recorded for AI-DWG per-team workspace detection -->
 - Last Derived: {ISO-date or "never"}
 
 ## Pending Decisions

@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Event Sourcing Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate event sourcing and CQRS steering files
+> **Purpose:** Used by the project-init-agent to generate event sourcing and CQRS rule files
 > in the target project's `rules/` folder. These templates encode event store patterns,
 > CQRS boundaries, projection strategies, and event versioning rules derived from `event-sourcing.md`
 > (conditional — only if Event Sourcing extension is active).
@@ -18,7 +18,7 @@ ownership: generated
 ## event-sourcing-core.md (Always — within event sourcing scope)
 
 **Generates**: `rules/event-sourcing-core.md`
-**Condition**: Generated only IF `event-sourcing.md` exists in workspace steering
+**Condition**: Generated only IF `event-sourcing.md` exists in workspace rules
 **Derived From**: event-sourcing.md + domain-context.md + architecture-principles.md
 
 ```markdown

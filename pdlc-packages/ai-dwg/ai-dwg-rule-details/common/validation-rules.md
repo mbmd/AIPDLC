@@ -9,7 +9,7 @@ This document defines the cross-check rules applied AFTER generation (Step 4 of 
 
 ## Pre-Gate Structural Lint
 
-Before delivering generated Markdown artifacts (steering files, docs) to the user, run this mechanical 6-point check on each `.md` file and silently fix the auto-fixable issues. These are formatting/structure checks — they run alongside the validation categories below.
+Before delivering generated Markdown artifacts (rule files, docs) to the user, run this mechanical 6-point check on each `.md` file and silently fix the auto-fixable issues. These are formatting/structure checks — they run alongside the validation categories below.
 
 1. **Monotonic headings** — sections stay in order (no §5.6 after §7). *(flag)*
 2. **Single footer** — exactly one closing footer; remove duplicates. *(auto-fix)*
@@ -53,7 +53,7 @@ Every workspace MUST contain these. Missing = validation failure.
 
 | Category | Files | Check |
 |----------|-------|-------|
-| Steering (core) | 19 always-generated steering files | Each file exists in `rules/` |
+| Steering (core) | 19 always-generated rule files | Each file exists in `rules/` |
 | Operational docs | PROJECT_INSTRUCTIONS.md, DEFINITION_OF_DONE.md, CONTRIBUTING.md, TEAM_AGREEMENTS.md, ONBOARDING.md | Each file exists at workspace root |
 | Config files | .gitignore, .editorconfig, docker-compose.yml, CODEOWNERS, README.md | Each file exists at workspace root |
 | PR template | .github/pull_request_template.md | File exists |
@@ -64,7 +64,7 @@ Every workspace MUST contain these. Missing = validation failure.
 
 ```
 V1: COMPLETENESS CHECK
-  Steering files:  {n}/19 always-generated ✅|❌
+  Rule files:  {n}/19 always-generated ✅|❌
   Conditional:     {n} generated (of {m} applicable) ✅|❌
   Operational:     {n}/5 ✅|❌
   Config:          {n}/5 ✅|❌
@@ -77,11 +77,11 @@ V1: COMPLETENESS CHECK
 
 ## V2: Traceability Validation
 
-**Question:** "Can every rule in the steering files be traced to a specific AP artifact?"
+**Question:** "Can every rule in the rule files be traced to a specific AP artifact?"
 
 ### Rules
 
-1. Every rule statement in a steering file MUST correspond to at least one of:
+1. Every rule statement in a rule file MUST correspond to at least one of:
    - An explicit principle from Architecture Vision (P1, P2, etc.)
    - A constraint from the Constraints table
    - A technology decision from Technology Stack or an ADR
@@ -97,7 +97,7 @@ V1: COMPLETENESS CHECK
 
 ### Traceability Check
 
-For each steering file, verify:
+For each rule file, verify:
 
 | Check | Pass Criteria |
 |-------|--------------|
@@ -123,7 +123,7 @@ Some rules are DERIVED (not directly stated in AP but logically implied). These 
 
 | Check | Files Involved | What to Verify |
 |-------|---------------|----------------|
-| Technology names | `tech-stack.md` vs. all other steering files | Same technology referred to by same name everywhere |
+| Technology names | `tech-stack.md` vs. all other rule files | Same technology referred to by same name everywhere |
 | Module names | `module-structure.md` vs. `CODEOWNERS` vs. folder structure | Module list is identical across all three |
 | API conventions | `api-standards.md` vs. `error-handling.md` | Error format in api-standards matches error-handling rules |
 | Database references | `database-rules.md` vs. `tech-stack.md` | Database technology name matches |
@@ -225,11 +225,11 @@ V5: STRUCTURE CHECK
 
 ## V6: Prescriptive Quality Validation
 
-**Question:** "Are the steering rules actionable and enforceable, not just descriptive?"
+**Question:** "Are the rules actionable and enforceable, not just descriptive?"
 
 ### The Prescriptive Test
 
-Every steering file must pass this quality bar:
+Every rule file must pass this quality bar:
 
 | Criterion | Pass | Fail |
 |-----------|------|------|
@@ -239,7 +239,7 @@ Every steering file must pass this quality bar:
 | Contains specific anti-patterns to avoid | "Do NOT use try/catch for control flow" | "Try to avoid using exceptions for control flow" |
 | Can be verified by AI-GCE (yes/no check) | Rule is binary — either followed or not | Rule is subjective — "good enough" ambiguity |
 
-### Language Rules for Steering Files
+### Language Rules for Rule Files
 
 | Use | Don't Use |
 |-----|-----------|
@@ -254,7 +254,7 @@ Every steering file must pass this quality bar:
 
 ### Prescriptive Check
 
-For each steering file, scan for weak language:
+For each rule file, scan for weak language:
 
 ```
 V6: PRESCRIPTIVE CHECK
@@ -299,6 +299,28 @@ V7: NO-INVENTION CHECK
   Principles match AP Vision:         ✅|❌
   No unauthorized additions:          ✅|❌
 ```
+
+---
+
+## V8: Contextual Prose Accompaniment Validation
+
+**Detects:** Cross-reference keys or `See …` pointers in generated steering/documentation output that lack explanatory context.
+
+**Rule:** Every cross-reference in a generated artifact must have contextual accompaniment per the CPA patterns (see `common/contextual-prose-accompaniment.md`), scaled to the current depth level:
+
+| Pattern | Applies to | Minimal | Standard | Comprehensive |
+|---------|-----------|---------|----------|---------------|
+| **A** (qualifier phrase) | Table cells with refs | ≤ 12 words | ≤ 25 words | ≤ 50 words |
+| **B** (contextual sentence) | Narrative refs | Single phrase | 1 sentence | 1–2 sentences |
+| **C** (provenance block) | State file front-matter | Omitted | 2-line comment | 3–4 line comment |
+| **D** (Consumer/Reads/Why) | Package README refs | Bullet list | Full table | Table + narrative |
+| **E** (decision expansion) | ADR/decision refs | Title + link only | Title + ≤ 15-word rationale + link | Title + rationale + alternatives + link |
+
+**Exempt:** Same-file references, the `## References` block, forward references, YAML front-matter values, fabric routing metadata.
+
+**Auto-fixable:** ❌ (requires semantic understanding of the referenced content)
+
+**Action if violated:** Flag to user: "Reference {code} in the generated artifact lacks contextual accompaniment. Add a qualifier explaining what this reference means here."
 
 ---
 

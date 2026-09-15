@@ -25,6 +25,11 @@ Think of it as a structured notepad that knows what stage you just completed and
 └─────────────────────────────────────────────────────────┘
 ```
 
+```mermaid
+flowchart TD
+    Workflow["Normal package workflow:<br/>Stage 1 -> Stage 2 -> Stage 3 -> ..."] --> Layer["Test mode layer, feedback checkpoints:<br/>'Any bugs, gaps, or improvements?'"]
+```
+
 **Key principle:** Test mode never blocks progress. It's a suggestion layer, not a gate.
 
 ---
@@ -70,6 +75,14 @@ Your options:
 - **yes** → The assistant walks you through a structured feedback template
 - **no** → Continue to the next stage normally
 - **skip-all** → Disables checkpoints for the rest of the session (you can still say "log feedback" anytime)
+
+```mermaid
+flowchart TD
+    Checkpoint["Stage completes: checkpoint appears"] --> Choice{"Your response?"}
+    Choice -->|"yes"| Template["Walks through a structured<br/>feedback template"]
+    Choice -->|"no"| Continue["Continue to the next stage"]
+    Choice -->|"skip-all"| Disable["Disables checkpoints for<br/>the rest of the session"]
+```
 
 ### 3. Ad-Hoc Feedback
 
@@ -155,6 +168,14 @@ You always see the composed template before it's written to disk:
 
 Options: **save** / **edit** / **discard**
 
+```mermaid
+flowchart LR
+    Draft["Composed feedback draft shown"] --> Review{"save / edit / discard?"}
+    Review -->|"save"| Outbox["Written to test-feedback-outbox/"]
+    Review -->|"edit"| Draft
+    Review -->|"discard"| Nothing["Nothing written"]
+```
+
 ---
 
 ## Privacy and Security
@@ -196,7 +217,7 @@ No CLI, no API, no accounts needed. The decision to share is always yours.
 ## Multi-Package Usage
 
 Test mode works with any AI-* package. It auto-detects which package is active from:
-- The currently loaded package steering file
+- The currently loaded package rule file
 - Any `*-state.md` file in the workspace
 
 If multiple packages are active in the same session, findings are tagged with whichever package's stage just completed.
@@ -219,11 +240,11 @@ If multiple packages are active in the same session, findings are tagged with wh
 
 | Document | Location |
 |----------|----------|
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How Package Installation Works | `knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md` |
-| How Steering File Loading Works | `knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md` |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How Package Installation Works | [`knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md`](HOW_PACKAGE_INSTALLATION_WORKS.md) |
+| How Rule File Loading Works | [`knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md`](HOW_STEERING_FILE_LOADING_WORKS.md) |
 
 ---
 

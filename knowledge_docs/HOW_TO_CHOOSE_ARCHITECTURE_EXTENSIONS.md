@@ -12,15 +12,22 @@ Architects and tech leads running AI-ADLC who reach the extension opt-in points 
 
 ## The Ten Architecture-Pattern Extensions
 
-AI-ADLC ships **ten opt-in architecture-pattern extensions** (v1.1). A separate opt-in extension,
+AI-ADLC ships **ten opt-in architecture-pattern extensions** (v1.1). A separate extension,
 **Team Topologies**, addresses team organization rather than an architecture pattern and is
 covered in *How Team-Aligned Workspaces Work* — it is not counted among the ten below.
+
+**The Program Profile decides two of these for you.** If the project's Program Profile is
+recorded as `multi-team` (a shared parameter set once, at intake), **Team Topologies** and
+**Event Storming** activate automatically — no opt-in question, no chooser needed for those two.
+Everything on this page still applies as written for a `single-team` project, and for every
+other extension regardless of profile. See *How Team-Aligned Workspaces Work* for what
+`multi-team` changes elsewhere.
 
 | Extension | Pattern | One-Line Decision Criteria |
 |-----------|---------|---------------------------|
 | **Event Storming** | Collaborative domain discovery — events → commands → aggregates → bounded contexts | Process/behaviour-heavy domain where boundaries aren't obvious; run *before* DDD / Event Sourcing to discover the model |
 | **Domain Storytelling** | Narrative domain discovery — actors tell work stories that surface the model | Domain experts describe *how work happens* better than they draw structure; a shared selector presents it alongside Event Storming |
-| **DDD Tactical** | Domain-Driven Design (aggregates, entities, value objects, events) | Complex domain logic with multiple bounded contexts |
+| **DDD Tactical** | Domain-Driven Design *tactics* — aggregates, entities, value objects, domain events, repositories | Complex domain logic *inside* one bounded context. Context relationships, Anti-Corruption Layers, and per-context glossaries are **not** part of this opt-in — they're core whenever 2+ bounded contexts exist, produced automatically regardless of this choice |
 | **Microservices** | Independently deployable services | ≥3 services with separate deployment lifecycles |
 | **BFF Pattern** | Backend-for-Frontend | Multiple frontend channels needing different API shapes |
 | **Event Sourcing / CQRS** | Event store + command/query separation | Audit-critical data or temporal query requirements |
@@ -41,7 +48,7 @@ For each extension, ask three questions:
 |-----------|--------------|-------------------|
 | Event Storming | Domain is process-driven and bounded contexts/aggregates are unclear or contested; experts disagree on the model | Simple CRUD; domain already well understood; boundaries obvious |
 | Domain Storytelling | Experts explain the domain as work narratives; you want the model to emerge from told stories | Structure is already clear; no access to domain experts who can narrate the work |
-| DDD Tactical | Domain has complex business rules spanning multiple entities; multiple teams own different domains | Simple CRUD; single domain; thin business logic layer |
+| DDD Tactical | Domain has complex business rules spanning multiple entities *within* one context (aggregate design, invariants, domain events) | Simple CRUD; single domain; thin business logic layer; or you only need the *relationships between* contexts — that's core (see above), not this opt-in |
 | Microservices | Services need independent scaling, deployment, or technology choices | All components deploy together; single team owns everything |
 | BFF Pattern | Mobile app needs different data than web; partner API needs different auth | Single frontend; all consumers need same API shape |
 | Event Sourcing | Legal requirement to reconstruct past states; "what happened when" queries | Current-state-only queries; simple update-in-place sufficient |
@@ -64,7 +71,7 @@ For each extension, ask three questions:
 | Event Sourcing | Event modeling skill; eventual consistency tolerance; projection management |
 | Resilience | Chaos engineering awareness; monitoring infrastructure; fallback design |
 | Feature Flags | Flag lifecycle management; test complexity management; release coordination |
-| Wardley Mapping | Comfort with value-chain / evolution mapping; a strategic view of the landscape |
+| Wardley Mapping | Comfort with value-chain / evolution mapping; a strategic view of the landscape. **The one extension needing no new specialist** — it adds no sub-role, so the primary CTO/Chief-Architect leads it directly |
 | Threat Modeling (deep) | Security-architecture experience; familiarity with STRIDE and structured threat enumeration |
 
 **If the team doesn't have the capability:** Consider whether the project timeline allows for learning, or whether a simpler pattern achieves 80% of the benefit with 20% of the complexity.
@@ -86,6 +93,24 @@ Each extension affects AI-DWG (Workspace Generator) generation and AI-GCE (Gover
 | Wardley Mapping | Indirect — informs technology-stack choices recorded as ADRs; no folder of its own | Indirect — governs via the stack decisions it justifies |
 | Threat Modeling (deep) | Security controls and threat mitigations flow into the security steering | Deep threat-mitigation verification on top of the baseline STRIDE checks |
 
+**Two extensions can force the same file.** Activating Microservices forces `resilience-standards.md` (plus `observability-tracing.md`) into existence regardless of your integration count; activating Resilience Patterns forces that same `resilience-standards.md` with full detail. Activate either one — or both — and the file gets generated; there's no conflict or double-generation to plan around.
+
+**Threat Modeling (deep) has a downstream target this table's two columns can't show: AI-TGE.** Every mitigation is explicitly mapped to whichever package will actually enforce or verify it — mitigations flagged for AI-GCE become compliance controls/hooks (shown above), but mitigations flagged for AI-TGE (AI-Driven Test Governance Engine) become security tests instead. A mitigation with no downstream home at all is treated as a red flag, not a stopping point.
+
+**If your build method is AI-DLC v2**, an activated extension's reach goes one hop further than AI-DWG and AI-GCE: its enriched rule file gets split and routed into the engine's own `memory/`/`knowledge/` trees, and any extension-driven ADR you locked gets checked against the engine's own regenerated design at its inception gate. See *How AI-DLC v2 Support Works* § "How AI-ADLC Extensions Flow Into the `aidlc/` Tree" for the full two-path breakdown.
+
+**The three questions, as a decision funnel:**
+
+```mermaid
+flowchart TD
+    Ext["Considering an extension"] --> Q1{"Q1: Does the architecture<br/>REQUIRE this pattern?"}
+    Q1 -->|"no"| Decline["Decline — don't activate<br/>just in case"]
+    Q1 -->|"yes"| Q2{"Q2: Can the team<br/>deliver this pattern?"}
+    Q2 -->|"no"| Learn["Consider timeline for learning,<br/>or a simpler pattern (80/20)"]
+    Q2 -->|"yes"| Q3{"Q3: What's the<br/>downstream impact?"}
+    Q3 --> Activate["Activate — record in adlc-state.md<br/>+ an ADR for the decision"]
+```
+
 ---
 
 ## When Extensions Are Presented
@@ -105,7 +130,7 @@ AI-ADLC presents each extension at the stage where the decision is architectural
 | Wardley Mapping | Stage 6 (Technology Stack) | Build-vs-buy positioning is a technology-stack decision |
 | Threat Modeling (deep) | Stage 8 (Security & Identity) | Layers deep threat analysis on the always-run STRIDE baseline |
 
-**You can decline now and activate later** — but activating later means re-running from the relevant stage (rules apply retroactively to prior decisions).
+**You can decline now and activate later** — say "Enable {extension}" at any point and its rules become binding from that point forward. Nothing is re-run retroactively: declining doesn't undo anything, and activating later doesn't reach back to re-check stages you already completed. The reverse works too — say "Disable {extension}" to turn one off mid-workflow — and either change is recorded in `adlc-state.md`.
 
 ---
 
@@ -128,9 +153,11 @@ Extensions are designed to compose without conflict:
 ### Composition Rules
 
 1. **Maximum active:** No formal limit, but >3 active extensions means very high complexity. Question whether the project truly needs all of them.
-2. **No conflicts by design:** Each extension adds rules in its own namespace (EVS-*, DST-*, DDD-*, MICRO-*, BFF-*, ES-*, RES-*, FF-*, WDL-*, THM-*). No rule from one extension contradicts another.
+2. **No conflicts by design:** Each extension adds rules in its own namespace (EVS-*, DST-*, DDD-*, MS-*, BFF-*, ES-*, RES-*, FF-*, WDL-*, THM-* — Team Topologies is TT-*). No rule from one extension contradicts another.
 3. **Additive only:** Extensions add constraints on top of core workflow. They never relax or remove core rules.
-4. **Override triggers:** Some extensions force conditional generation in AI-DWG regardless of normal triggers. Example: Microservices forces `resilience-standards.md` generation even if <3 integrations.
+4. **Override triggers:** Some extensions force conditional generation in AI-DWG regardless of normal triggers. Example: Microservices forces `resilience-standards.md` generation even if <3 integrations (see Question 3 above for the full overlap with Resilience Patterns).
+5. **Team Topologies is the one extension with a formally declared composition list** — its own rule file names its dependencies explicitly, unlike the "Common Combinations" above, which are architect judgment rather than a stated requirement. It builds on DDD Tactical's context map (each stream-aligned team owns one or more bounded contexts) and gives Microservices' "one team per service" rule its authoritative, designed home. See *How Team-Aligned Workspaces Work*.
+6. **Activating an extension can change gate strictness, not just add rules.** Team Topologies is the current example: seeding a governed `TEAM-*` assignment can flip a stage that would otherwise be `advisory` (lighter-touch review) into `locked` (the stricter tier) for that run. An extension's effect on the workflow isn't always "more rules to satisfy" — it can also be "a stricter gate to clear."
 
 ---
 
@@ -159,7 +186,7 @@ Activate {extension} because {rationale}.
 
 ## Consequences
 - Adds {N} blocking rules to architecture stages
-- AI-DWG will generate {additional steering files}
+- AI-DWG will generate {additional rule files}
 - AI-GCE will derive {additional rules}
 - Team must be familiar with {pattern concepts}
 ```
@@ -175,6 +202,7 @@ Activate {extension} because {rationale}.
 | All ten extensions active on a small project | Overwhelming constraint set; most rules won't apply | Match extensions to actual complexity — most projects need 0-2 |
 | Declining resilience with 5+ integrations | External dependencies WILL fail; no resilience = cascading outages | If you integrate heavily, resilience is not optional |
 | Activating Event Sourcing for "audit logging" | ES is a fundamental data model change, not just an audit trail | Use append-only audit log instead — much simpler |
+| Assuming Saga / cross-service consistency needs Microservices or Event Sourcing active | The Stage 5 checkpoint and Stage 11 Cross-Service Consistency loop are **core** — any flow tagged as spanning services needs a documented consistency strategy regardless of which extensions are on | Declining both extensions still means producing a Cross-Service Consistency ADR for any service-spanning flow; activating Microservices or Event Sourcing just upgrades that ADR into a full Saga Design Card or an event-sourced process manager |
 
 ---
 
@@ -186,7 +214,7 @@ Answer Yes/No for your project:
 |----------|---------------|
 | Domain is process/behaviour-heavy and boundaries are unclear? | Event Storming (then DDD / Event Sourcing) |
 | Domain experts explain the work better as told stories than as diagrams? | Domain Storytelling |
-| Multiple business domains with different rules? | DDD Tactical |
+| Complex business rules *inside* one bounded context (aggregates, invariants, domain events)? | DDD Tactical |
 | Services that must deploy independently? | Microservices |
 | Mobile + Web + Partner needing different API shapes? | BFF Pattern |
 | Must reconstruct historical state at any point in time? | Event Sourcing |
@@ -203,10 +231,12 @@ Answer Yes/No for your project:
 
 | Document | Location |
 |----------|----------|
-| How ADLC Extensions Work | `knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md` |
-| How ADLC Progressive Decomposition Works | `knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| Why Architecture Before Code Matters | `knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md` |
+| How ADLC Extensions Work | [`knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md`](HOW_ADLC_EXTENSIONS_WORK.md) |
+| How ADLC Progressive Decomposition Works | [`knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md`](HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md) |
+| How Team-Aligned Workspaces Work | [`knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md`](HOW_TEAM_ALIGNED_WORKSPACES_WORK.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How AI-DLC v2 Support Works | [`knowledge_docs/HOW_AIDLC_V2_SUPPORT_WORKS.md`](HOW_AIDLC_V2_SUPPORT_WORKS.md) |
+| Why Architecture Before Code Matters | [`knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md`](WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md) |
 
-*Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-05 (expanded to the 10 architecture-pattern extensions — added Domain Storytelling, Wardley Mapping, Threat Modeling; Team Topologies noted separately) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-13 (corrected DDD Tactical's decision criteria throughout, including the Quick Decision Matrix — its strategic half moved to core in 2026-09-07 and no longer belongs to this opt-in; fixed the rule-namespace list, `MICRO-*` → `MS-*`; corrected the "activating later re-runs retroactively" claim to the actual forward-only `Enable`/`Disable` mechanism; added Team Topologies' one formally-declared composition (DDD Tactical's context map + Microservices' MS-01) and the gate-strictness-flip consequence to Composition Rules; added the Saga/cross-service-consistency-is-core misconception to Common Mistakes; added the Microservices/Resilience shared forced-file overlap and Threat Modeling's AI-TGE downstream target to Question 3; linked How Team-Aligned Workspaces Work, referenced three times in prose but never linked; added the AI-DLC v2 one-hop-further note to Question 3 and linked How AI-DLC v2 Support Works, which now documents the two extension-to-engine propagation paths) · earlier 2026-09-07 (noted that a `multi-team` Program Profile decides Team Topologies and Event Storming automatically, ahead of this chooser) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

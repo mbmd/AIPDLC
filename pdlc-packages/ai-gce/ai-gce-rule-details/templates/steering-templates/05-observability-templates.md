@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Observability Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate observability-related steering files
+> **Purpose:** Used by the project-init-agent to generate observability-related rule files
 > in the target project's `rules/` folder. These templates encode logging standards,
 > tracing conventions, and sensitive data protection rules derived from `observability-logging.md`
 > and `observability-sensitive.md`.

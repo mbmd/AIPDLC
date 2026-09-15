@@ -24,6 +24,12 @@ WORKSPACE STATE (code + steering + hooks)
 AUDIT REPORT + UPDATED .compliance-state.json + COMPLIANCE LOG ENTRIES
 ```
 
+```mermaid
+flowchart TD
+    WS["Workspace state<br/>code + steering + hooks"] --> Audit["AI-GCE COMPLIANCE AUDIT<br/>RULE SCAN -> SCORE -> DRIFT CHECK -> REPORT"]
+    Audit --> Out["Audit report + updated<br/>.compliance-state.json + compliance log entries"]
+```
+
 ---
 
 ## The Audit Engine (3 Layers)
@@ -69,11 +75,20 @@ Drift occurs when the governance layer no longer matches the current workspace:
 
 | Drift Type | Detection Method | Implication |
 |-----------|-----------------|-------------|
-| **Steering-rule drift** | Rule references steering file that's been modified | Rule may enforce outdated patterns |
+| **Steering-rule drift** | Rule references rule file that's been modified | Rule may enforce outdated patterns |
 | **Architecture-steering drift** | AP changed but steering wasn't reconciled | Steering describes old architecture |
 | **Hook-rule mismatch** | Rule exists but no hook enforces it | Rule is documentation-only, not automated |
 | **Dead rules** | Rule never triggers (zero events in audit window) | Rule may be too broad or irrelevant |
 | **Orphaned hooks** | Hook exists but no corresponding rule | Enforcement without documented justification |
+
+```mermaid
+flowchart TD
+    L1["Layer 1: Rule Coverage Scan<br/>derivability, enforcement, activity, status"] --> L2["Layer 2: Compliance Scan<br/>scan codebase per rule, flag violations,<br/>compare against baseline"]
+    L2 --> L3["Layer 3: Drift Detection<br/>steering-rule drift, architecture-steering drift,<br/>hook-rule mismatch, dead rules, orphaned hooks"]
+    L1 --> Coverage["Output: rule coverage %"]
+    L2 --> Score["Output: category + overall compliance score"]
+    L3 --> DriftOut["Output: drift findings"]
+```
 
 ---
 
@@ -160,6 +175,14 @@ For SOC 2, ISO 27001, and similar certifications, the audit produces:
 | Rule coverage report | Layer 1 output | All required controls are implemented |
 | Hook execution count | Hook event logs | Automation is running, not just configured |
 | Tier progression record | State file tier changes | Governance matures with the project |
+| Drift coverage report | `.governance/drift-coverage.md` | **What each scan actually measured** — and, explicitly, what it could not |
+| Reproducible verdicts | The comparator scripts' structured output | The same workspace yields the same findings on re-run — an auditor can repeat the measurement |
+
+### Why the coverage report is the strongest evidence in this list
+
+Every other row proves that something *ran*. The coverage report proves what it *reached*. For an auditor, the difference is decisive: "we found no violations" is only meaningful alongside "and here is the share of the governed surface we were able to check." A clean report over partial coverage is a narrower claim than a clean report over full coverage, and the artifact now states which one you have — per element, with a reason for every gap.
+
+This also means an audit can no longer be quietly weakened by a scan losing its ability to see something. If a comparator stops being able to read a file, the affected elements move to **unmeasured** and say so, rather than silently dropping out of the violation count and making the score improve.
 
 ---
 
@@ -215,10 +238,10 @@ Started: {N} violations | Current: {N} | Resolved: {N} | New: {N}
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How to Run a Compliance Audit | `knowledge_docs/HOW_TO_RUN_A_COMPLIANCE_AUDIT.md` |
-| How to Scale Governance as Project Matures | `knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How to Run a Compliance Audit | [`knowledge_docs/HOW_TO_RUN_A_COMPLIANCE_AUDIT.md`](HOW_TO_RUN_A_COMPLIANCE_AUDIT.md) |
+| How to Scale Governance as Project Matures | [`knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md`](HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

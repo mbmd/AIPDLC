@@ -2,8 +2,27 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 
-**Version:** 0.1.0-beta.6
+**Version:** 0.1.0-beta.7
 **Author:** [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)
+
+---
+
+## Start With Your Question
+
+Most people arrive here with one question, not a general interest in methodology. Find yours.
+
+| You are a… | You are asking | Start here |
+|---|---|---|
+| **CTO / Chief Architect** | *Is AI quietly dismantling my architecture?* | **[The thirty-minute path](./QUICKSTART_CTO.md)** — point it at an existing repository and get a drift report and a scorecard, without adopting anything |
+| **Product Owner** | *Did we actually get the value we said we would?* | **[The product-owner path](./QUICKSTART_PRODUCT_OWNER.md)** — turn a rough idea into a brief that carries a hypothesis and a criterion that would kill it |
+| **Project Manager** | *When does it ship, and what is in the way?* | **[The project-manager path](./QUICKSTART_PROJECT_MANAGER.md)** — turn a requirement or an RFP into a charter, a RACI and a risk register |
+| **Portfolio Lead** | *Where is my portfolio risk concentrated?* | The portfolio layer — AI-ILC decides what becomes a project, AI-PPM governs the set of them |
+
+> **Want to see the output before you install anything?** The [worked example programme](./examples/) carries a confirmed context registry, a drift register with real dispositions, and a data surface that renders through the actual scorecard. It is invented for illustration, and says so — it is not a case study.
+
+**The positioning, in one sentence:** *AIFLC keeps the design of record and the system that is supposed to implement it from drifting apart — across many teams, while AI writes most of the code.*
+
+That is the whole claim. It is deliberately narrower than "AI makes delivery faster", which we cannot yet evidence and therefore do not assert — see [What This Family Does Not Do](#what-this-family-does-not-do).
 
 ---
 
@@ -14,6 +33,8 @@ The AI-* PDLC (Product Development Life Cycle) Family is part of **AIFLC** (AI F
 Each package is a set of markdown files you drop into your IDE workspace. The AI reads them and gains structured expertise: it knows what to ask, what to produce, and when to hand off to the next package in the chain. No plugins, no APIs, no vendor lock-in.
 
 **Think of it as:** Professional process knowledge, packaged so an AI assistant can execute it with human oversight at every gate.
+
+Idea is inspired by [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0).
 
 ---
 
@@ -85,7 +106,12 @@ flowchart LR
 
 ### 2. Install only what you need
 
-**Use the interactive installer** to pick packages and have them placed in the right location for your platform:
+**Clone the repo, then run the interactive installer** to pick packages and have them placed in the right location for your platform:
+
+```bash
+git clone https://github.com/mbmd/AIPDLC.git
+cd AIPDLC
+```
 
 ```powershell
 # Windows (from repo root)
@@ -140,6 +166,16 @@ Using AI-PILC, help me initiate this project from my requirements
 
 The AI reads the package's core workflow, adopts the appropriate professional role, and guides you through each stage with gates for your approval.
 
+**Or just say what you want to do.** The family ships one always-loaded entry point (the session orchestrator) that reads your intent and opens the one package that owns it — three verbs cover the whole chain:
+
+| You want to… | The orchestrator opens |
+|---|---|
+| **Decide** — evaluate an idea, initiate a project, prioritise a portfolio | AI-ILC · AI-PILC · AI-PPM |
+| **Design** — own the product, design the UX, architect the system, generate the workspace | AI-POLC · AI-UXD · AI-ADLC · AI-DWG |
+| **Govern** — enforce compliance, govern tests, route drift, read the data surface | AI-GCE · AI-TGE · AI-FLO · AI-DFE |
+
+Say **"continue"** in any session and it reports where every package stands and opens the one that's next. The packages are **not merged** — each keeps its own trigger, rules, and state file, and every one still works with the orchestrator absent. If you tell the first package you run that AI-FLO may hand off on its own, the next package opens in a fresh session without you asking for it (`HND__ mode manual` takes that back at any point); the default is that every hand-off waits for you.
+
 ---
 
 ## Key Design Principles
@@ -151,6 +187,28 @@ The AI reads the package's core workflow, adopts the appropriate professional ro
 - **Platform-agnostic.** Works with any AI coding assistant that reads workspace files.
 - **Adaptive depth.** Three tiers (Minimal / Standard / Comprehensive) adapt to project complexity.
 - **Generic.** Zero project-specific content. Works for any project, any domain, any technology.
+
+---
+
+## What This Family Does Not Do
+
+Every boundary below looks like a gap until you know it is deliberate. Stating them protects your judgement more than any feature does: a method that is vague about what it cannot do will be trusted for things it was never built to carry.
+
+**It does not require a server, and nothing in the method depends on one.** The design of record lives in your repository as files. The comparators that check reality against it run in your CI, or in a hook, next to your other checks. A control plane exists — a static site with a dashboard and a scorecard — but it is **optional**, it is generated *from* the repository rather than being a place data lives, and no gate anywhere consults it. If it is never built, is stale, or is deleted, every gate still passes exactly as before. This is deliberate: a governance dashboard that becomes load-bearing turns into an outage that blocks delivery.
+
+**It does not reduce the gate load of the AI development engine you pair it with.** This family governs the design that engine builds against; it does not stand between you and that engine's own approvals. Expect its gates to cost what they cost.
+
+**It does not verify generated code beyond what the comparators reach.** A comparator checks a governed element against the design of record. Code that no governed element covers is not checked, and every scan reports its own coverage precisely so that *nothing was found* can never be mistaken for *nothing was looked at*.
+
+**It does not make users, markets, or regulators respond any faster.** It can shorten the time to a decision and make the evidence behind it explicit. It has no effect on how long the world outside takes to answer.
+
+**It does not replace a product discovery practice — it governs one.** It requires each epic to carry a hypothesis, a way to validate it, and a criterion that would kill it, then checks whether anyone went back and looked. It does not tell you what to build or how to find out.
+
+**Its economics are unmeasured.** No claim here about reviewer hours, delivery speed, or cost is backed by measurement yet, because no instrumented programme has reported. Any number you are shown that lacks a source is a number to discount — including ours.
+
+**It does not guarantee that an external build engine retains a lesson.** When a workspace is generated for an external AI development engine, this family seeds that engine's own behavioural-rule files — and those files then belong to the engine and the team, who both write to them. An upgrade or an edit can remove a seeded rule, and nothing will fail. So durability does not come from leaving a lesson there: a lesson that matters is turned into something enforced on **this** side of the boundary — a canonical guardrail, a contract policy, or a recorded decision. The engine's memory is a place to seed and a place to harvest from, not the place a rule survives.
+
+**It does not reach up from a team's workspace.** Everything the control plane knows about a team is **read down**, on a schedule. A team's workspace never pushes into it, and no governance artifact is ever written into a team's workspace from above. The cost is that the control plane's view can be out of date — so it says so: a stale read is reported with its timestamp, never presented as current and never quietly skipped. Knowing the view is six hours old is more useful than a view that is silently wrong.
 
 ---
 
@@ -170,20 +228,17 @@ Portfolio layer · interactive workflow · optional pre-stage · speaks as a pro
 
 Turns a raw idea, brainstorm note, or change request into an evidence-based **Go / No-Go decision** plus a routed brief. It is the "funnel before the funnel" — the front door that decides whether an idea deserves to become a project at all.
 
-**Standalone:** Evaluates a single idea and hands you a decision + brief.
+- **Standalone:** Evaluates a single idea and hands you a decision + brief.
+- **In the chain:** The approved brief routes by **intent** — a new-project brief to AI-PILC, a feature or change-request brief to AI-PPM for an existing portfolio.
+- **Inputs:** Raw idea (any format)
+- **Output:** The **idea-management** cluster: `idea-register.md` (the funnel view), a per-idea entry, and a routed **Approved Idea / Feature / Change-Request Brief**, plus the `ilc-state.md` marker.
+- **How it works:** 6 stages — capture → shape → evaluate → scope → approve → route-handoff — with intent-based routing (`new-project` | `feature` | `change-request`) and depth that adapts to how heavy the idea is. Captures an early **lens** posture (AI / Automation) for downstream packages.
+- **Patterns:** Stage-gate innovation funnel · multi-criteria decision analysis (weighted scoring) · lean validation · impact / change classification.
+- **Boundary:** It decides and routes; it does not initiate the project or build the full business case (that is AI-PILC).
 
-**In the chain:** The approved brief routes by **intent** — a new-project brief to AI-PILC, a feature or change-request brief to AI-PPM for an existing portfolio.
+**Activate** `_ILC_` · **Marker** `ilc-state.md` · **Agent** `IQC__`
 
-**Inputs:** Raw idea (any format)
-**Output:** The **idea-management** cluster: `idea-register.md` (the funnel view), a per-idea entry, and a routed **Approved Idea / Feature / Change-Request Brief**, plus the `ilc-state.md` marker.
-
-**How it works:** 6 stages — capture → shape → evaluate → scope → approve → route-handoff — with intent-based routing (`new-project` | `feature` | `change-request`) and depth that adapts to how heavy the idea is. Captures an early **lens** posture (AI / Automation) for downstream packages.
-
-**Patterns:** Stage-gate innovation funnel · multi-criteria decision analysis (weighted scoring) · lean validation · impact / change classification.
-
-**Boundary:** It decides and routes; it does not initiate the project or build the full business case (that is AI-PILC).
-
-**Activate** `_ILC_` · **Marker** `ilc-state.md` · **Agent** `IQC__` · [Install](./pdlc-packages/ai-ilc/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-ilc/README.md)
+[Full README of AI-ILC (AI-Driven Idea Life Cycle)](./pdlc-packages/ai-ilc/README.md)
 
 ---
 
@@ -193,20 +248,17 @@ Portfolio layer · interactive workflow · speaks as a PMO / project manager
 
 Turns a raw requirement (or an Approved Idea Brief) into a complete, professional **Project Initiation Package (PIP)** — the charter, business case, and governance foundation a project needs before design begins. It **mints `projectId`**, the correlation key every later package carries.
 
-**Standalone:** Initiates from a verbal brief, a PRD, or raw requirements.
+- **Standalone:** Initiates from a verbal brief, a PRD, or raw requirements.
+- **In the chain:** Consumes an AI-ILC brief and its PIP becomes the input for AI-POLC, AI-UXD, and AI-ADLC.
+- **Inputs:** Raw requirement / Idea Brief
+- **Output:** The **project-initiation** cluster (PIP): `01_*.md … 12_*.md` (intake, analysis, feasibility, business case, charter, RACI, registers), a `PROJECT_INITIATION_PACKAGE_README.md`, and the `pilc-state.md` marker.
+- **How it works:** 6 phases — inception → assessment → justification → authorization → planning → mobilization — each gated for approval. **Promotes the lens modes** into the governance spine's `Lens_Status.md` so the rest of the chain knows which facets are on.
+- **Patterns:** PMBOK / PMI (Initiating + Planning) · PRINCE2 · stage-gate governance · business case / investment appraisal · ITIL-style service context · P×I risk.
+- **Boundary:** It initiates and justifies; it does not design architecture, backlog, or UX.
 
-**In the chain:** Consumes an AI-ILC brief and its PIP becomes the input for AI-POLC, AI-UXD, and AI-ADLC.
+**Activate** `_PILC_` · **Marker** `pilc-state.md` · **Agent** `IQA__`
 
-**Inputs:** Raw requirement / Idea Brief
-**Output:** The **project-initiation** cluster (PIP): `01_*.md … 12_*.md` (intake, analysis, feasibility, business case, charter, RACI, registers), a `PROJECT_INITIATION_PACKAGE_README.md`, and the `pilc-state.md` marker.
-
-**How it works:** 6 phases — inception → assessment → justification → authorization → planning → mobilization — each gated for approval. **Promotes the lens modes** into the governance spine's `Lens_Status.md` so the rest of the chain knows which facets are on.
-
-**Patterns:** PMBOK / PMI (Initiating + Planning) · PRINCE2 · stage-gate governance · business case / investment appraisal · ITIL-style service context · P×I risk.
-
-**Boundary:** It initiates and justifies; it does not design architecture, backlog, or UX.
-
-**Activate** `_PILC_` · **Marker** `pilc-state.md` · **Agent** `IQA__` · [Install](./pdlc-packages/ai-pilc/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-pilc/README.md)
+[Full README of AI-PILC (AI-Driven Project Initiation Life Cycle)](./pdlc-packages/ai-pilc/README.md)
 
 ---
 
@@ -216,20 +268,17 @@ Portfolio layer · adaptive engine (continuous, not a one-pass workflow) · spea
 
 Governs the **set** of projects — registers them, prioritizes across them, makes admit/pause/retire decisions, and dispatches authorization down to the Project layer. It reasons across MANY projects where the lifecycle packages each own ONE.
 
-**Standalone:** Manages a manual project list + status.
+- **Standalone:** Manages a manual project list + status.
+- **In the chain:** Ingests multiple PIPs + Approved Idea Briefs, and (via AI-FLO roll-up) live project status — then dispatches work down through AI-FLO.
+- **Inputs:** Multiple PIPs + briefs (+ AI-FLO roll-up)
+- **Output:** The **portfolio** cluster: `portfolio-register.md`, `strategic-alignment-map.md`, `prioritization-scorecard.md`, `governance-decision-records/`, `dispatch-authorizations/` (DA-*.md), a `portfolio-health-dashboard.md`, and the `ppm-state.md` marker.
+- **How it works:** 5 phases / 10 stages — intake → prioritization → authorization → monitoring → optimization — plus **7 opt-in extensions** (balancing, what-if, dependency, capacity, themes, finance, benefits). It aggregates downstream data by `projectId`; it never recomputes it.
+- **Patterns:** PMI Standard for Portfolio Management · MoP (AXELOS) · SAFe Lean Portfolio Management · stage-gate portfolio governance · benefits realization.
+- **Boundary:** It governs the portfolio; it is **lens-neutral** (aggregates, doesn't apply a facet) and never talks to Project-layer packages directly — all dispatch goes through AI-FLO.
 
-**In the chain:** Ingests multiple PIPs + Approved Idea Briefs, and (via AI-FLO roll-up) live project status — then dispatches work down through AI-FLO.
+**Activate** `_PPM_` · **Marker** `ppm-state.md` · **Agent** `PGA__`
 
-**Inputs:** Multiple PIPs + briefs (+ AI-FLO roll-up)
-**Output:** The **portfolio** cluster: `portfolio-register.md`, `strategic-alignment-map.md`, `prioritization-scorecard.md`, `governance-decision-records/`, `dispatch-authorizations/` (DA-*.md), a `portfolio-health-dashboard.md`, and the `ppm-state.md` marker.
-
-**How it works:** 5 phases / 10 stages — intake → prioritization → authorization → monitoring → optimization — plus **7 opt-in extensions** (balancing, what-if, dependency, capacity, themes, finance, benefits). It aggregates downstream data by `projectId`; it never recomputes it.
-
-**Patterns:** PMI Standard for Portfolio Management · MoP (AXELOS) · SAFe Lean Portfolio Management · stage-gate portfolio governance · benefits realization.
-
-**Boundary:** It governs the portfolio; it is **lens-neutral** (aggregates, doesn't apply a facet) and never talks to Project-layer packages directly — all dispatch goes through AI-FLO.
-
-**Activate** `_PPM_` · **Marker** `ppm-state.md` · **Agent** `PGA__` · [Install](./pdlc-packages/ai-ppm/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-ppm/README.md)
+[Full README of AI-PPM (AI-Driven Portfolio Management)](./pdlc-packages/ai-ppm/README.md)
 
 ---
 
@@ -241,20 +290,17 @@ Project layer · interactive workflow · step 1 of the sequential design chain �
 
 Turns a PIP (and/or AP) into a **Product Backlog Package (PBP)** — the product vision, roadmap, prioritized epics, and the quality bar (Definition of Ready / Done) that governs what "done" means downstream.
 
-**Standalone:** Works from a product brief or an existing backlog.
+- **Standalone:** Works from a product brief or an existing backlog.
+- **In the chain:** Reads the PIP, exchanges value goals with AI-UXD, and feeds its DoR/DoD + prioritization into AI-DWG. It **tags features** with the lens facets (`aiFeature` / `automationFeature`, derived `agenticProfile`) so UX, architecture, governance, and test know what to treat specially.
+- **Inputs:** PIP / AP
+- **Output:** The **product-backlog** cluster (PBP): `product-vision.md`, `roadmap.md` (Now/Next/Later), `epics/`, `prioritization-scorecard.md` (WSJF / MoSCoW), `definition-of-ready-done.md`, `product-risk-register.md`, a `management_framework/` spine contribution, and the `polc-state.md` marker.
+- **How it works:** 6 phases / 16 stages — foundation → strategy → governance → stakeholders → assembly → operations — plus a **Tier 2 story-elaboration** mode (INVEST, Given/When/Then; off by default in chain mode) and **7 opt-in extensions** (advanced discovery, user-story mapping, full traceability, full risk, full docs, quality review, MVP/MMP).
+- **Patterns:** Scrum product ownership · SAFe LPM · WSJF / MoSCoW · Impact Mapping / JTBD / OKRs · User Story Mapping · INVEST · Definition of Ready/Done.
+- **Boundary:** It owns the *what* and *why* (backlog, value, priority); it does not design UX or architecture, and it does not write stories in the chain unless Tier 2 is switched on.
 
-**In the chain:** Reads the PIP, exchanges value goals with AI-UXD, and feeds its DoR/DoD + prioritization into AI-DWG. It **tags features** with the lens facets (`aiFeature` / `automationFeature`, derived `agenticProfile`) so UX, architecture, governance, and test know what to treat specially.
+**Activate** `_POLC_` · **Marker** `polc-state.md` · **Agent** `BLH__`
 
-**Inputs:** PIP / AP
-**Output:** The **product-backlog** cluster (PBP): `product-vision.md`, `roadmap.md` (Now/Next/Later), `epics/`, `prioritization-scorecard.md` (WSJF / MoSCoW), `definition-of-ready-done.md`, `product-risk-register.md`, a `management_framework/` spine contribution, and the `polc-state.md` marker.
-
-**How it works:** 6 phases / 16 stages — foundation → strategy → governance → stakeholders → assembly → operations — plus a **Tier 2 story-elaboration** mode (INVEST, Given/When/Then; off by default in chain mode) and **7 opt-in extensions** (advanced discovery, user-story mapping, full traceability, full risk, full docs, quality review, MVP/MMP).
-
-**Patterns:** Scrum product ownership · SAFe LPM · WSJF / MoSCoW · Impact Mapping / JTBD / OKRs · User Story Mapping · INVEST · Definition of Ready/Done.
-
-**Boundary:** It owns the *what* and *why* (backlog, value, priority); it does not design UX or architecture, and it does not write stories in the chain unless Tier 2 is switched on.
-
-**Activate** `_POLC_` · **Marker** `polc-state.md` · **Agent** `BLH__` · [Install](./pdlc-packages/ai-polc/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-polc/README.md)
+[Full README of AI-POLC (AI-Driven Product Ownership Life Cycle)](./pdlc-packages/ai-polc/README.md)
 
 ---
 
@@ -264,66 +310,57 @@ Project layer · interactive workflow · step 2 of the sequential design chain �
 
 Turns a PIP / PBP into a **UX Design Package (UXP)** — research-grounded personas and journeys, information architecture, user flows, a token-based design system, and an accessibility baseline.
 
-**Standalone:** Works from a product brief + user research.
+- **Standalone:** Works from a product brief + user research.
+- **In the chain:** Reads the PIP/AP, exchanges with AI-POLC (value goals focus research), and feeds three downstreams: personas/journeys → AI-POLC, design-system + frontend-standards → AI-DWG, accessibility baseline → AI-GCE. Designs the **interaction facet** for tagged AI / automation / agentic features (human-in-the-loop, approval/override UX).
+- **Inputs:** PIP / PBP (+ AP)
+- **Output:** The **ux-design** cluster (UXP): `personas/`, `journeys/`, `information-architecture/`, `user-flows/`, `design-system/` (+ W3C design tokens, components), `accessibility-baseline.md` (WCAG 2.2 target), a `UXP_README.md`, and the `uxd-state.md` marker.
+- **How it works:** 5 phases / 16 stages — discover → define → design → validate → assemble — with full persona→journey→flow→screen→component→token traceability and 15 output templates.
+- **Patterns:** Double Diamond · Atomic Design · W3C Design Tokens · WCAG 2.2 · Jobs-to-be-Done · information architecture · journey / service mapping · heuristic evaluation.
+- **Boundary:** It designs the experience; it does not decide backlog priority (AI-POLC) or system architecture (AI-ADLC), and it does not write production UI code.
 
-**In the chain:** Reads the PIP/AP, exchanges with AI-POLC (value goals focus research), and feeds three downstreams: personas/journeys → AI-POLC, design-system + frontend-standards → AI-DWG, accessibility baseline → AI-GCE. Designs the **interaction facet** for tagged AI / automation / agentic features (human-in-the-loop, approval/override UX).
+**Activate** `_UXD_` · **Marker** `uxd-state.md` · **Agent** `UXC__`
 
-**Inputs:** PIP / PBP (+ AP)
-**Output:** The **ux-design** cluster (UXP): `personas/`, `journeys/`, `information-architecture/`, `user-flows/`, `design-system/` (+ W3C design tokens, components), `accessibility-baseline.md` (WCAG 2.2 target), a `UXP_README.md`, and the `uxd-state.md` marker.
-
-**How it works:** 5 phases / 16 stages — discover → define → design → validate → assemble — with full persona→journey→flow→screen→component→token traceability and 15 output templates.
-
-**Patterns:** Double Diamond · Atomic Design · W3C Design Tokens · WCAG 2.2 · Jobs-to-be-Done · information architecture · journey / service mapping · heuristic evaluation.
-
-**Boundary:** It designs the experience; it does not decide backlog priority (AI-POLC) or system architecture (AI-ADLC), and it does not write production UI code.
-
-**Activate** `_UXD_` · **Marker** `uxd-state.md` · **Agent** `UXC__` · [Install](./pdlc-packages/ai-uxd/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-uxd/README.md)
+[Full README of AI-UXD (AI-Driven UX Design)](./pdlc-packages/ai-uxd/README.md)
 
 ---
 
 #### 6 · AI-ADLC — *Design the system* (AI-Driven Architecture Design Life Cycle)
 
-Project layer · interactive workflow · step 3 (terminal predecessor) of the sequential design chain · speaks as a CTO / solution architect. *(Inspired by [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows).)*
+Project layer · interactive workflow · step 3 (terminal predecessor) of the sequential design chain · speaks as a CTO / solution architect.
 
 Turns a PIP (+ PBP + UXP) into an **Architecture Package (AP)** — a C4-decomposed design with technology decisions, security, data, API, and integration specs, all captured as reviewable Architecture Decision Records.
 
-**Standalone:** Works from requirements + a charter (or an existing architecture).
+- **Standalone:** Works from requirements + a charter (or an existing architecture).
+- **In the chain:** Consumes the PIP and its Project-layer peers, and its AP feeds AI-DWG, AI-UXD, and AI-TGE. It is where **file-ownership boundaries originate** (DDD) — DEFINE here → GENERATE at AI-DWG → ENFORCE at AI-GCE. Designs the **architecture facet** for tagged AI / automation / agentic features (model serving/RAG, tool-use, reasoning-loop).
+- **Inputs:** PIP (+ PBP + UXP)
+- **Output:** The **architecture** cluster (AP): `01_*.md … 11_*.md`, `ADR/`, vision, C4 L1–L3, tech-stack, security, data, API, integration, an `Architecture_Workbook.md`, a `management_framework/` spine contribution, an `ARCHITECTURE_PACKAGE_README.md`, and the `adlc-state.md` marker.
+- **How it works:** 5 phases — foundation → decomposition → decisions → design → assembly — with C4 progressive decomposition and ADRs, plus **10 opt-in extensions**: DDD (tactical) · **Event Storming** · Domain Storytelling · Microservices · BFF · Event Sourcing/CQRS · Resilience · Feature Flags · Wardley Mapping · Threat Modeling (STRIDE). (It ships a real `ROADMAP.md` for these.)
+- **Patterns:** C4 model · Architecture Decision Records · quality attributes / NFRs · plus the 10 extensions above.
+- **Boundary:** It designs the system; it does not scaffold the workspace (AI-DWG) or write application code.
 
-**In the chain:** Consumes the PIP and its Project-layer peers, and its AP feeds AI-DWG, AI-UXD, and AI-TGE. It is where **file-ownership boundaries originate** (DDD) — DEFINE here → GENERATE at AI-DWG → ENFORCE at AI-GCE. Designs the **architecture facet** for tagged AI / automation / agentic features (model serving/RAG, tool-use, reasoning-loop).
+**Activate** `_ADLC_` · **Marker** `adlc-state.md` · **Agent** `ADA__`
 
-**Inputs:** PIP (+ PBP + UXP)
-**Output:** The **architecture** cluster (AP): `01_*.md … 11_*.md`, `ADR/`, vision, C4 L1–L3, tech-stack, security, data, API, integration, an `Architecture_Workbook.md`, a `management_framework/` spine contribution, an `ARCHITECTURE_PACKAGE_README.md`, and the `adlc-state.md` marker.
-
-**How it works:** 5 phases — foundation → decomposition → decisions → design → assembly — with C4 progressive decomposition and ADRs, plus **10 opt-in extensions**: DDD (tactical) · **Event Storming** · Domain Storytelling · Microservices · BFF · Event Sourcing/CQRS · Resilience · Feature Flags · Wardley Mapping · Threat Modeling (STRIDE). (It ships a real `ROADMAP.md` for these.)
-
-**Patterns:** C4 model · Architecture Decision Records · quality attributes / NFRs · plus the 10 extensions above.
-
-**Boundary:** It designs the system; it does not scaffold the workspace (AI-DWG) or write application code.
-
-**Activate** `_ADLC_` · **Marker** `adlc-state.md` · **Agent** `ADA__` · [Install](./pdlc-packages/ai-adlc/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-adlc/README.md)
+[Full README of AI-ADLC (AI-Driven Architecture Design Life Cycle)](./pdlc-packages/ai-adlc/README.md)
 
 ---
 
 #### 7 · AI-DWG — *Prepare it* (AI-Driven Workspace Generator)
 
-Project layer · one-time generator + reconciler (the design→build hinge) · speaks as a DevOps / platform engineer. *(Inspired by [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows).)*
+Project layer · one-time generator + reconciler (the design→build hinge) · speaks as a DevOps / platform engineer.
 
-Composes a **ready-to-code development workspace (DW)** from whichever design peers exist — it *is* the workspace: steering rules, project docs, config, source skeleton, and the AI-DLC build inputs.
+Composes a **ready-to-code development workspace (DW)** from whichever design peers exist — it *is* the workspace: rules, project docs, config, source skeleton, and the AI-DLC build inputs.
 
-**Standalone:** Generates from any single structured package (AP, PBP, or UXP).
+- **Standalone:** Generates from any single structured package (AP, PBP, or UXP).
+- **In the chain:** Takes the **peer set** — AP ∥ PBP ∥ UXP, **any non-empty subset (≥1)** — and generates one output cluster per present input; an absent input skips its cluster with a quality-impact disclosure + your approval (no peer dominates). It **provisions AI-GCE and AI-TGE** into the generated workspace and the **lens scaffolding** for tagged features.
+- **Inputs:** AP ∥ PBP ∥ UXP (≥1)
+- **Output:** The **`{slug}-workspace/`** (IS the workspace): `rules/workspace-rules.md` + `.governance/workspace-manifest.yaml` (the marker) + 13+ tech steering (if AP), `design-system.md`/`frontend-standards.md` (if UXP), `vision.md` (if PBP), `technical-environment.md`/`ui-implementation-spec.md`, `DEFINITION_OF_DONE.md`, project docs, `.github/`/`.editorconfig`/`docker-compose.yml`/`CODEOWNERS`, a carried-forward `management_framework/` spine, and a `{src-structure}/` (if AP).
+- **How it works:** 3 modes — **1 generate** (forward) · **2 reconcile** (reverse-triggered when an upstream peer revises) · **3 brownfield** — over 27 mapping transforms, with non-destructive reconciliation and provenance tracking. Testing-strategy is **delegation-on-activation**: AI-TGE owns it when active, else AI-DWG produces a basic one.
+- **Patterns:** Project scaffolding / generators · policy-as-code · multi-source convergence + conditional generation · non-destructive reconciliation · provenance · AI-agnostic canonical + adapter rendering · day-1 developer experience.
+- **Boundary:** It prepares the workspace; it does not build the software (AI-DLC does) or make product/architecture decisions (it renders its peers' decisions).
 
-**In the chain:** Takes the **peer set** — AP ∥ PBP ∥ UXP, **any non-empty subset (≥1)** — and generates one output cluster per present input; an absent input skips its cluster with a quality-impact disclosure + your approval (no peer dominates). It **provisions AI-GCE and AI-TGE** into the generated workspace and the **lens scaffolding** for tagged features.
+**Activate** `_DWG_` · **Marker** `workspace-rules.md` (+ engine state `dwg-state.md`) · **Agent** `WIA__`
 
-**Inputs:** AP ∥ PBP ∥ UXP (≥1)
-**Output:** The **`{slug}-workspace/`** (IS the workspace): `.kiro/steering/workspace-rules.md` (the marker) + 13+ tech steering (if AP), `design-system.md`/`frontend-standards.md` (if UXP), `vision.md` (if PBP), `technical-environment.md`/`ui-implementation-spec.md`, `DEFINITION_OF_DONE.md`, project docs, `.github/`/`.editorconfig`/`docker-compose.yml`/`CODEOWNERS`, a carried-forward `management_framework/` spine, and a `{src-structure}/` (if AP).
-
-**How it works:** 3 modes — **1 generate** (forward) · **2 reconcile** (reverse-triggered when an upstream peer revises) · **3 brownfield** — over 27 mapping transforms, with non-destructive reconciliation and provenance tracking. Testing-strategy is **delegation-on-activation**: AI-TGE owns it when active, else AI-DWG produces a basic one.
-
-**Patterns:** Project scaffolding / generators · policy-as-code · multi-source convergence + conditional generation · non-destructive reconciliation · provenance · AI-agnostic canonical + adapter rendering · day-1 developer experience.
-
-**Boundary:** It prepares the workspace; it does not build the software (AI-DLC does) or make product/architecture decisions (it renders its peers' decisions).
-
-**Activate** `_DWG_` · **Marker** `workspace-rules.md` (+ engine state `dwg-state.md`) · **Agent** `WIA__` · [Install](./pdlc-packages/ai-dwg/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-dwg/README.md)
+[Full README of AI-DWG (AI-Driven Workspace Generator)](./pdlc-packages/ai-dwg/README.md)
 
 ---
 
@@ -331,47 +368,41 @@ Composes a **ready-to-code development workspace (DW)** from whichever design pe
 
 #### 8 · AI-GCE — *Guard it* (AI-Driven Governance & Compliance Engine)
 
-Project layer · adaptive governance engine · companion (runs in the generated workspace, alongside AI-DLC) · speaks as a compliance / governance lead. *(Inspired by [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows).)*
+Project layer · adaptive governance engine · companion (runs in the generated workspace, alongside AI-DLC) · speaks as a compliance / governance lead.
 
 Reads the development workspace and derives a **compliance & enforcement layer** — the hooks, rules, agents, and audit log that keep the build inside its own declared standards, continuously.
 
-**Standalone:** Derives governance for any workspace that has `.kiro/steering/` files.
+- **Standalone:** Derives governance for any workspace that has `rules/` files.
+- **In the chain:** AI-DWG provisions it, and it re-derives selectively whenever the workspace updates. It is the **ENFORCE** end of the ADLC→DWG→GCE file-ownership relay and enforces **Team Topologies** boundaries (`GOV-TT`) from the module structure + CODEOWNERS. Governs tagged AI / automation features via lens agents.
+- **Inputs:** Development workspace (`workspace-rules.md`, DoD, TEAM_AGREEMENTS, CODEOWNERS, folder layout)
+- **Output:** A compliance layer: `.compliance-state.json`, `.governance/hooks/*.json` (the marker folder; rendered per platform — `.kiro/hooks/*.kiro.hook` on Kiro — 9 always + up to 6 conditional), `.governance/agents/*.md` (8 process agents, GCE-AG-01..08), `.governance/` (rules: 10 always + 12 tier-gated; log; README; AGENT-GUIDE; AGENT_REGISTRY), and a `compliance-dashboard.md`.
+- **How it works:** 5 modes (4 inside one team workspace + Mode 5 set governance from the Layer-2 control plane) over a **3-tier progressive maturity** model, two-source derivation (architectural + non-architectural), and ~23 derivation generators. Every JSONL log event carries `projectId`.
+- **Patterns:** **Team Topologies** (GOV-TT enforcement) · policy-as-code · separation of duties & change control · two-source derivation · progressive maturity (3 tiers) · audit trail · configuration-drift detection.
+- **Boundary:** It governs code discipline; it does not run tests (AI-TGE) or execute/deploy code. It enforces rules; it never authors upstream design.
 
-**In the chain:** AI-DWG provisions it, and it re-derives selectively whenever the workspace updates. It is the **ENFORCE** end of the ADLC→DWG→GCE file-ownership relay and enforces **Team Topologies** boundaries (`GOV-TT`) from the module structure + CODEOWNERS. Governs tagged AI / automation features via lens agents.
+**Activate** `_GCE_` · **Marker** `.governance/hooks/` folder (+ `.compliance-state.json`) · **Agents** GCE-AG-01..08 (+ lens `AIG__`/`ATG__`)
 
-**Inputs:** Development workspace (`workspace-rules.md`, DoD, TEAM_AGREEMENTS, CODEOWNERS, folder layout)
-**Output:** A compliance layer: `.compliance-state.json`, `.kiro/hooks/*.kiro.hook` (the marker folder — 9 always + up to 6 conditional), `.kiro/agents/*.md` (8 process agents, GCE-AG-01..08), `.governance/` (rules: 10 always + 12 tier-gated; log; README; AGENT-GUIDE; AGENT_REGISTRY), and a `compliance-dashboard.md`.
-
-**How it works:** 4 modes over a **3-tier progressive maturity** model, two-source derivation (architectural + non-architectural), and ~23 derivation generators. Every JSONL log event carries `projectId`.
-
-**Patterns:** **Team Topologies** (GOV-TT enforcement) · policy-as-code · separation of duties & change control · two-source derivation · progressive maturity (3 tiers) · audit trail · configuration-drift detection.
-
-**Boundary:** It governs code discipline; it does not run tests (AI-TGE) or execute/deploy code. It enforces rules; it never authors upstream design.
-
-**Activate** `_GCE_` · **Marker** `.kiro/hooks/` folder (+ `.compliance-state.json`) · **Agents** GCE-AG-01..08 (+ lens `AIG__`/`ATG__`) · [Install](./pdlc-packages/ai-gce/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-gce/README.md)
+[Full README of AI-GCE (AI-Driven Governance & Compliance Engine)](./pdlc-packages/ai-gce/README.md)
 
 ---
 
 #### 9 · AI-TGE — *Test it* (AI-Driven Test Governance Engine)
 
-Project layer · hybrid test-governance engine · companion (runs alongside AI-DLC, sibling of AI-GCE) · speaks as a QA / test architect. *(Inspired by [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows).)*
+Project layer · hybrid test-governance engine · companion (runs alongside AI-DLC, sibling of AI-GCE) · speaks as a QA / test architect.
 
 Derives which tests **must** exist from architectural commitments, then continuously tracks whether they do — answering "did we test what we designed, and which missing tests matter most?"
 
-**Standalone:** (four auto-detected modes) An AP yields an architecture-derived strategy, existing tests yield a brownfield assessment, and a running build yields observation-only tracking.
+- **Standalone:** (four auto-detected modes) An AP yields an architecture-derived strategy, existing tests yield a brownfield assessment, and a running build yields observation-only tracking.
+- **In the chain:** Reads AP + DW + AI-DLC state for full strategy + observation, and **owns `testing-strategy.md`** when active (AI-DWG defers to it). Tests tagged AI / automation / agentic features via lens agents.
+- **Inputs:** AP + DW + `aidlc-docs`
+- **Output:** The **`.governance/test/`** layer: `test-strategy.md`, `test-register.md`, `coverage-report.md`, `debt-scorecard.md`, `defect-log.md`, a `quality-dashboard.md`, and the `tge-state.md` marker.
+- **How it works:** 2 phases / 12 stages — Strategy (Stages 1–6: detection, architecture reading, requirement derivation, brownfield, strategy, risk scoring) + Observation (Stages 7–12: state observation, acceptance mapping, coverage, reconciliation, defects, debt) — across 4 modes, with 4-factor risk scoring and adaptive depth (Minimal / Standard / Comprehensive).
+- **Patterns:** ISTQB taxonomy · IEEE 829 · risk-based testing · test pyramid · two-source derivation · commitment-based coverage · technical-debt governance.
+- **Boundary:** It governs test accountability; it never writes or runs test code, and it is complementary to (not a replacement for) AI-GCE (code compliance).
 
-**In the chain:** Reads AP + DW + AI-DLC state for full strategy + observation, and **owns `testing-strategy.md`** when active (AI-DWG defers to it). Tests tagged AI / automation / agentic features via lens agents.
+**Activate** `_TGE_` · **Marker** `.governance/test/tge-state.md` · **Agents** `TGV__` / `CVR__` (+ lens `AIQ__`/`ATQ__`)
 
-**Inputs:** AP + DW + `aidlc-docs`
-**Output:** The **`.governance/test/`** layer: `test-strategy.md`, `test-register.md`, `coverage-report.md`, `debt-scorecard.md`, `defect-log.md`, a `quality-dashboard.md`, and the `tge-state.md` marker.
-
-**How it works:** 2 phases / 12 stages — Strategy (Stages 1–6: detection, architecture reading, requirement derivation, brownfield, strategy, risk scoring) + Observation (Stages 7–12: state observation, acceptance mapping, coverage, reconciliation, defects, debt) — across 4 modes, with 4-factor risk scoring and adaptive depth (Minimal / Standard / Comprehensive).
-
-**Patterns:** ISTQB taxonomy · IEEE 829 · risk-based testing · test pyramid · two-source derivation · commitment-based coverage · technical-debt governance.
-
-**Boundary:** It governs test accountability; it never writes or runs test code, and it is complementary to (not a replacement for) AI-GCE (code compliance).
-
-**Activate** `_TGE_` · **Marker** `.governance/test/tge-state.md` · **Agents** `TGV__` / `CVR__` (+ lens `AIQ__`/`ATQ__`) · [Install](./pdlc-packages/ai-tge/setup/INSTALL.md) · [Full README](./pdlc-packages/ai-tge/README.md)
+[Full README of AI-TGE (AI-Driven Test Governance Engine)](./pdlc-packages/ai-tge/README.md)
 
 ---
 
@@ -383,18 +414,13 @@ The family's **edge router**, on the boundary between the Portfolio and Project 
 
 Carries decisions down and status up — it reads every package's state marker, decides the next hop along the family's bindings graph, validates the gate at each hop, and flags conflicts. It turns a set of independent packages into a coordinated pipeline.
 
-**Standalone:** Additive and never required — without it, same-layer packages still hand off via direct marker detection; it adds cross-layer and cross-family coordination and is never a single point of failure. It is **advisory** (records routing decisions for a human to act on; does not auto-start sessions).
-
-**In the chain:** Same as standalone — it is always additive, never gating.
-
-**Inputs:** Any package's `*-state.md` marker (wildcard) + the fabric trio (`FAMILY_BINDINGS.md` / `GATE_PROTOCOL.md` / `FAMILY_INTERFACE.md`)
-**Output:** Routing artifacts under `_FLO_/`: `flo-state.md` (marker), `routing-table.md`, `routing-log.md` (append-only), `fabric-audit-log.md`, `conflict-alerts/`, `readiness-checks/`.
-
-**How it works:** 3 phases / 10 stages — configure → route → monitor — across 3 topology modes (co-located, hub-and-spoke, fully distributed), with flag-and-hold conflict detection (10 types, C1–C10), an anti-deadlock timeout + operator force-through, and drift brokering (`DFT__ route`). Emits the internal capability `orchestration-state@1`.
-
-**Patterns:** Orchestration (mediator/router) · orchestration⇄choreography hybrid · content-based routing · quality-gate validation · flag-and-hold (circuit-breaker analog) · saga / long-running coordination · correlation identifier · append-only audit log.
-
-**Boundary:** It routes and records; it never decides *what* to build (AI-PPM decides; the operator overrides), never produces a package's artifacts, and (in v1.0) never auto-executes a session.
+- **Standalone:** Additive and never required — without it, same-layer packages still hand off via direct marker detection; it adds cross-layer and cross-family coordination and is never a single point of failure. It is **advisory** (records routing decisions for a human to act on; does not auto-start sessions).
+- **In the chain:** Same as standalone — it is always additive, never gating.
+- **Inputs:** Any package's `*-state.md` marker (wildcard) + the fabric trio (`FAMILY_BINDINGS.md` / `GATE_PROTOCOL.md` / `FAMILY_INTERFACE.md`)
+- **Output:** Routing artifacts under `_FLO_/`: `flo-state.md` (marker), `routing-table.md`, `routing-log.md` (append-only), `fabric-audit-log.md`, `conflict-alerts/`, `readiness-checks/`.
+- **How it works:** 3 phases / 10 stages — configure → route → monitor — across 3 topology modes (co-located, hub-and-spoke, fully distributed), with flag-and-hold conflict detection (10 types, C1–C10), an anti-deadlock timeout + operator force-through, and drift brokering (`DFT__ route`). Emits the internal capability `orchestration-state@1`.
+- **Patterns:** Orchestration (mediator/router) · orchestration⇄choreography hybrid · content-based routing · quality-gate validation · flag-and-hold (circuit-breaker analog) · saga / long-running coordination · correlation identifier · append-only audit log.
+- **Boundary:** It routes and records; it never decides *what* to build (AI-PPM decides; the operator overrides), never produces a package's artifacts, and (in v1.0) never auto-executes a session.
 
 **Activate** `_FLO_` · **Marker** `flo-state.md` · **Agents** `FHC__` (health) / `FIA__` (integrity) · Setup & full README ship inside the `ai-flo/` fabric engine (`ai-flo/setup/INSTALL.md` and `ai-flo/README.md`), which is delivered alongside the family.
 
@@ -406,18 +432,13 @@ The family's **data layer** · continuous fabric engine (family-agnostic) · sol
 
 Gathers every package's scattered Markdown output, shapes it into schema-validated JSON per consumer need, and distributes it to one governed read-point — so dashboards, extensions, and reports get clean, machine-readable data without knowing where the raw files live.
 
-**Standalone:** Additive and never required — packages produce their Markdown with or without it; it adds a machine-readable surface on top. Producers and consumers are fully decoupled: a producer just emits Markdown; a consumer declares a demand and reads `REGISTRY.json`.
-
-**In the chain:** Same as standalone — it is always additive, never gating.
-
-**Inputs:** Every package's output marker (wildcard) + each consumer's declared `data-demand/` declarations
-**Output:** The **`pdlc-ws/data/`** surface: `REGISTRY.json` (the single index), per-package `{pkg}-data.json` (Layer 1) + demand-shaped consumer outputs (Layer 2), `CONSUMER_REGISTRY.md`, `history/` snapshots, and the `dfe-state.md` marker.
-
-**How it works:** 3 phases — configure (discover) → operate (gather, shape, distribute, monitor) → govern (validate, freshness, history, cleanup) — a two-layer pipeline, schema-on-write, and graceful degradation (a missing source becomes a `null` field, never an error). Emits the internal capability `data-surface@1`.
-
-**Patterns:** ETL / ingestion pipeline · single source of truth (registry) · schema-on-write (contract-first) · publisher/subscriber decoupling · single-writer ownership · snapshotting · null-object degradation · materialized view.
-
-**Boundary:** It fabricates a data surface; it never authors or edits a package's source content, never routes decisions or decides when a package runs (that is AI-FLO), and never writes outside `pdlc-ws/data/`.
+- **Standalone:** Additive and never required — packages produce their Markdown with or without it; it adds a machine-readable surface on top. Producers and consumers are fully decoupled: a producer just emits Markdown; a consumer declares a demand and reads `REGISTRY.json`.
+- **In the chain:** Same as standalone — it is always additive, never gating.
+- **Inputs:** Every package's output marker (wildcard) + each consumer's declared `data-demand/` declarations
+- **Output:** The **`pdlc-ws/data/`** surface: `REGISTRY.json` (the single index), per-package `{pkg}-data.json` (Layer 1) + demand-shaped consumer outputs (Layer 2), `CONSUMER_REGISTRY.md`, `history/` snapshots, and the `dfe-state.md` marker.
+- **How it works:** 3 phases — configure (discover) → operate (gather, shape, distribute, monitor) → govern (validate, freshness, history, cleanup) — a two-layer pipeline, schema-on-write, and graceful degradation (a missing source becomes a `null` field, never an error). Emits the internal capability `data-surface@1`.
+- **Patterns:** ETL / ingestion pipeline · single source of truth (registry) · schema-on-write (contract-first) · publisher/subscriber decoupling · single-writer ownership · snapshotting · null-object degradation · materialized view.
+- **Boundary:** It fabricates a data surface; it never authors or edits a package's source content, never routes decisions or decides when a package runs (that is AI-FLO), and never writes outside `pdlc-ws/data/`.
 
 **Activate** `_DFE_` (operations `DAT__`) · **Marker** `dfe-state.md` · **Agents** `DHC__` (health) / `DFA__` (integrity) · Setup & full README ship inside the `ai-dfe/` fabric engine (`ai-dfe/setup/INSTALL.md` and `ai-dfe/README.md`), which is delivered alongside the family.
 
@@ -469,7 +490,7 @@ This block is a machine-readable index of the whole family. An AI assistant can 
 brand: AIFLC
 family: pdlc
 family_repo: AIPDLC
-version: 0.1.0-beta.6
+version: 0.1.0-beta.7
 package_home: .aiflc/pdlc/          # uniform on EVERY platform (cores + rule-details + fabric)
 source_root: pdlc-packages/          # clone root of this repo
 workspace_output_root: pdlc-ws/      # all runtime output nests here
@@ -557,7 +578,7 @@ packages:
     layer: project
     type: adaptive-governance-engine (companion, alongside the build)
     activate: _GCE_
-    marker: .kiro/hooks/                   # folder (+ .compliance-state.json)
+    marker: .governance/hooks/                   # folder (+ .compliance-state.json)
     reads: workspace-rules.md (the DW)
     consumes_capability: development-workspace@1
     produces: compliance & enforcement layer (hooks, rules, agents, JSONL audit log)
@@ -789,7 +810,7 @@ The `knowledge_docs/` folder ships with this repo as **deep-dive reference mater
 | [Anatomy of a Steering File](./knowledge_docs/ANATOMY_OF_A_STEERING_FILE.md) | Structure of workspace-rules and tech steering |
 | [Anatomy of a Hook](./knowledge_docs/ANATOMY_OF_A_HOOK.md) | Structure of GCE-generated hooks |
 | [Anatomy of an ADR](./knowledge_docs/ANATOMY_OF_AN_ADR.md) | Architecture Decision Record format |
-| [Knowledge Documents Catalogue](./knowledge_docs/_KNOWLEDGE_DOCUMENTS_CATALOGUE.md) | Full index of all 90+ documents |
+| [Knowledge Documents Catalogue](./knowledge_docs/_KNOWLEDGE_DOCUMENTS_CATALOGUE.md) | Full index of all 118 written documents (132 registered, including what's planned) |
 
 > **See also:** [WHITEPAPER.md](./narrative/WHITEPAPER.md) — the comprehensive design narrative covering philosophy, architecture, and the full family model.
 
@@ -803,14 +824,11 @@ To report a vulnerability, see [SECURITY.md](./SECURITY.md).
 
 ## License
 
-**Apache License 2.0 with Attribution Addendum**
+**Apache License 2.0**
 
-Free to use for personal, commercial, educational, and organizational purposes. Modify and distribute freely. One requirement:
+Free to use for personal, commercial, educational, and organizational purposes. Modify and distribute freely. Redistributions keep the copyright and attribution notices in [NOTICE](./NOTICE), as Apache 2.0 Section 4(d) requires. Nothing else is owed.
 
-> Any distributed product substantially based on the PDLC family of AIFLC must include:
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
-
-See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) for full terms.
+Saying *Built with AIFLC* is welcome and voluntary — see [TRADEMARK_POLICY.md](./TRADEMARK_POLICY.md) for the line, the badge, and how to be listed in the showcase. See [LICENSE](./LICENSE), [NOTICE](./NOTICE), and [LICENSING_FAQ.md](./LICENSING_FAQ.md) for full terms.
 
 > AIFLC is licensed **per family**. This license covers the PDLC family only. Other AIFLC families are separate repositories with their own license terms.
 

@@ -55,7 +55,7 @@ If this file does not exist or has no `mcpServers` entries → skip entirely.
 
 ## Derivation Method
 
-Unlike other generators that read steering content, MCP rules are derived by SCANNING the mcp.json file:
+Unlike other generators that read rule content, MCP rules are derived by SCANNING the mcp.json file:
 
 | Scan For | Generates |
 |----------|-----------|

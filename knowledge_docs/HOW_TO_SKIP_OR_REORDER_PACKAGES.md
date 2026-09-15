@@ -8,6 +8,13 @@
 
 Every package works alone. The chain is an **enrichment layer, not a hard dependency** — running the package before it makes a package's job easier and richer, but no package *requires* its predecessor. Each one looks for its predecessor's **marker file**; if the marker is there it reads that rich input, and if it isn't, it switches to **standalone mode** and asks you structured questions instead. There is deliberately no "you must run package X first" error anywhere in the family.
 
+```mermaid
+flowchart TD
+    Package["Package starts"] --> Check{"Predecessor's<br/>marker file present?"}
+    Check -->|"yes"| Chain["Reads the rich input<br/>(chain mode)"]
+    Check -->|"no"| Standalone["Switches to standalone mode:<br/>asks structured questions instead"]
+```
+
 That single design choice is what makes skipping and reordering safe.
 
 ---
@@ -22,7 +29,7 @@ Install and run only the package that does the job you want, and give it your ow
 |----------|----------|---------------------|
 | **AI-ADLC (Architecture Design Life Cycle)** | Initiation (AI-PILC (Project Initiation Life Cycle)) | Requirements + constraints directly |
 | **AI-DWG (Workspace Generator)** | Initiation + design | Architecture docs in any format |
-| **AI-GCE (Governance & Compliance Engine)** | Everything upstream | Any workspace with a `.kiro/steering/` folder |
+| **AI-GCE (Governance & Compliance Engine)** | Everything upstream | Any workspace with a `rules/` folder |
 | **AI-POLC (Product Ownership Life Cycle)** | Initiation | A product vision or feature list |
 | **AI-UXD (UX Design)** | Initiation + backlog | A product brief or feature list to design around |
 
@@ -31,6 +38,16 @@ When you enter standalone, the package detects what kind of input you gave it �
 ### Way 2 — Feed AI-DWG only part of its inputs
 
 AI-DWG composes a development workspace from up to three inputs — the Architecture Package, the Product Backlog Package, and the UX Design Package. It accepts **any non-empty subset (one, two, or all three)**. It generates only the output clusters whose input is present, and for every absent input it shows a **quality-impact disclosure and asks for your approval** before proceeding.
+
+```mermaid
+flowchart TD
+    AP["Architecture Package"] --> DWG["AI-DWG"]
+    PBP["Product Backlog Package, optional"] -.-> DWG
+    UXP["UX Design Package, optional"] -.-> DWG
+    DWG --> Check{"Any input absent?"}
+    Check -->|"yes"| Disclose["Quality-impact disclosure<br/>+ ask for approval"]
+    Check -->|"no"| Full["Full-quality generation"]
+```
 
 So you can run `AI-ADLC → AI-DWG` and skip UX and backlog entirely — DWG builds the architecture-derived workspace and tells you what the missing inputs would have added.
 
@@ -92,11 +109,11 @@ Skipping and reordering are allowed, but the family surfaces the trade-off rathe
 
 | Document | Location |
 |----------|----------|
-| When to Use Standalone vs Chain | `knowledge_docs/WHEN_TO_USE_STANDALONE_VS_CHAIN.md` |
-| Pattern: Graceful Standalone | `knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How the Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| Why the Lifecycle Sequence Matters | `knowledge_docs/WHY_LIFECYCLE_SEQUENCE_MATTERS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| When to Use Standalone vs Chain | [`knowledge_docs/WHEN_TO_USE_STANDALONE_VS_CHAIN.md`](WHEN_TO_USE_STANDALONE_VS_CHAIN.md) |
+| Pattern: Graceful Standalone | [`knowledge_docs/PATTERN_GRACEFUL_STANDALONE.md`](PATTERN_GRACEFUL_STANDALONE.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How the Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| Why the Lifecycle Sequence Matters | [`knowledge_docs/WHY_LIFECYCLE_SEQUENCE_MATTERS.md`](WHY_LIFECYCLE_SEQUENCE_MATTERS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-22 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

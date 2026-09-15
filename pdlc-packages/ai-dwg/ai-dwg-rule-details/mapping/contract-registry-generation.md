@@ -37,7 +37,7 @@ API Designer (contract-first, versioning, compatibility) layered with Team Topol
 
 | Source | What to Extract | Used For |
 |--------|-----------------|----------|
-| AP `team-context-registry.md` | Each team's `publishesContracts` + `consumesContracts` (@ pinned version) | Who owns / consumes what |
+| AP `context-registry.md` (formerly `team-context-registry.md`) | Each team's `publishesContracts` + `consumesContracts` (@ pinned version) | Who owns / consumes what |
 | AP Stage 10 (API Architecture) | API specs (OpenAPI) | Registry contract files |
 | AP Stage 11 (Integration) | Event/async contracts (AsyncAPI, JSON-schema events) | Registry contract files |
 | `microservices` extension (MS-06 schema registry) | Compatibility policy per contract | Registry compatibility metadata |
@@ -98,7 +98,7 @@ Each team workspace receives a **read-only** copy of the contracts it **produces
 ## Transformation Rules
 
 ### Rule 1: One Owner Per Contract
-Each contract is owned by exactly one producing team (from `team-context-registry`). The registry records the owner; only the owner's edits at L2 are authoritative.
+Each contract is owned by exactly one producing team (from `context-registry.md`). The registry records the owner; only the owner's edits at L2 are authoritative.
 
 ### Rule 2: Consumers Pin Versions
 Every `consumesContracts` entry carries a pinned version (`@^1.2`). The L3 copy is stamped with that pinned version.
@@ -119,7 +119,7 @@ OpenAPI/AsyncAPI/JSON-schema generated only where the AP defines them. No specul
 | Situation | Response |
 |-----------|----------|
 | `workspaceTopology: single` | SKIP — no cross-workspace seam; contracts stay in the single workspace |
-| No `team-context-registry.md` | Derive producer/consumer from CODEOWNERS `contracts/` ownership + MS-06 (name-based) |
+| `context-registry.md` has no `TEAM-*` rows | Derive producer/consumer from CODEOWNERS `contracts/` ownership + MS-06 (name-based) |
 | `microservices` extension absent | Registry still built; compatibilityPolicy defaults to `backward` (safe) |
 | A contract with no external consumer | Register it under its owner; no read-only copy pushed to other teams |
 | polyrepo layout | Authoritative registry may be its own repo; read-only pinned copies pushed per member repo |

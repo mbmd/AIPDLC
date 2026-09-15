@@ -1,6 +1,6 @@
 # Reference Map: Built-In Baseline Rules
 
-**Purpose:** Complete reference of all 10 universal baseline rules that AI-GCE (Governance & Compliance Engine) enforces regardless of steering content — the methodology floor that every project gets even with zero steering files.
+**Purpose:** Complete reference of all 10 universal baseline rules that AI-GCE (Governance & Compliance Engine) enforces regardless of rule content — the methodology floor that every project gets even with zero rule files.
 
 ---
 
@@ -30,6 +30,15 @@
 | Steering is SILENT on baseline topic | Baseline stands alone (minimum governance) |
 | No steering exists at all | All 10 baseline rules active (minimum viable governance) |
 
+```mermaid
+flowchart TD
+    Topic["Baseline rule topic"] --> Check{"What does steering say?"}
+    Check -->|"more specific rule on same topic"| Enrich["Project rule ENRICHES baseline<br/>(both apply)"]
+    Check -->|"contradicts baseline"| Wins["Project rule WINS"]
+    Check -->|"silent on this topic"| Alone["Baseline stands alone"]
+    Check -->|"no steering exists at all"| AllBaseline["All 10 baseline rules active"]
+```
+
 **Example:** Baseline says "naming MUST follow a consistent convention" (generic). If `naming-conventions.md` exists, it provides SPECIFICS ("files use kebab-case, classes use PascalCase"). The baseline's generic rule is satisfied by the specific steering. Both contribute — no conflict.
 
 ---
@@ -58,10 +67,19 @@ Baseline rules ARE Tier 1 rules — but not all Tier 1 rules are baseline:
 ```
 TIER 1 RULES
 ├── Baseline rules (10) ← Always present, even with zero steering
-└── Steering-derived Tier 1 rules ← Only present if steering exists
+└── rules-derived Tier 1 rules ← Only present if steering exists
     ├── From naming-conventions.md → specific naming rules
     ├── From security-rules.md → specific security patterns
     └── From session-governance.md → specific session rules
+```
+
+```mermaid
+flowchart TD
+    Tier1["Tier 1 rules"] --> Baseline["Baseline rules (10)<br/>always present, even with zero steering"]
+    Tier1 --> Steering["rules-derived Tier 1 rules<br/>only present if steering exists"]
+    Steering --> Naming["From naming-conventions.md"]
+    Steering --> Security["From security-rules.md"]
+    Steering --> Session["From session-governance.md"]
 ```
 
 **Baseline = the FLOOR of Tier 1.** Even a workspace with no steering gets these 10 rules. Steering adds MORE Tier 1 rules on top.
@@ -77,7 +95,7 @@ Each baseline rule has a corresponding enforcement:
 | GOV-B01 | `askAgent` | preToolUse (shell — git push/merge) |
 | GOV-B02 | `askAgent` | promptSubmit |
 | GOV-B03 | `askAgent` | preToolUse (shell — git push) |
-| GOV-B04 | `askAgent` | preToolUse (write — config/steering files) |
+| GOV-B04 | `askAgent` | preToolUse (write — config/rule files) |
 | GOV-B05 | `askAgent` | postToolUse (write — when decisions detected) |
 | GOV-B06 | `askAgent` | preToolUse (shell — git push to main) |
 | SEC-B01 | `askAgent` | preToolUse (write) |
@@ -102,11 +120,11 @@ Baseline rules are versioned with the AI-GCE package:
 
 | Document | Location |
 |----------|----------|
-| Pattern: Two-Source Model | `knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| Why Separation of Duties Matters | `knowledge_docs/WHY_SEPARATION_OF_DUTIES_MATTERS.md` |
-| Why Spec Before Code Matters | `knowledge_docs/WHY_SPEC_BEFORE_CODE_MATTERS.md` |
-| Why Security Gates Matter | `knowledge_docs/WHY_SECURITY_GATES_MATTER.md` |
+| Pattern: Two-Source Model | [`knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md`](PATTERN_TWO_SOURCE_MODEL.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| Why Separation of Duties Matters | [`knowledge_docs/WHY_SEPARATION_OF_DUTIES_MATTERS.md`](WHY_SEPARATION_OF_DUTIES_MATTERS.md) |
+| Why Spec Before Code Matters | [`knowledge_docs/WHY_SPEC_BEFORE_CODE_MATTERS.md`](WHY_SPEC_BEFORE_CODE_MATTERS.md) |
+| Why Security Gates Matter | [`knowledge_docs/WHY_SECURITY_GATES_MATTER.md`](WHY_SECURITY_GATES_MATTER.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -6,7 +6,7 @@ source: "{upstream-ap-artifact}"
 generatedOn: "{generation-date}"
 ownership: hybrid
 ---
-# Template: brownfield-patterns.md (Conditional Steering File)
+# Template: brownfield-patterns.md (Conditional Rule File)
 
 **Trigger:** AI-ADLC input mode was "Brownfield" (from `adlc-state.md` → `Input Mode: Brownfield`) OR Mode 3 Brownfield Overlay detected existing codebase with legacy integration context.
 
@@ -31,6 +31,22 @@ inclusion: always
 **Existing system:** {from AP — name, technology, relationship}
 **Transition phase:** {current phase — e.g., Phase 2: Build + Route}
 **Coexistence duration:** {from AP — estimated parallel operation period}
+
+---
+
+## Candidate Boundaries (pointer, not rules)
+
+_{Include this section only when `context-candidates.yaml` exists — see `mapping/context-candidates.md`}_
+
+{n} candidate bounded context(s) were derived from this codebase (folder/import-graph clustering, git co-change, CODEOWNERS, and schema-write footprint). **These are candidates, not confirmed boundaries** — nothing here is enforced until an AI-ADLC Stage 5 session confirms them into `architecture/context-registry.md`.
+
+| Candidate | Confidence | Folders |
+|-----------|:----------:|---------|
+| {proposedName} | {high/medium/low} | {folders} |
+
+**Boundary questions flagged:** {list from `boundaryQuestions`, or "none"}
+
+→ Full detail: `architecture/context-candidates.yaml`. To confirm: run AI-ADLC Stage 5 (Container Design) against this workspace.
 
 ---
 

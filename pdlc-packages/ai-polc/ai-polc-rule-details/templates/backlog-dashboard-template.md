@@ -207,7 +207,7 @@ When AI-POLC renders this dashboard:
 | Traceability | `traceability-matrix.md` |
 | Value/Effort | `prioritization-register.md` (WSJF scores) |
 | Release readiness | `release-plan.md` + story statuses |
-| Velocity | Sprint history (derived from AI-DLC `aidlc-docs/`) |
+| Velocity | Sprint history (derived from AI-DLC build progress, resolved by contract — `operations/acceptance-feedback.md` §Step 15.1, R11) |
 
 ## Refresh Trigger
 

@@ -128,6 +128,16 @@ You don't march through all ten stages. You enter at the stage your trigger dema
 | Project completion signal | Stage 10 | Retirement |
 | You request a portfolio action | Varies | Direct entry to the relevant stage |
 
+```mermaid
+flowchart TD
+    Trigger["What triggered this session?"] --> T1["New PIP available"] --> E1["Enter at Stage 2: Registration"]
+    Trigger --> T2["New Idea Brief approved"] --> E1
+    Trigger --> T3["FLO delivers a roll-up refresh"] --> E2["Enter at Stage 7: Review"]
+    Trigger --> T4["Scheduled portfolio review"] --> E2
+    Trigger --> T5["Health threshold breached"] --> E3["Enter at Stage 9: Rebalancing"]
+    Trigger --> T6["Project completion signal"] --> E4["Enter at Stage 10: Retirement"]
+```
+
 ---
 
 ## How Dispatch Reaches the Project Layer (via AI-FLO)
@@ -153,6 +163,16 @@ Project layer  ──(roll-up telemetry: progress, RAG, risks, budget, velocity,
 ```
 
 At Stage 7, AI-PPM ingests each FLO roll-up payload, matches it to the right Portfolio Register row by `projectId` (there is exactly one canonical key per project, so there's no ambiguity), and refreshes the health signals. Stage 8 then aggregates those signals into the portfolio dashboards. AI-PPM **aggregates, never recomputes** — it reads the per-project numbers downstream packages already produced and rolls them up; it never redoes a single project's internal analysis.
+
+**Both directions, side by side:**
+
+```mermaid
+flowchart LR
+    PPM["AI-PPM"] -->|"Dispatch Authorization<br/>keyed by projectId"| FLO["AI-FLO"]
+    FLO -->|"carries dispatch"| Project["Project layer<br/>AI-ADLC / AI-UXD / AI-POLC / AI-DWG"]
+    Project -->|"roll-up telemetry:<br/>progress, RAG, risks, budget, velocity"| FLO
+    FLO -->|"carries roll-up"| PPM
+```
 
 ---
 
@@ -280,9 +300,9 @@ From there the engine keeps cycling — register new projects, review health on 
 
 | Document | Location |
 |----------|----------|
-| How AI-PPM Portfolio Management Works | `knowledge_docs/HOW_PORTFOLIO_MANAGEMENT_WORKS.md` |
-| How Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| How to Initiate a Project | `knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How AI-PPM Portfolio Management Works | [`knowledge_docs/HOW_PORTFOLIO_MANAGEMENT_WORKS.md`](HOW_PORTFOLIO_MANAGEMENT_WORKS.md) |
+| How Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| How to Initiate a Project | [`knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md`](HOW_TO_INITIATE_A_PROJECT.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-13 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

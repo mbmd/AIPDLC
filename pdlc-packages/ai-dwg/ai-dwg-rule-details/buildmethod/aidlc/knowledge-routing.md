@@ -14,6 +14,8 @@ v2 loads **any** `.md` file placed in an agent's directory — there is no namin
 | `aidlc-shared/` | Project identity, domain context, naming conventions, git workflow | AI-ADLC + AI-DWG |
 | `aidlc-product-agent/` | Product vision, roadmap, personas, user journeys, epics, elaborated stories, scope & risks | AI-POLC + AI-UXD |
 | `aidlc-architect-agent/` | Technology stack, architecture principles, module structure, C4 views, ADRs, data architecture, integration patterns | AI-ADLC |
+
+> **Architecture knowledge carries each element's design-authority mark (contract §2b, B1).** Every Architecture-Package-derived element routed into `aidlc-architect-agent/` is annotated **locked** or **delegated · boundary: {statement}**, taken verbatim from the baseline — never re-worded here, because a boundary restated in a second voice is a second boundary. The marks sit with the decisions they qualify, which is what makes them readable at Stage 2.6 (Domain Design) and Stage 2.8 (Contract Design), the two stages that would otherwise re-derive ground already decided. The *policy* for interpreting the marks lives once, in `memory/project.md` → `## Architecture` (`memory-mapping.md`).
 | `aidlc-developer-agent/` | API standards, database conventions, error handling | AI-ADLC |
 | `aidlc-design-agent/` | Design system, tokens, frontend standards, accessibility baseline, navigation, content guidelines, theming | AI-UXD |
 | `aidlc-quality-agent/` | Testing strategy, coverage expectations, performance standards | AI-ADLC, or AI-TGE when active |
@@ -26,7 +28,7 @@ v2 loads **any** `.md` file placed in an agent's directory — there is no namin
 
 ## The knowledge vs rules split (input side)
 
-Each source steering file splits **once** via `rules-knowledge-splitter.md` (the shared front step): the **rules portion** (MUST/MUST NOT/NEVER) goes to `memory/` (see `memory-mapping.md`); the **knowledge portion** (prose, tables, diagrams, reference material) routes here. A file contributes to *both* consumers from that single split — its rules to `memory/project.md`, its reference prose to its agent directory.
+Each source rule file splits **once** via `rules-knowledge-splitter.md` (the shared front step): the **rules portion** (MUST/MUST NOT/NEVER) goes to `memory/` (see `memory-mapping.md`); the **knowledge portion** (prose, tables, diagrams, reference material) routes here. A file contributes to *both* consumers from that single split — its rules to `memory/project.md`, its reference prose to its agent directory.
 
 ## Conditional emission — the hard rule
 

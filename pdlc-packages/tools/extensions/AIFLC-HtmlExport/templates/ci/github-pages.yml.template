@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE.
+#
+# AIFLC control plane - GitHub Actions template
+# =============================================
+# Copy to .github/workflows/control-plane.yml in YOUR project and adjust the
+# three values under `env`. This file is inert where it ships; it does nothing
+# until you copy it somewhere that has a workspace to publish.
+#
+# It publishes a STATIC site. No server, no database, no runtime. If this job
+# never runs, every governance gate still passes exactly as before - the design
+# of record lives in the repository and the comparators run in CI, not here.
+
+name: AIFLC Control Plane
+
+on:
+  push:
+    branches: [main]
+    paths:
+      # Rebuild when the workspace or its data surface changes - not on every commit.
+      - '**-ws/**'
+      - '.github/workflows/control-plane.yml'
+  schedule:
+    # Weekly, so a stale page cannot quietly pass for a current one.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+env:
+  # --- adjust these three -------------------------------------------------
+  FAMILY: pdlc                       # your family code
+  WORKSPACE: pdlc-ws                 # the workspace directory in this repo
+  TOOLS: pdlc-packages/tools/extensions   # where the extensions were installed
+  # ------------------------------------------------------------------------
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: aiflc-control-plane
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install publisher dependencies
+        # scorecard.py needs nothing beyond the standard library. Only the
+        # Markdown mirror has dependencies, and they are pinned so a broken
+        # upstream release cannot change what a governance page says.
+        run: pip install 'markdown==3.6' 'PyYAML==6.0.1'
+
+      - name: Build the workspace shadow
+        run: |
+          python "${TOOLS}/AIFLC-HtmlExport/publish.py" \
+            --family "${FAMILY}" \
+            --source "${WORKSPACE}"
+
+      - name: Build the CTO scorecard
+        # Reads the aggregated data surface. If no drift scan has ever run, the
+        # page renders "not measured yet" rather than zeros - which is the point.
+        run: |
+          python "${TOOLS}/AIFLC-HtmlExport/scorecard.py" \
+            --data-root "${WORKSPACE}/data" \
+            --out ".publish/${FAMILY}-html/scorecard.html"
+
+      - name: Fail loudly if nothing was produced
+        # A silently empty publish is worse than a failed one: the old site stays
+        # up and keeps looking current.
+        run: |
+          test -f ".publish/${FAMILY}-html/index.html" || {
+            echo "::error::No index.html produced - the workspace path is probably wrong."; exit 1; }
+          test -f ".publish/${FAMILY}-html/scorecard.html" || {
+            echo "::error::No scorecard produced - check the data surface path."; exit 1; }
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .publish/${{ env.FAMILY }}-html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+# ---------------------------------------------------------------------------
+# Publishing somewhere other than GitHub Pages
+#
+# Delete the `deploy` job and the two `permissions` lines for pages, then replace
+# the upload step with whatever moves a directory in your organisation:
+#
+#   - name: Copy to internal bucket
+#     run: aws s3 sync ".publish/${FAMILY}-html" "s3://your-bucket/${FAMILY}/" --delete
+#
+# The build half is unchanged. The output is a directory of static files; any
+# method that can copy a directory is a valid way to publish it, and an internal
+# bucket is the right answer for most organisations rather than a lesser one.
+# ---------------------------------------------------------------------------

@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Error Handling & Resilience Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate error handling and resilience steering files
+> **Purpose:** Used by the project-init-agent to generate error handling and resilience rule files
 > in the target project's `rules/` folder. These templates encode error response patterns,
 > result types, exception strategy, and resilience pipelines derived from `error-handling.md`
 > and (if present) `resilience-standards.md`.

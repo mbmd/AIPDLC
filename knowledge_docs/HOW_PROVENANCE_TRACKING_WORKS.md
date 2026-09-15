@@ -37,7 +37,7 @@ For hooks (`.json` files):
 {
   "generatedBy": "AI-GCE",
   "generatedVersion": "1.0.0",
-  "source": ".kiro/steering/api-standards.md"
+  "source": "rules/api-standards.md"
 }
 ```
 
@@ -53,6 +53,14 @@ The `ownership` field determines what happens during re-derivation:
 | `hybrid` | Tool-seeded, team customized | **Merge** — generated parts updated, `<!-- custom -->` blocks preserved |
 | `user` | Team-owned; tool doesn't touch | **Never touched** — completely excluded from re-derivation |
 
+```mermaid
+flowchart TD
+    File["Generated file"] --> Own{"ownership field?"}
+    Own -->|"generated"| Gen["Fully tool-owned<br/>overwritten on re-derivation"]
+    Own -->|"hybrid"| Hyb["Tool-seeded, team customized<br/>merge: generated parts updated,<br/>custom blocks preserved"]
+    Own -->|"user"| User["Team-owned<br/>never touched by re-derivation"]
+```
+
 ### Ownership: `generated`
 
 Files that are 100% derived from upstream sources. No team edits expected or preserved.
@@ -60,7 +68,7 @@ Files that are 100% derived from upstream sources. No team edits expected or pre
 **Examples:**
 - `.governance/rules/ARCH-01_module-boundaries.md` (derived from steering)
 - `.compliance-state.json` (computed by AI-GCE)
-- Hook files in `.kiro/hooks/` (derived from steering)
+- Hook files in `.governance/hooks/` (derived from steering)
 
 **Re-derivation:** Full overwrite. If steering changes, the file is regenerated completely.
 
@@ -71,7 +79,7 @@ Files that AI seeds with generated content but the team is expected to customize
 **Examples:**
 - `TEAM_AGREEMENTS.md` (AI generates from architecture, team adds working norms)
 - `DEFINITION_OF_DONE.md` (AI generates from quality plan, team refines)
-- `.kiro/steering/workspace-rules.md` (AI generates, team adds project-specific sections)
+- `rules/workspace-rules.md` (AI generates, team adds project-specific sections)
 
 **The `<!-- custom -->` preservation pattern:**
 ```markdown
@@ -106,7 +114,7 @@ Files the team fully owns. AI-* packages never modify them after initial creatio
 When architecture changes and AI-DWG/AI-GCE re-derive:
 
 ```
-1. Read all files in governance/steering folders
+1. Read all files in governance/rules directorys
 2. For each file:
    a. Has provenance front-matter? → Check ownership
    b. No front-matter? → Treat as user-owned (never touch)
@@ -116,6 +124,18 @@ When architecture changes and AI-DWG/AI-GCE re-derive:
 3. Generate new/updated files
 4. Update generatedOn timestamp
 5. Log changes in compliance log
+```
+
+```mermaid
+flowchart TD
+    Read["Read all files in governance/rules directorys"] --> Check{"Has provenance<br/>front-matter?"}
+    Check -->|"no"| Skip["Treat as user-owned, never touch"]
+    Check -->|"yes"| Own{"ownership value?"}
+    Own -->|"generated"| Overwrite["Safe to overwrite"]
+    Own -->|"hybrid"| Merge["Update generated parts,<br/>preserve custom"]
+    Own -->|"user"| SkipEntirely["Skip entirely"]
+    Overwrite --> Log["Update generatedOn,<br/>log changes in compliance log"]
+    Merge --> Log
 ```
 
 **Without provenance:** Re-derivation would be dangerous — no way to know which files are safe to overwrite vs. which contain team edits. Provenance makes re-derivation safe and surgical.
@@ -128,7 +148,7 @@ Each package generates files with its own provenance:
 
 | Package | Files It Generates | Typical Ownership |
 |---------|-------------------|:-----------------:|
-| **AI-DWG** | Steering files, PROJECT_INSTRUCTIONS, DoD, TEAM_AGREEMENTS | Mix of `generated` and `hybrid` |
+| **AI-DWG** | Rule files, PROJECT_INSTRUCTIONS, DoD, TEAM_AGREEMENTS | Mix of `generated` and `hybrid` |
 | **AI-GCE** | Rules, hooks, agents, compliance-state | Mostly `generated` |
 | **AI-TGE** | Test strategy, register, coverage reports | Mostly `generated` |
 | **AI-PILC (Project Initiation Life Cycle)** | PIP artifacts (requirements, charter, etc.) | `hybrid` (team refines) |
@@ -143,14 +163,21 @@ The `source` field creates a derivation chain:
 ```
 Source: adlc-output/07_API_Architecture.md
     ↓ (AI-DWG reads this)
-Generated: .kiro/steering/api-standards.md
+Generated: rules/api-standards.md
     ↓ (AI-GCE reads this)
 Generated: .governance/rules/API-01_contract-first.md
     ↓ (AI-GCE derives hook)
-Generated: .kiro/hooks/api-contract-check.json
+Generated: .governance/hooks/api-contract-check.json
 ```
 
-For any enforcement hook, you can trace back: "Why does this hook exist?" → because of this rule → because of this steering file → because of this architecture decision. Full traceability from enforcement to intent.
+```mermaid
+flowchart LR
+    Source["Source: adlc-output/07_API_Architecture.md"] --> S1["AI-DWG reads, generates<br/>rules/api-standards.md"]
+    S1 --> S2["AI-GCE reads, generates<br/>.governance/rules/API-01_contract-first.md"]
+    S2 --> S3["AI-GCE derives<br/>.governance/hooks/api-contract-check.json"]
+```
+
+For any enforcement hook, you can trace back: "Why does this hook exist?" → because of this rule → because of this rule file → because of this architecture decision. Full traceability from enforcement to intent.
 
 ---
 
@@ -172,10 +199,10 @@ Provenance provides certification evidence:
 
 | Document | Location |
 |----------|----------|
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
-| Naming and Ownership Convention | `contracts/NAMING_AND_OWNERSHIP.md` |
-| How GCE Compliance Audit Works | `knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md` |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
+| Naming and Ownership Convention | [`contracts/NAMING_AND_OWNERSHIP.md`](../pdlc-packages/contracts/NAMING_AND_OWNERSHIP.md) |
+| How GCE Compliance Audit Works | [`knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md`](HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

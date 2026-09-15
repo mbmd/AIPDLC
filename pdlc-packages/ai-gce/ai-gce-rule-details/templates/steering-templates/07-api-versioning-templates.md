@@ -8,17 +8,17 @@ ownership: generated
 ---
 # API Versioning Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate API versioning steering files
+> **Purpose:** Used by the project-init-agent to generate API versioning rule files
 > in the target project's `rules/` folder. These templates encode versioning strategy,
 > backward compatibility rules, and deprecation management derived from `api-versioning.md`
-> (conditional steering file — only generated when API versioning is in scope).
+> (conditional rule file — only generated when API versioning is in scope).
 
 ---
 
 ## api-versioning.md (FileMatch `{presentation_layer_pattern}`)
 
 **Generates**: `rules/api-versioning.md`
-**Condition**: Generated only IF `api-versioning.md` exists in workspace steering
+**Condition**: Generated only IF `api-versioning.md` exists in workspace rules
 **Derived From**: api-versioning.md + api-standards.md
 
 ```markdown

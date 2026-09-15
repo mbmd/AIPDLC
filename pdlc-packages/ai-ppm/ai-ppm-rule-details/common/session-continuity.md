@@ -36,6 +36,7 @@ ownership: generated
 - **Last Activity:** {ISO-date}
 - **Depth Level:** {Minimal | Standard | Comprehensive}
 - **Active Extensions:** [{E1, E3, ...}]
+- **Handoff Mode Default:** {manual | autonomous | not set}  (a portfolio-wide fallback for AI-ADLC/AI-POLC/AI-UXD's own `handoffMode` elicitation, set only via `HND__ portfolio-default`, never asked by this engine; see "Portfolio Handoff Mode Default" below)
 
 ## Portfolio Summary
 - **Total Projects:** {N}
@@ -185,6 +186,18 @@ Unlike AI-PILC (which completes and stops), AI-PPM is a **continuous engine**:
 - The governance cadence defines the rhythm of sessions
 
 The state file tracks **position within the current episode**, not progress toward a final outcome.
+
+---
+
+## Portfolio Handoff Mode Default (§2a R-3)
+
+Full mechanism: `contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md` `handoffMode` row, "Portfolio-level default" note. AI-PPM does **not** elicit `handoffMode` — it is deliberately never asked here, because this engine is not one of the five packages the intake contract names as a first-touch elicitor (AI-ILC/AI-PILC/AI-POLC/AI-ADLC/AI-UXD), and by the time a project reaches PPM's Stage 2 (Registration), whichever of those packages ran first has already resolved its own project's `handoffMode` or left it unset. What this engine offers instead is a **portfolio-wide fallback value** that AI-ADLC, AI-POLC and AI-UXD — the three elicitors a PPM dispatch can still reach before they have asked anyone about a given project — check before falling back to asking the user.
+
+**Setting it — `HND__ portfolio-default manual | autonomous`.** A **user direction** (Workflow-Discipline rule 3), exactly like the per-project `HND__ mode` command, just one level up. Writes one `PPM-D-{N}` Decision Record (rationale required, same as any other governance decision) and sets `Handoff Mode Default` above. **Never proposed or asked by this engine on its own initiative** — the default starts `not set` and stays there until a user explicitly runs the command. Changing it later takes effect on the **next** dispatch authorization written; it never revises a dispatch authorization already issued.
+
+**Reading it — Stage 6 (Dispatch Authorization).** When `ppm-data-schema` writes `dispatch-authorizations/{project-id}.md`, it copies the current `Handoff Mode Default` into that file's "FLO Routing Instructions" section (or states `not set` — never silently omitted, so the target package can tell "no default" apart from "default is manual" at a glance). The target package (AI-ADLC/AI-POLC/AI-UXD, whichever this authorization activates) reads its own dispatch authorization at Stage 1 and — only if neither a predecessor marker nor the spine already carries a `handoffMode` — adopts this value instead of asking, recording its own `{ABBREV}-D-{N}` row noting the portfolio origin. **This is inheritance, not a new decision path:** the same "detect-and-adopt" pattern already used for `derivedFrom` and predecessor `handoffMode` values, just with the dispatch authorization added as one more source to check.
+
+**What this does not do.** It does not reach AI-ILC or AI-PILC — by the design's own reasoning (Chain Contract: "NOT a project originator"), PPM cannot influence either package's first-touch moment, because both always run before PPM ever sees the project. A portfolio wanting every one of its projects on the same mode from the very first package still needs that first package's own election to be consistent — this default only closes the gap for the three packages downstream of a PPM dispatch. It does not override an already-recorded project-level `handoffMode` — the resolution order in every consuming package's own "Hand-off Mode Behavior" section checks its predecessors first, this default second, the user last.
 
 ---
 

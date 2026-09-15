@@ -43,7 +43,11 @@
 | `currentPhase` | 1 | Workflow State table → `Current Phase` (Discover/Define/Design/Validate/Assemble) |
 | `currentStage` | 1 | Workflow State table → `Current Stage` (1-16) |
 | `status` | 1 | Workflow State table → `Status` (In Progress/Complete) |
-| `progress[]` | 1 | Progress table → one object per row: `{ stage, name, status, completed, artifacts }` |
+| `progress[]` | 1 | Progress table → one object per row: `{ stage, name, status, completed, artifacts, approvedBy }`. `approvedBy` (`user` \| `policy`) is read from that stage's own artifact front matter (`GATE_PROTOCOL.md` §21.3); `null` for a completed stage whose artifact predates §21.3 adoption. |
+| `gatePolicy` | 1 | Workflow State table → `Gate Policy` row value (`full` default \| `risk-tiered`) |
+| `handoffMode` | 1 | Workflow State table → `Handoff Mode` row value (`manual` default \| `autonomous`) |
+| `challengeWindowOpenSince` | 1 | Workflow State table → `Challenge Window Open Since` row value (ISO-date or `null`) |
+| `pendingDigests[]` | 1 | Workflow State table → `Pending Digests` row value, parsed into `{ stage, path }` objects; empty array if "none" |
 | `enabledExtensions[]` | 1 | Enabled Extensions section → list |
 | `downstreamSignals` | 1 | Downstream Signals section → object (what UXD signals to POLC/DWG/GCE) |
 | `keyMetrics` | 1 | Key Metrics section → object (personas count, journeys count, flows count, components count) |

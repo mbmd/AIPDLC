@@ -20,7 +20,7 @@ Depth calibration means choosing how much process rigor to apply based on projec
 
 4. **The false equivalence.** A team treats every initiative as equal: same number of stages, same deliverable depth, same governance level. A 1-person internal tool gets a full stakeholder register. An 8-team platform gets the same stakeholder register format as the 1-person project. Neither is appropriate.
 
-5. **The depth misalignment cascade.** Project starts at "minimal" depth because it seems simple. Mid-way, complexity is discovered (integrations, regulatory requirements, multi-team coordination). But the light-touch initiation didn't capture constraints, risks, or stakeholder landscape. Catching up mid-project is 5x more expensive than starting at the right depth.
+5. **The depth misalignment cascade.** Project starts at "minimal" depth because it seems simple. Mid-way, complexity is discovered (integrations, regulatory requirements, multi-team coordination). But the light-touch initiation didn't capture constraints, risks, or stakeholder landscape. Catching up mid-project is far more expensive than starting at the right depth.
 
 ---
 
@@ -28,7 +28,7 @@ Depth calibration means choosing how much process rigor to apply based on projec
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Over-engineering simple projects wastes 40-60% of process investment on deliverables no one reads. Under-specifying complex ones creates 2-5x rework. Right-sizing eliminates both failure modes. |
+| Cost | Over-engineering a simple project wastes process investment on deliverables no one reads. Under-specifying a complex one creates rework. Right-sizing eliminates both failure modes rather than trading one for the other. |
 | Timeline | Minimal depth on a simple project saves days of ceremony. Comprehensive depth on a complex project saves weeks of mid-project discovery. Calibration optimizes both directions. |
 | Quality | Complex projects at insufficient depth produce architectures with gaps. Simple projects at excessive depth produce governance without substance. Calibration ensures depth matches need. |
 | Team | Developers respect process that's proportional to complexity. They reject process that feels like bureaucracy for its own sake (over-engineering) or dangerous shortcuts (under-specifying). |
@@ -47,11 +47,19 @@ Depth calibration means choosing how much process rigor to apply based on projec
 | **AI-GCE (Governance & Compliance Engine)** | Tier alignment with depth | Minimal projects start (and may stay) at Tier 1 governance. Comprehensive projects can immediately adopt Tier 2-3. Governance weight matches project weight. |
 | **All packages** | Depth override | Any package can override inherited depth upward (a Minimal project discovers complexity) or downward (a phase is simpler than expected). Recalibration is always available. |
 
+```mermaid
+flowchart TD
+    Complexity["Project complexity"] --> Match{"Does depth<br/>match complexity?"}
+    Match -->|"depth too low"| Under["Under-specified:<br/>gaps discovered mid-delivery,<br/>expensive catch-up"]
+    Match -->|"depth too high"| Over["Over-engineered:<br/>ceremony nobody reads,<br/>wasted effort"]
+    Match -->|"calibrated"| Right["Right-sized:<br/>proportional process,<br/>respected by the team"]
+```
+
 ---
 
 ## Severity: Medium
 
-Depth miscalibration doesn't cause catastrophic failure — it causes chronic waste (too heavy) or chronic gaps (too light). The cumulative effect over a project lifecycle is significant: 20-40% of effort either wasted on unnecessary ceremony or spent on rework that proper depth would have prevented.
+Depth miscalibration doesn't cause catastrophic failure — it causes chronic waste (too heavy) or chronic gaps (too light). The cumulative effect over a project lifecycle is significant: effort either wasted on unnecessary ceremony or spent on rework that proper depth would have prevented.
 
 ---
 
@@ -59,9 +67,9 @@ Depth miscalibration doesn't cause catastrophic failure — it causes chronic wa
 
 | Document | Location |
 |----------|----------|
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How to Initiate a Project | `knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How to Initiate a Project | [`knowledge_docs/HOW_TO_INITIATE_A_PROJECT.md`](HOW_TO_INITIATE_A_PROJECT.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

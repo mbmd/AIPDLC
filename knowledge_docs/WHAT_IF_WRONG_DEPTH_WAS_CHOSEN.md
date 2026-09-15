@@ -66,8 +66,16 @@ Depth change in AI-PILC affects downstream:
 AI-PILC depth upgraded (Minimal → Standard)
     → Produces richer PIP (more constraints, more risks, more stakeholders)
     → AI-ADLC reads richer input → asks fewer questions, produces richer AP
-    → AI-DWG (Workspace Generator) reads richer AP → generates more steering files
+    → AI-DWG (Workspace Generator) reads richer AP → generates more rule files
     → AI-GCE (Governance & Compliance Engine) derives more rules (richer steering = richer governance)
+```
+
+```mermaid
+flowchart TD
+    PILC["AI-PILC depth upgraded<br/>Minimal -> Standard"] --> Rich["Produces richer PIP<br/>more constraints, risks, stakeholders"]
+    Rich --> ADLC["AI-ADLC reads richer input:<br/>fewer questions, richer AP"]
+    ADLC --> DWG["AI-DWG reads richer AP:<br/>generates more rule files"]
+    DWG --> GCE["AI-GCE derives more rules:<br/>richer steering = richer governance"]
 ```
 
 **Decision:** Do you re-run the full chain, or just accept the current downstream output?
@@ -130,15 +138,23 @@ If you're unsure:
 3. If stages feel insufficiently detailed → upgrade to Comprehensive for remaining stages
 4. Adjustment is always possible — depth is not a permanent commitment
 
+```mermaid
+flowchart TD
+    Start["Unsure? Start at Standard<br/>the recommended default"] --> Check{"How do stages feel?"}
+    Check -->|"unnecessarily detailed"| Down["Drop to Minimal<br/>for remaining stages"]
+    Check -->|"insufficiently detailed"| Up["Upgrade to Comprehensive<br/>for remaining stages"]
+    Check -->|"about right"| Stay["Stay at Standard"]
+```
+
 ---
 
 ## Related Documents
 
 | Document | Location |
 |----------|----------|
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| Why Depth Calibration Matters | `knowledge_docs/WHY_DEPTH_CALIBRATION_MATTERS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| Why Depth Calibration Matters | [`knowledge_docs/WHY_DEPTH_CALIBRATION_MATTERS.md`](WHY_DEPTH_CALIBRATION_MATTERS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

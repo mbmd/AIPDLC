@@ -21,7 +21,7 @@ If no AP exists (Brownfield or Observation Only mode), this stage scans alternat
 |-------|--------------|-----------------|
 | **Minimal** | Core AP artifacts only: API contracts, component designs, major ADRs. Skip detailed NFRs and integration maps if time-constrained. | Commitment ID + type + brief description |
 | **Standard** | Full AP reading: all contracts, all component designs, all ADRs, integration maps, data models, NFR commitments. | Commitment ID + type + description + source artifact + linked components |
-| **Comprehensive** | Full AP + DW steering files + aidlc-docs requirements + user stories. Cross-reference all sources. | All Standard fields + acceptance criteria links + cross-reference matrix + dependency mapping |
+| **Comprehensive** | Full AP + DW rule files + aidlc-docs requirements + user stories. Cross-reference all sources. | All Standard fields + acceptance criteria links + cross-reference matrix + dependency mapping |
 
 ---
 
@@ -100,7 +100,7 @@ For each AP artifact type, extract testable commitments:
 
 Extract testing-relevant context from DW steering files. **Resolve their directory via `manifest.paths.rules`** (`common/manifest-resolution.md`) — the filenames below are relative to that resolved root, NOT bare literals, and NOT the `.kiro/steering/` adapter. If the rules role does not resolve, this is an `⚠️ Degraded` read (DW enrichment context unavailable; AP-derived requirements unaffected) — disclose per `common/observation-fidelity.md`, never fall through silently to a hardcoded path.
 
-| Steering File (under `manifest.paths.rules`) | What to Extract |
+| Rule File (under `manifest.paths.rules`) | What to Extract |
 |---------------|----------------|
 | `tech-stack.md` | Testing frameworks configured (Jest, Pytest, etc.), test runner, coverage tools |
 | `testing-strategy.md` | Existing test approach, coverage goals, automation decisions |

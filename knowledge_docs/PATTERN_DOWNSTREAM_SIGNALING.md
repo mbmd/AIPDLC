@@ -24,6 +24,16 @@ UPSTREAM PACKAGE updates artifacts
 DOWNSTREAM PACKAGE re-derives/reconciles ONLY affected artifacts
 ```
 
+```mermaid
+sequenceDiagram
+    participant Up as Upstream package
+    participant Down as Downstream package
+
+    Up->>Up: Updates artifacts
+    Up->>Down: Downstream signal:<br/>event, affected files, action required
+    Down->>Down: Re-derives/reconciles<br/>ONLY affected artifacts
+```
+
 **One sentence:** When architecture changes flow downstream, the upstream package tells the downstream package EXACTLY what changed — so re-derivation is surgical, not full-rebuild.
 
 ---
@@ -33,7 +43,7 @@ DOWNSTREAM PACKAGE re-derives/reconciles ONLY affected artifacts
 | From | To | Signal Event | What Changes |
 |------|----|-------------|-------------|
 | **AI-ADLC (Architecture Design Life Cycle)** | AI-DWG (Workspace Generator) | Architecture artifact updated (ADR revised, container added/removed) | AP files changed → workspace reconciliation needed |
-| **AI-DWG** | AI-GCE (Governance & Compliance Engine) | Steering files updated during reconciliation | Steering changed → rule/hook re-derivation needed |
+| **AI-DWG** | AI-GCE (Governance & Compliance Engine) | Rule files updated during reconciliation | Steering changed → rule/hook re-derivation needed |
 | **AI-DWG** | AI-TGE (Test Governance Engine) | Steering + structure updated | Architecture commitments changed → test register update needed |
 | **AI-POLC (Product Ownership Life Cycle)** | AI-DWG | Backlog structure changed (new epics, DoR updated) | PBP changed → workspace enrichment refresh |
 | **AI-UXD (UX Design)** | AI-POLC | Personas/journeys updated | UXP changed → backlog reprioritization context |
@@ -87,9 +97,9 @@ DOWNSTREAM PACKAGE re-derives/reconciles ONLY affected artifacts
 
 | Event Type | Meaning | Expected Receiver Action |
 |-----------|---------|-------------------------|
-| `steering-files-updated` | One or more steering files changed | Re-derive rules/hooks for affected files |
-| `steering-files-added` | New steering file created | Derive new rules for the new file |
-| `steering-files-removed` | A steering file was deleted | Flag rules derived from it for removal |
+| `steering-files-updated` | One or more rule files changed | Re-derive rules/hooks for affected files |
+| `steering-files-added` | New rule file created | Derive new rules for the new file |
+| `steering-files-removed` | A rule file was deleted | Flag rules derived from it for removal |
 | `architecture-revised` | AP artifact updated | Reconcile workspace (AI-DWG Mode 2) |
 | `container-added` | New container in architecture | Add module structure, steering, folder |
 | `container-removed` | Container eliminated | Flag related steering/rules for removal |
@@ -116,6 +126,13 @@ ADR-007 revised (AI-ADLC)
     └── Signal to AI-TGE: "architecture-revised, affected: API_Architecture.md"
             │
             └── AI-TGE updates test register: new/modified test requirements for API
+```
+
+```mermaid
+flowchart TD
+    ADR["ADR-007 revised, AI-ADLC"] -->|"architecture-revised"| DWG["AI-DWG reconciles:<br/>updates api-standards.md"]
+    DWG -->|"steering-files-updated"| GCE["AI-GCE re-derives:<br/>updates API-* rules + hooks"]
+    ADR -->|"architecture-revised"| TGE["AI-TGE updates test register:<br/>new/modified API test requirements"]
 ```
 
 Each link in the cascade is independent — AI-GCE doesn't need to know about the ADR revision, only that `api-standards.md` changed.
@@ -157,8 +174,8 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -32,7 +32,7 @@ Validates that your generated development workspace is structurally complete, in
 
 | Category | Checks | What "Pass" Means |
 |----------|--------|-------------------|
-| **Steering Completeness** | All 14 mandatory files present; conditional files justified by AP; no unjustified conditionals; operational docs exist; planning templates present | Every expected steering file exists and only justified ones are included |
+| **Steering Completeness** | All 14 mandatory files present; conditional files justified by AP; no unjustified conditionals; operational docs exist; planning templates present | Every expected rule file exists and only justified ones are included |
 | **Structure Alignment** | Modules map to C4 L3 components; no orphan directories; depth level consistent; extension structures present | The workspace folders mirror the architecture |
 | **Config Consistency** | Tech labels match configs; git workflow reflected in CI/CD; test strategy reflected in structure; security constraints in configs | All generated configurations agree with each other |
 | **Provenance Integrity** | Front-matter present on all files; source fields resolve to real AP artifacts; ownership values correct | Every rule traces back to an architecture decision |
@@ -53,11 +53,11 @@ Validates that your generated development workspace is structurally complete, in
 **If you forgot to call `WIA__` and the workspace is already in use:**
 
 1. Run `WIA__` now — it checks the current workspace state against the AP
-2. For missing steering files: determine if AP justifies them; regenerate specific files using the relevant mapping rule
+2. For missing rule files: determine if AP justifies them; regenerate specific files using the relevant mapping rule
 3. For structure gaps: compare C4 L3 against actual folders; add missing modules
 4. For config mismatches: cross-reference `tech-stack.md` against generated configs; fix inconsistencies
 5. For provenance issues: add/fix front-matter blocks; ensure `source:` resolves correctly
-6. If AI-GCE already derived hooks: flag corrected steering files; request re-derivation for affected rules
+6. If AI-GCE already derived hooks: flag corrected rule files; request re-derivation for affected rules
 
 **Self-healing?** ⚠️ Partial — the agent detects current state issues, but it cannot retroactively fix governance hooks that AI-GCE already derived from incomplete steering. Those require explicit re-derivation.
 

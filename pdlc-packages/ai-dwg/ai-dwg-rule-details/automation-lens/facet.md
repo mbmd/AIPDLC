@@ -115,7 +115,7 @@ Generate the loop-guard machinery the ADLC designed:
 
 ### 2.5 Automation Steering (for GCE to govern)
 
-Generate steering file:
+Generate rule file:
 ```markdown
 ---
 generatedBy: AI-DWG
@@ -215,7 +215,7 @@ When `workspaceTopology ∈ {per-team, hybrid}`, the courier delivers each autom
 Place the `ATG__` (governance) and `ATQ__` (quality) agent files into the generated workspace's governance/test engine slots, so the Layer-3 GCE/TGE engines can dispatch them via their existing Command Dispatch. (This is how the lens agents reach Layer 3 — DWG seeds them; the engines dispatch them. No separate engine capability required.)
 
 - `ATG__` agent → `{slug}-workspace/.governance/engine/agents/atg-agent.md`
-- `ATQ__` agent → `{slug}-workspace/.tge/engine/agents/atq-agent.md`
+- `ATQ__` agent → `{slug}-workspace/.governance/test/engine/agents/atq-agent.md`
 - Register both in the workspace's agent registry.
 
 ---

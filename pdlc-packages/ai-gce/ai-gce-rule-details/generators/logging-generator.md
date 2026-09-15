@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives logging compliance (LOG-*) and sensitive data protection (SEC-PII-*) rules from `observability-logging.md` and `observability-sensitive.md`. 100% steering-derived for project-specific rules; built-in baseline covers "no secrets in code."
+Derives logging compliance (LOG-*) and sensitive data protection (SEC-PII-*) rules from `observability-logging.md` and `observability-sensitive.md`. 100% rules-derived for project-specific rules; built-in baseline covers "no secrets in code."
 
 ---
 

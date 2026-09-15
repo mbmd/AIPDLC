@@ -88,6 +88,22 @@ Raw Requirement ─►  AI-PILC  ─► PIP            ├──► AI-PPM (Port
                       AI-ADLC ──► AI-DWG (Workspace Generator) ──► AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle) (build)
 ```
 
+```mermaid
+flowchart TD
+    Req["Raw Requirement"] --> PILC["AI-PILC"]
+    PILC --> PIPA["PIP, Project Alpha"]
+    PILC --> PIPB["PIP, Project Beta"]
+    PILC --> PIPG["PIP, Project Gamma"]
+    PIPA --> PPM["AI-PPM: Portfolio Governance"]
+    PIPB --> PPM
+    PIPG --> PPM
+    PPM --> Cross["Cross-project prioritization"]
+    PPM --> Conflict["Resource conflict detection"]
+    PPM --> Register["Portfolio register"]
+    PPM --> Align["Strategic alignment scoring"]
+    PIPA -.->|"per project"| ADLC["AI-ADLC"] --> DWG["AI-DWG"] --> DLC["AI-DLC build"]
+```
+
 | Aspect | How It Works |
 |--------|-------------|
 | **Correlation** | Every PIP carries a `Project ID` in `pilc-state.md` — immutable across the entire family chain |

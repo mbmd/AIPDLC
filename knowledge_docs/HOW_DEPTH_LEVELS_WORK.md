@@ -24,6 +24,13 @@ Every lifecycle package in the AI-* Family uses three depth levels to adapt its 
               5-8 pages total      20-40 pages total     50-80 pages total
 ```
 
+```mermaid
+flowchart LR
+    Simple["SIMPLE project"] --> Minimal["MINIMAL<br/>0-2 Q's, 1 cycle, brief opts<br/>Streamlined PIP, 5-8 pages"]
+    Normal["NORMAL project"] --> Standard["STANDARD<br/>2-5 Q's, 1-2 cycles, 2-3 opts<br/>Full PIP/AP, 20-40 pages"]
+    Complex["COMPLEX project"] --> Comprehensive["COMPREHENSIVE<br/>5-10 Q's, 2-3 cycles, 3-5 opts<br/>Detailed PIP/AP, 50-80 pages"]
+```
+
 **Key principle:** Three levels. No more, no fewer. Every package uses the same three names. Depth is assessed once (early in the workflow) and applies to all subsequent stages.
 
 ---
@@ -64,6 +71,20 @@ The AI presents its assessment and recommended depth. The user can:
 - Accept the recommendation
 - Override to a different level (e.g., "Make this comprehensive even though it scores as standard")
 - Adjust specific factors they disagree with
+
+```mermaid
+flowchart TD
+    Factors["Score complexity factors<br/>(scale, stakeholders, risk,<br/>regulatory, integration)"] --> Sum["Sum all factors"]
+    Sum --> Threshold{"Score range?"}
+    Threshold -->|"5-8"| M["Minimal"]
+    Threshold -->|"9-12"| S["Standard"]
+    Threshold -->|"13-15"| C["Comprehensive"]
+    M --> Present["AI presents its assessment<br/>+ recommended depth"]
+    S --> Present
+    C --> Present
+    Present --> Override{"User accepts,<br/>overrides, or adjusts?"}
+    Override --> Final["Depth locked in<br/>for the rest of the workflow"]
+```
 
 ---
 
@@ -125,8 +146,17 @@ Depth determined in one package influences successors:
 | AI-PILC (Standard) | AI-POLC (Product Ownership Life Cycle) | Reads `Workflow Depth: Standard` from `pilc-state.md` → calibrates to Standard |
 | AI-POLC (Standard) | AI-UXD (UX Design) | Reads depth from `polc-state.md` → calibrates to Standard |
 | AI-UXD (Standard) | AI-ADLC | Reads depth from `uxd-state.md` → calibrates to Standard |
-| AI-ADLC (Comprehensive) | AI-DWG (Workspace Generator) | Comprehensive AP → more conditional steering files generated, deeper operational docs |
+| AI-ADLC (Comprehensive) | AI-DWG (Workspace Generator) | Comprehensive AP → more conditional rule files generated, deeper operational docs |
 | AI-DWG (Standard workspace) | AI-GCE (Governance & Compliance Engine) | Standard workspace → Standard derivation depth |
+
+```mermaid
+flowchart LR
+    PILC["AI-PILC (Standard)"] --> POLC["AI-POLC:<br/>reads depth, calibrates to Standard"]
+    POLC --> UXD["AI-UXD:<br/>reads depth, calibrates to Standard"]
+    UXD --> ADLC["AI-ADLC:<br/>reads depth, calibrates to Standard"]
+    ADLC -.->|"Comprehensive AP"| DWG["AI-DWG:<br/>more conditional steering,<br/>deeper operational docs"]
+    DWG --> GCE["AI-GCE:<br/>Standard workspace -> Standard derivation"]
+```
 
 The successor is not bound by predecessor depth — but uses it as a starting calibration. A comprehensive PIP might result in a minimal architecture if the technical complexity is low.
 
@@ -166,11 +196,18 @@ The successor is not bound by predecessor depth — but uses it as a starting ca
 
 ---
 
+## Express (Not a Fourth Depth Level)
+
+"Express" is a name for a **combination**, not a new depth level — there are still exactly three (Minimal / Standard / Comprehensive), per the Design Decisions row above. Express = **`Minimal` depth** + **`gatePolicy: risk-tiered`** (a separate, per-project parameter — see *How Gates and Approvals Work* § Per-Project Gate Policy) chosen together. Depth still governs artifact thoroughness exactly as described throughout this document; `gatePolicy` separately governs whether advisory-tier gates pause for individual approval or batch into a digest. The two combine because a project moving fast usually wants both — thin artifacts *and* fewer individual approval pauses — but they are independent choices: a project can run `Minimal` depth with `gatePolicy: full` (thin artifacts, every gate still pauses), or `Comprehensive` depth with `gatePolicy: risk-tiered` (thorough artifacts, advisory gates still batch). "Express" names the common combination; it does not create a fourth entry in the depth model.
+
+---
+
 ## Anti-Patterns
 
 | Anti-Pattern | Why It's Wrong |
 |-------------|----------------|
 | "Minimal" means skip stages | Depth affects HOW stages run — not WHETHER they run |
+| Treating "Express" as a fourth depth level | Express is `Minimal` + `gatePolicy: risk-tiered` — a combination of two independent parameters, not a new level |
 | Changing depth mid-workflow | Creates inconsistent artifact quality within one package |
 | Ignoring depth in templates | Templates must have depth-specific guidance |
 | "Comprehensive for everything" | Over-engineering simple projects wastes time |
@@ -182,9 +219,9 @@ The successor is not bound by predecessor depth — but uses it as a starting ca
 
 | Document | Location |
 |----------|----------|
-| AI-PILC core workflow (depth section) | `ai-pilc/ai-pilc-rules/core-workflow.md` |
-| AI-ADLC core workflow (depth section) | `ai-adlc/ai-adlc-rules/core-workflow.md` |
-| AI-DWG depth levels | `ai-dwg/ai-dwg-rules/core-generator.md` (Depth Levels table) |
-| AI-GCE depth levels | `ai-gce/ai-gce-rules/core-engine.md` (Depth Levels table) |
+| AI-PILC core workflow (depth section) | [`ai-pilc/ai-pilc-rules/core-workflow.md`](../pdlc-packages/ai-pilc/ai-pilc-rules/core-workflow.md) |
+| AI-ADLC core workflow (depth section) | [`ai-adlc/ai-adlc-rules/core-workflow.md`](../pdlc-packages/ai-adlc/ai-adlc-rules/core-workflow.md) |
+| AI-DWG depth levels | [`ai-dwg/ai-dwg-rules/core-generator.md`](../pdlc-packages/ai-dwg/ai-dwg-rules/core-generator.md) (Depth Levels table) |
+| AI-GCE depth levels | [`ai-gce/ai-gce-rules/core-engine.md`](../pdlc-packages/ai-gce/ai-gce-rules/core-engine.md) (Depth Levels table) |
 
-*Knowledge Document | Created: 2026-06-11 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-11 | Updated: 2026-09-07 (added Express — Minimal + risk-tiered, not a fourth level) | Author: [Mohammad Maheri](https:/www.linkedin.com/in/mohammad-maheri-8399565b)*

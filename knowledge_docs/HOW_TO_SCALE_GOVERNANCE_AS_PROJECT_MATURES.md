@@ -24,6 +24,12 @@ TIER 1 — Foundational        TIER 2 — Standard           TIER 3 — Advanced
 └── 5-8 rules, ~4 hooks     └── 15-25 rules, ~8 hooks    └── 30-45 rules, ~14 hooks
 ```
 
+```mermaid
+flowchart LR
+    T1["Tier 1: Foundational<br/>any project, day one<br/>5-8 rules, ~4 hooks"] --> T2["Tier 2: Standard<br/>stable team, 2-4 weeks<br/>15-25 rules, ~8 hooks"]
+    T2 --> T3["Tier 3: Advanced<br/>production-ready, months<br/>30-45 rules, ~14 hooks"]
+```
+
 Each tier **includes all previous tiers**. Tier 2 = Tier 1 + Tier 2 rules. Tier 3 = everything.
 
 ---
@@ -106,6 +112,13 @@ First two weeks after graduation:
 - Tune rules that have false positives
 - Provide quick-fix guidance for common Tier 2 violations
 
+```mermaid
+flowchart TD
+    S1["Step 1: Assess readiness<br/>check .compliance-state.json"] --> S2["Step 2: Preview new rules<br/>review with the team, no surprises"]
+    S2 --> S3["Step 3: Activate with grace period<br/>1 week advisory, then blocking"]
+    S3 --> S4["Step 4: Monitor and adjust<br/>watch score, tune false positives"]
+```
+
 ---
 
 ## Partial Tier Activation
@@ -165,6 +178,14 @@ Score (%)
     Week 1    Week 4     Week 8     Week 16    Week 24
 ```
 
+```mermaid
+flowchart LR
+    Start["Week 1: baseline<br/>~50%"] --> T1Rise["Tier 1 learning:<br/>rises quickly to ~70-90%"]
+    T1Rise --> T2Dip["Tier 2 activation:<br/>grace-period dip"]
+    T2Dip --> T2Recover["Recovers in 1-2 weeks,<br/>climbs toward ~90%"]
+    T2Recover --> T3["Tier 3 activation & stabilization<br/>-> stable near 100%"]
+```
+
 **Expected pattern:** Each tier activation causes a temporary score dip (new rules find new violations), followed by rapid recovery as the team adapts, then gradual climb to readiness for the next tier.
 
 ---
@@ -202,10 +223,10 @@ These are extensions to the tier model — not a "Tier 4." The three tiers cover
 
 | Document | Location |
 |----------|----------|
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| How to Retrofit Governance on Existing Code | `knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
-| Why Progressive Governance Matters | `knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md` (planned) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| How to Retrofit Governance on Existing Code | [`knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md`](HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
+| Why Progressive Governance Matters | [`knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md`](WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md) (planned) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

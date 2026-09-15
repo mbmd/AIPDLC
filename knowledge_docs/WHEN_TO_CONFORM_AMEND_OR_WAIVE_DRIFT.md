@@ -37,6 +37,14 @@ Did someone INTEND to change the design?
                 → WAIVE  (time-boxed, owned exception)
 ```
 
+```mermaid
+flowchart TD
+    Q["Did someone INTEND<br/>to change the design?"] -->|"no"| Conform["CONFORM:<br/>the design still stands,<br/>restore reality to the baseline"]
+    Q -->|"yes, design genuinely moved"| Q2{"Can we adopt it now?"}
+    Q2 -->|"yes"| Amend["AMEND:<br/>move the baseline truth,<br/>with a decision record"]
+    Q2 -->|"no, can't act this cycle"| Waive["WAIVE:<br/>time-boxed, owned exception"]
+```
+
 ---
 
 ## Conform — The Design Is Still Correct
@@ -103,12 +111,12 @@ Ceremony scales with risk. **Conform** restores an approved truth — the safest
 
 | Document | Location |
 |----------|----------|
-| How Drift Intake Works | `knowledge_docs/HOW_DRIFT_INTAKE_WORKS.md` |
-| When to Trigger Re-Derivation | `knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md` |
-| What If Architecture Changes Break Governance | `knowledge_docs/WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
-| Lifecycle of an Architecture Decision | `knowledge_docs/LIFECYCLE_OF_AN_ARCHITECTURE_DECISION.md` |
-| Why Change Management Matters | `knowledge_docs/WHY_CHANGE_MANAGEMENT_MATTERS.md` |
+| How Drift Intake Works | [`knowledge_docs/HOW_DRIFT_INTAKE_WORKS.md`](HOW_DRIFT_INTAKE_WORKS.md) |
+| When to Trigger Re-Derivation | [`knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md`](WHEN_TO_TRIGGER_REDERIVATION.md) |
+| What If Architecture Changes Break Governance | [`knowledge_docs/WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md`](WHAT_IF_ARCHITECTURE_CHANGES_BREAK_GOVERNANCE.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
+| Lifecycle of an Architecture Decision | [`knowledge_docs/LIFECYCLE_OF_AN_ARCHITECTURE_DECISION.md`](LIFECYCLE_OF_AN_ARCHITECTURE_DECISION.md) |
+| Why Change Management Matters | [`knowledge_docs/WHY_CHANGE_MANAGEMENT_MATTERS.md`](WHY_CHANGE_MANAGEMENT_MATTERS.md) |
 
 ---
 

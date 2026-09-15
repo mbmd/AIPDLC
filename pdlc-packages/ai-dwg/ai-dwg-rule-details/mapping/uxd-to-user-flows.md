@@ -11,7 +11,7 @@ Carries **user flow documents** from the UX Design Package into the generated wo
 
 **Cluster:** UX — belongs exclusively to the UXD input cluster.
 
-**Type:** Reference document (NOT a steering file). Multi-step implementation blueprints.
+**Type:** Reference document (NOT a rule file). Multi-step implementation blueprints.
 
 ---
 

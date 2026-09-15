@@ -74,7 +74,7 @@ Within each file, AP-sourced content is wrapped in markers:
 
 ---
 
-### Example: Annotated Steering File
+### Example: Annotated Rule File
 
 ```markdown
 ---

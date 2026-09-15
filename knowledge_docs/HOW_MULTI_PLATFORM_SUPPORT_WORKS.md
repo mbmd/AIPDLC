@@ -25,6 +25,17 @@ AI-* packages are designed as **platform-agnostic markdown workflows**. The cont
 └──────┘ └──────┘ └──────────┘ └────────┘ └───────┘ └─────────┘
 ```
 
+```mermaid
+flowchart TD
+    Universal["UNIVERSAL LAYER, same everywhere<br/>core workflow, detail files, templates,<br/>chain contracts, state files"] --> Adapter["Thin adapter layer"]
+    Adapter --> Kiro["Kiro"]
+    Adapter --> Cursor["Cursor"]
+    Adapter --> Windsurf["Windsurf"]
+    Adapter --> Copilot["GitHub Copilot"]
+    Adapter --> Cline["Cline"]
+    Adapter --> Generic["Generic"]
+```
+
 ---
 
 ## What's Universal (Works Everywhere)
@@ -60,8 +71,8 @@ AI-* packages are designed as **platform-agnostic markdown workflows**. The cont
 | Feature | Implementation |
 |---------|---------------|
 | Rule loading | `.kiro/steering/*.md` (auto-loaded every session) |
-| Hook enforcement | `.kiro/hooks/*.json` (event-driven automation) |
-| Agents | `.kiro/agents/*.md` (process governance agents) |
+| Hook enforcement | `.governance/hooks/*.json` (event-driven automation) |
+| Agents | `.governance/agents/*.md` (process governance agents) |
 | File-match steering | Front-matter `inclusion: fileMatch` with pattern |
 | Manual inclusion | Front-matter `inclusion: manual` (user provides via #) |
 
@@ -148,10 +159,16 @@ AI-GCE's output (hooks, rules, agents) is designed for Kiro but translatable:
 
 | AI-GCE Output | Kiro | Other Platforms |
 |--------------|------|-----------------|
-| `.kiro/hooks/*.json` | Native hook execution | Translate to pre-commit hooks or CI checks |
-| `.kiro/agents/*.md` | Native agent triggers | Include as documentation / manual checklists |
+| `.governance/hooks/*.json` | Native hook execution | Translate to pre-commit hooks or CI checks |
+| `.governance/agents/*.md` | Native agent triggers | Include as documentation / manual checklists |
 | `.governance/rules/*.md` | Referenced by hooks | Documentation + manual/CI enforcement |
 | `.compliance-state.json` | Read by hooks for tier logic | Read by scripts for CI gate decisions |
+
+```mermaid
+flowchart TD
+    Rules["AI-GCE output: rules, in markdown<br/>portable everywhere"] --> Kiro2["Kiro: native hook execution<br/>+ native agent triggers"]
+    Rules --> Other["Other platforms: translate to<br/>pre-commit hooks / CI checks /<br/>documentation + manual checklists"]
+```
 
 **Key principle:** The RULES are portable (markdown). The ENFORCEMENT mechanism varies. A team on Cursor gets the same rules as a team on Kiro — just enforced differently (CI instead of IDE hooks).
 
@@ -178,7 +195,7 @@ Not all platforms are equal. Here's what **doesn't work** outside Kiro:
 | Event-driven hooks (fileEdited, agentStop, preToolUse) | Only Kiro has a hook runtime that intercepts IDE events and executes JSON hook definitions |
 | Agent shortcut triggers (`SDC__` (Session Discipline), `CRV__`, etc.) | Only Kiro reads `.kiro/agents/*.md` and activates them via typed shortcuts |
 | Automatic compliance logging | Hooks write JSONL on execution — no hook execution = no automatic log entries |
-| Re-derivation triggers | Mode 2 fires automatically when steering files change — only possible with fileEdited hooks |
+| Re-derivation triggers | Mode 2 fires automatically when rule files change — only possible with fileEdited hooks |
 | Tier state machine (automatic progression) | `.compliance-state.json` is read by hooks — without hooks, tier logic is manual |
 
 **What this means in practice:**
@@ -196,9 +213,9 @@ For the full cross-platform compatibility matrix, see `PLATFORM_CAPABILITIES.md`
 
 | Document | Location |
 |----------|----------|
-| How Package Installation Works | `knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md` |
-| How Steering File Loading Works | `knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
+| How Package Installation Works | [`knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md`](HOW_PACKAGE_INSTALLATION_WORKS.md) |
+| How Rule File Loading Works | [`knowledge_docs/HOW_STEERING_FILE_LOADING_WORKS.md`](HOW_STEERING_FILE_LOADING_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

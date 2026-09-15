@@ -29,7 +29,7 @@ The base routing table is derived from the AI-* Family chain contracts:
 | R9 | AI-TGE | — (alongside AI-DLC v1) | Companion | Continuous — no routing trigger |
 | R10 | AI-PPM | AI-FLO (dispatch) | Cross-layer | Dispatch authorization → FLO carries down |
 
-> **Project-layer sequence:** The default route into the Project layer is **AI-PILC → AI-PPM → AI-POLC → AI-UXD → AI-ADLC → AI-DWG** (sequential). Each package feeds the next: POLC defines *what* to build (PBP), UXD designs the *experience* for that backlog (UXP), ADLC designs the *structure* to support that experience (AP). By the time ADLC completes, all three inputs for DWG are guaranteed present. If AI-PPM is absent, AI-PILC routes directly to AI-POLC (graceful degradation,). Feedback loops (ADLC→POLC cost/risk, ADLC→UXD constraints) provide iterative refinement without changing the forward sequence.
+> **Project-layer sequence:** The default route into the Project layer is **AI-PILC → AI-PPM → AI-POLC → AI-UXD → AI-ADLC → AI-DWG** (sequential). Each package feeds the next: POLC defines *what* to build (PBP), UXD designs the *experience* for that backlog (UXP), ADLC designs the *structure* to support that experience (AP). By the time ADLC completes, all three inputs for DWG are guaranteed present. If AI-PPM is absent, AI-PILC routes directly to AI-POLC (graceful degradation). Feedback loops (ADLC→POLC cost/risk, ADLC→UXD constraints) provide iterative refinement without changing the forward sequence.
 
 ### Fan-In: AI-DWG Readiness Rule (Simplified by Sequential Guarantee)
 
@@ -127,7 +127,7 @@ Write the complete routing table to `flow-orchestration/routing-table.md`:
 | R4 | AI-POLC | AI-UXD | Sequential | Per profile |
 | R5 | AI-UXD | AI-ADLC | Sequential | Per profile |
 | R6 | AI-ADLC | AI-DWG | Sequential | Per profile |
-|... |... |... |... |... |
+| ... | ... | ... | ... | ... |
 
 ## Per-Project Profiles
 

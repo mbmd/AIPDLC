@@ -28,7 +28,7 @@ AI-ILC is an injectable workflow that takes a raw idea — from anyone, in any f
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Start a session** — Say: *"I have an idea"* or *"Using AI-ILC, evaluate this idea"*
 3. **Describe your idea** — Any format: verbal, one-liner, document, feature request
 4. **Answer questions** — AI-ILC shapes, scores, and scopes with your input at every gate

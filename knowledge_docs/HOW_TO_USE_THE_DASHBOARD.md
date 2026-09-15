@@ -58,6 +58,15 @@ The standalone page resolves data through a fallback chain:
 2. **Direct file fallback** — if REGISTRY fails (404, no entry), tries loading `dashboard-data.json` directly from the same directory as `index.html`.
 3. **Manual file picker** — if both fail, shows an empty state with a "Load data file…" button for manual JSON upload.
 
+```mermaid
+flowchart TD
+    Load["Standalone page loads"] --> Registry{"REGISTRY.json<br/>fetch succeeds?"}
+    Registry -->|"yes"| UseRegistry["Fetch dashboard-data.json<br/>via the registry entry"]
+    Registry -->|"no"| Direct{"dashboard-data.json<br/>in the same folder?"}
+    Direct -->|"yes"| UseDirect["Load it directly"]
+    Direct -->|"no"| Picker["Show 'Load data file...' picker"]
+```
+
 ### Populating Data (Standalone)
 
 Before the standalone dashboard can show anything, it needs a `dashboard-data.json` file. There are two ways to get one:
@@ -183,6 +192,53 @@ npx serve -p 8080
 
 ---
 
+## The Gov Tab — Governance Panes
+
+The **Gov** tab carries four panes that answer four different questions. They are separate panes rather than one score because collapsing them into a single number is exactly how a governance figure stops being useful.
+
+| Pane | Answers | Reads |
+|---|---|---|
+| **Drift by disposition** | *What did we find, and what did we decide about it?* | Conform / Amend / Waive / Retire counts per domain |
+| **Amend rate** | *Was the upfront design right?* | The amend share per domain, split by cause, with the median days to amend |
+| **Gate latency** | *Is governance survivable, or is it the bottleneck?* | Median days from ready-for-review to approved, the queue, and the digest ratio |
+| **Set health** | *Is every team building against the same rules?* | Guardrail freshness, seeded-rule survival, promotion yield |
+
+Above the drift counts sits a **coverage banner**. It reports what the last scan actually measured, and it sits above rather than below on purpose: without it, an empty findings table means either *nothing is wrong* or *nothing was checked*, and those two look identical.
+
+### Only one column of the amend split answers the question
+
+The amend rate is the headline metric, but the rate alone cannot tell you what you want to know. An amend is recorded with one of three causes:
+
+- **design wrong** — the design was mistaken. This is the only cause that speaks to whether designing up front paid off.
+- **world moved** — something outside the project changed.
+- **requirement changed** — the ask itself changed.
+
+The last two are the process working as intended: the design was updated when reality supplied new information. Reading the headline rate as a failure rate counts those as mistakes and makes the metric argue against the practice it exists to test. The pane therefore always shows the split, and highlights the `design wrong` column.
+
+### "Not measured yet" is never zero
+
+Every figure on this tab has two distinct empty states, and the dashboard never collapses them:
+
+| What you see | What it means |
+|---|---|
+| **not measured yet** | Nothing has produced this figure. The pane says what would make it appear. |
+| **0** | It *was* measured, and the answer is zero. |
+
+This distinction is the whole reason the tab is trustworthy. A dashboard that renders both as `0` lets a project nobody has governed look identical to one governed perfectly — and the first project is the one that urgently needs you to notice.
+
+The same rule runs deeper than presentation. Where a ratio has members or elements that could not be measured, they are excluded from **both** halves of the fraction and reported separately as an excluded count. Folding them into the denominator would show a setup omission as a staleness problem; folding them into the numerator would report something unmeasured as healthy.
+
+### Where the numbers come from
+
+Every pane prints its own source file underneath. No number on this tab is anonymous, and none is computed here: the data fabric ships **counts**, and the dashboard divides them — so any percentage you see can be re-derived by hand from the figures beside it.
+
+### Why some panes are absent
+
+- **Set health** is missing entirely on a single-workspace project. Those three figures only exist for a multi-team set, and *not a set* is a different statement from *0% fresh*.
+- **The digest ratio** is hidden unless the project runs a risk-tiered gate policy. Under a full policy every gate is approved by a person, so the ratio is always zero by definition — showing it would imply a dial that is not there.
+
+---
+
 ## Data Refresh Workflow
 
 | Step | Command | What Happens |
@@ -190,6 +246,12 @@ npx serve -p 8080
 | 1. Gather | `DAT__ all` | AI-DFE reads all `*-state.md` files, shapes `dashboard-data.json` |
 | 2. Copy (standalone only) | `copy data\dashboard-data.json tools\extensions\AIFLC-PDLC-Dashboard\ui\dashboard-data.json` | Static UI copy updated |
 | 3. Refresh | Hard-refresh browser / reopen VS Code panel | Dashboard shows fresh data |
+
+```mermaid
+flowchart LR
+    S1["1. Gather: DAT__ all<br/>shapes dashboard-data.json"] --> S2["2. Copy, standalone only<br/>data/ -> ui/dashboard-data.json"]
+    S2 --> S3["3. Refresh: hard-refresh browser<br/>or reopen VS Code panel"]
+```
 
 For VS Code mode, only step 1 is needed — the extension reads state files directly.
 
@@ -240,9 +302,9 @@ tools/extensions/AIFLC-PDLC-Dashboard/
 
 | Document | Location |
 |----------|----------|
-| How State Files Work | `knowledge_docs/HOW_STATE_FILES_WORK.md` |
-| How the Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| How Portfolio Management Works | `knowledge_docs/HOW_PORTFOLIO_MANAGEMENT_WORKS.md` |
-| How Package Installation Works | `knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md` |
+| How State Files Work | [`knowledge_docs/HOW_STATE_FILES_WORK.md`](HOW_STATE_FILES_WORK.md) |
+| How the Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| How Portfolio Management Works | [`knowledge_docs/HOW_PORTFOLIO_MANAGEMENT_WORKS.md`](HOW_PORTFOLIO_MANAGEMENT_WORKS.md) |
+| How Package Installation Works | [`knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md`](HOW_PACKAGE_INSTALLATION_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-28 | Updated: 2026-06-28 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

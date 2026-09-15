@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Transforms failure handling patterns from the Integration Architecture into a steering file governing retry policies, circuit breakers, timeouts, and graceful degradation.
+Transforms failure handling patterns from the Integration Architecture into a rule file governing retry policies, circuit breakers, timeouts, and graceful degradation.
 
 **Output:** `rules/resilience-standards.md`
 

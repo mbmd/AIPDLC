@@ -28,7 +28,7 @@ AI-PILC is an injectable workflow that guides you through the complete process o
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Start a session** — Say: *"Using AI-PILC, initiate a project from this requirement"*
 3. **Provide your source** — A requirement doc, idea brief, verbal description, or existing materials
 4. **Approve at gates** — Every stage requires your approval before moving forward

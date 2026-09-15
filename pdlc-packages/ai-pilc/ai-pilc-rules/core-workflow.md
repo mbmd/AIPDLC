@@ -209,30 +209,33 @@ Two intake modes:
 
 # WORKFLOW STAGE INDEX
 
-Six phases, 16 stages. Each stage produces one primary deliverable behind an approval gate. **Load the stage's detail file before executing it** — the detail file holds the full step-by-step instructions, depth adaptation, gate, and (where applicable) the phase completion message.
+Six phases, **16 core stages plus one conditional workstream stage (13b)** that runs only when `programType` is `migration` or `brownfield` — a greenfield project runs the 16 and sees no trace of it (D6). Each stage produces one primary deliverable behind an approval gate. **Load the stage's detail file before executing it** — the detail file holds the full step-by-step instructions, depth adaptation, gate, and (where applicable) the phase completion message.
 
-| # | Phase | Stage | Exec | Primary output / gate | Detail file |
-|:-:|-------|-------|------|-----------------------|-------------|
-| 1 | 🔵 INCEPTION | Workspace Detection | ALWAYS | State + folders + spine + registry · auto-proceeds to Stage 2 | `inception/workspace-detection.md` |
-| 2 | 🔵 INCEPTION | Source Document Ingestion | ALWAYS | Validated source + complexity/depth · gate: source & depth accepted | `inception/source-ingestion.md` |
-| 3 | 🔵 INCEPTION | Requirement Structuring | ALWAYS | Requirement Intake Form · gate: form approved | `inception/requirement-structuring.md` |
-| 4 | 🟠 ASSESSMENT | Requirements Analysis | ALWAYS (adaptive) | Analysis Report (🔴/🟠/🟡/🟢 findings) · gate: findings acknowledged | `assessment/requirements-analysis.md` |
-| 5 | 🟠 ASSESSMENT | Clarification Cycle | ADAPTIVE (if 🔴 or 3+ 🟠) | Clarification Q&A · gate: critical gaps resolved | `assessment/clarification-cycle.md` |
-| 6 | 🟠 ASSESSMENT | Feasibility Assessment | ALWAYS | Feasibility score /100 + rating · gate: proceed/changes/halt | `assessment/feasibility-assessment.md` |
-| 7 | 🟠 ASSESSMENT | Prioritization | ALWAYS | MoSCoW + priority rank · gate: priority confirmed (+ phase completion msg) | `assessment/prioritization.md` |
-| 8 | 🟡 JUSTIFICATION | Business Case Development | ALWAYS | Business Case · gate: case approved | `justification/business-case.md` |
-| 9 | 🟣 AUTHORIZATION | Project Charter | ALWAYS | Project Charter · gate: charter approved | `authorization/project-charter.md` |
-| 10 | 🟢 PLANNING | Stakeholder Management | ALWAYS | Stakeholder Register · gate (adaptive): confirm/approve | `planning/stakeholder-management.md` |
-| 11 | 🟢 PLANNING | Scope Definition | ALWAYS | Scope Statement + WBS · gate: scope approved | `planning/scope-definition.md` |
-| 12 | 🟢 PLANNING | Resource & Budget Planning | ALWAYS | Resource Plan + ROM budget · gate: plan approved | `planning/resource-budget.md` |
-| 13 | 🟢 PLANNING | Risk Management | ALWAYS | Risk Register · gate: register approved | `planning/risk-management.md` |
-| 14 | 🟢 PLANNING | Governance & Communication | ALWAYS | RACI + Comms Plan · gate: governance approved (+ phase completion msg) | `planning/governance-communication.md` |
-| 15 | 🚀 MOBILIZATION | Kickoff Preparation | ALWAYS | Kickoff Agenda · gate: kickoff materials approved | `mobilization/kickoff-preparation.md` |
-| 16 | 🚀 MOBILIZATION | Package Assembly | ALWAYS | Final PIP + README (no gate — final) (+ final completion msg) | `mobilization/package-assembly.md` |
+| # | Phase | Stage | Exec | Primary output / gate | gateTier | Detail file |
+|:-:|-------|-------|------|-----------------------|:--------:|-------------|
+| 1 | 🔵 INCEPTION | Workspace Detection | ALWAYS | State + folders + spine + registry · auto-proceeds to Stage 2 | — | `inception/workspace-detection.md` |
+| 2 | 🔵 INCEPTION | Source Document Ingestion | ALWAYS | Validated source + complexity/depth · gate: source & depth accepted | advisory | `inception/source-ingestion.md` |
+| 3 | 🔵 INCEPTION | Requirement Structuring | ALWAYS | Requirement Intake Form · gate: form approved | advisory | `inception/requirement-structuring.md` |
+| 4 | 🟠 ASSESSMENT | Requirements Analysis | ALWAYS (adaptive) | Analysis Report (🔴/🟠/🟡/🟢 findings) · gate: findings acknowledged | advisory | `assessment/requirements-analysis.md` |
+| 5 | 🟠 ASSESSMENT | Clarification Cycle | ADAPTIVE (if 🔴 or 3+ 🟠) | Clarification Q&A · gate: critical gaps resolved | advisory | `assessment/clarification-cycle.md` |
+| 6 | 🟠 ASSESSMENT | Feasibility Assessment | ALWAYS | Feasibility score /100 + rating · gate: proceed/changes/halt | advisory | `assessment/feasibility-assessment.md` |
+| 7 | 🟠 ASSESSMENT | Prioritization | ALWAYS | MoSCoW + priority rank · gate: priority confirmed (+ phase completion msg) | advisory | `assessment/prioritization.md` |
+| 8 | 🟡 JUSTIFICATION | Business Case Development | ALWAYS | Business Case · gate: case approved | locked | `justification/business-case.md` |
+| 9 | 🟣 AUTHORIZATION | Project Charter | ALWAYS | Project Charter · gate: charter approved | locked | `authorization/project-charter.md` |
+| 10 | 🟢 PLANNING | Stakeholder Management | ALWAYS | Stakeholder Register · gate (adaptive): confirm/approve | advisory | `planning/stakeholder-management.md` |
+| 11 | 🟢 PLANNING | Scope Definition | ALWAYS | Scope Statement + WBS · gate: scope approved | locked | `planning/scope-definition.md` |
+| 12 | 🟢 PLANNING | Resource & Budget Planning | ALWAYS | Resource Plan + ROM budget · gate: plan approved | advisory | `planning/resource-budget.md` |
+| 13 | 🟢 PLANNING | Risk Management | ALWAYS | Risk Register · gate: register approved | advisory | `planning/risk-management.md` |
+| 13b | 🟢 PLANNING | **Migration Workstream** | **COND** (`programType` = `migration` \| `brownfield`) | Migration Workstream Plan (inventory · sequence · reconciliation · cutover · coexistence · decommissioning) · gate: workstream approved | locked | `planning/migration-workstream.md` |
+| 14 | 🟢 PLANNING | Governance & Communication | ALWAYS | RACI + Comms Plan · gate: governance approved (+ phase completion msg) | advisory | `planning/governance-communication.md` |
+| 15 | 🚀 MOBILIZATION | Kickoff Preparation | ALWAYS | Kickoff Agenda · gate: kickoff materials approved | advisory | `mobilization/kickoff-preparation.md` |
+| 16 | 🚀 MOBILIZATION | Package Assembly | ALWAYS | Final PIP + README (no gate — final) (+ final completion msg) | — | `mobilization/package-assembly.md` |
 
 **Phase focus:** 🔵 INCEPTION = WHAT is requested · 🟠 ASSESSMENT = SHOULD we proceed · 🟡 JUSTIFICATION = WHY invest · 🟣 AUTHORIZATION = WHO empowers + boundaries · 🟢 PLANNING = HOW we organize/control · 🚀 MOBILIZATION = ARE WE READY.
 
 **Phase gates:** never auto-progress past a gate without explicit user approval. Skipping, combining, reordering, depth changes, and stopping early are user-controllable — see `common/session-continuity.md` (Skipping and Customization + Stage Reordering Rules).
+
+**`gateTier` applies only when `gatePolicy: risk-tiered`** (a project parameter set once at intake); under the default `gatePolicy: full`, every gate above behaves identically to today regardless of this column. `locked` = the stage's artifact commits funding, authorization, or scope boundary (Business Case, Charter, Scope Definition); every other stage is `advisory`; `—` marks a gateless row. See `GATE_PROTOCOL.md` §21.11.
 
 ---
 

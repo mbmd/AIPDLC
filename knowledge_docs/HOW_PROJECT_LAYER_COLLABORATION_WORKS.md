@@ -122,6 +122,51 @@ AI-ADLC │  ○(advises     │  client needs feed   │  ▼               │
 
 **Legend:** `●` = leads/originates that phase · `○` = advisory presence · `▼ feeds` = dominant downward flow · `↩` = feedback loop · `CONVERGENCE GATE` = the real "ready to generate the workspace" moment.
 
+**Mermaid rendition of the swimlane** (same three lanes, same four phases, same feedback loops and convergence gate — not the simplified model further below):
+
+```mermaid
+flowchart TD
+    subgraph PH1["① Discovery — problem & value"]
+        direction LR
+        POLC1["AI-POLC: vision, target users, value goals"]
+        UXD1["AI-UXD: research, personas, journeys"]
+        ADLC1["AI-ADLC: advises feasibility early (advisory)"]
+    end
+    subgraph PH2["② Definition — experience & scope"]
+        direction LR
+        POLC2["AI-POLC: epics & stories, roadmap"]
+        UXD2["AI-UXD: journeys, IA, flows, wireframes,<br/>design system, accessibility targets"]
+        ADLC2["AI-ADLC: architecture starts from<br/>flows + a11y + client needs"]
+    end
+    subgraph PH3["③ Feasibility — firm the build"]
+        direction LR
+        POLC3["AI-POLC: re-prioritize on cost/risk"]
+        UXD3["AI-UXD: adjust flows to tech limits"]
+        ADLC3["AI-ADLC: components, APIs, data model, NFRs, security"]
+    end
+    subgraph PH4["④ Delivery — build & verify"]
+        direction LR
+        POLC4["AI-POLC: accept work vs criteria"]
+        UXD4["AI-UXD: acceptance + usability QA"]
+        ADLC4["AI-ADLC: conforms to architecture & NFRs"]
+    end
+
+    POLC1 --> POLC2 --> POLC3 --> POLC4 --> DoneValue(["Done: value delivered"])
+    UXD1 --> UXD2 --> UXD3 --> UXD4 --> DoneUsable(["Done: usable experience"])
+    ADLC1 --> ADLC2 --> ADLC3 --> ADLC4 --> DoneSound(["Done: feasible & sound"])
+
+    POLC1 -. feeds .-> UXD1
+    UXD2 -. "personas/journeys refine backlog" .-> POLC2
+    UXD2 -. "flows + a11y + client needs feed architecture" .-> ADLC2
+    ADLC3 -. "cost/risk re-prioritize" .-> POLC3
+    ADLC3 -. "tech limits adjust flows" .-> UXD3
+
+    POLC3 --> GATE{{"Convergence gate:<br/>value + experience + feasibility consistent"}}
+    UXD3 --> GATE
+    ADLC3 --> GATE
+    GATE --> POLC4
+```
+
 ### Critical Path (one line)
 
 ```

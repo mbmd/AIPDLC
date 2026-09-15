@@ -23,6 +23,13 @@ RE-DERIVATION
 └── <!-- /custom -->
 ```
 
+```mermaid
+flowchart TD
+    Original["Original generation:<br/>generated content + custom block"] -->|"architecture changes,<br/>re-derivation triggered"| Rederive["Re-derivation"]
+    Rederive --> Regen["Generated content: REGENERATED<br/>updated to match new steering"]
+    Rederive --> Preserve["Team additions: PRESERVED<br/>untouched, verbatim"]
+```
+
 **One sentence:** Generated content evolves with architecture; team edits survive every regeneration because they're marked and protected.
 
 ---
@@ -33,7 +40,7 @@ RE-DERIVATION
 |---------|-------------------------------|---------------------|
 | **AI-DWG (Workspace Generator)** | `TEAM_AGREEMENTS.md` | Team working norms, meeting schedules, communication preferences |
 | **AI-DWG** | `DEFINITION_OF_DONE.md` | Team-specific quality criteria beyond generated ones |
-| **AI-DWG** | `.kiro/steering/workspace-rules.md` | Project-specific rules beyond architecture-derived ones |
+| **AI-DWG** | `rules/workspace-rules.md` | Project-specific rules beyond architecture-derived ones |
 | **AI-DWG** | `PROJECT_INSTRUCTIONS.md` | Team context, onboarding notes, custom workflows |
 | **AI-GCE (Governance & Compliance Engine)** | `.governance/COMPLIANCE_README.md` | Team-specific governance notes, override explanations |
 | **AI-GCE** | Rule files (`.governance/rules/*.md`) | Team-added verification steps or context |
@@ -141,6 +148,17 @@ For each hybrid file:
   8. Log: "Re-derived {file}, custom content preserved ({N} lines)"
 ```
 
+```mermaid
+flowchart TD
+    S1["1. Read existing file content"] --> S2["2. Find custom markers"]
+    S2 --> S3["3. Extract custom content"]
+    S3 --> S4["4. Regenerate the file from new steering/AP"]
+    S4 --> S5["5. Inject preserved custom content<br/>at the same position"]
+    S5 --> S6["6. Write updated file"]
+    S6 --> S7["7. Update generatedOn timestamp"]
+    S7 --> S8["8. Log the re-derivation"]
+```
+
 ---
 
 ## Edge Cases
@@ -185,9 +203,9 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How Provenance Tracking Works | `knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md` |
-| How GCE Rederivation Works | `knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
+| How Provenance Tracking Works | [`knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md`](HOW_PROVENANCE_TRACKING_WORKS.md) |
+| How GCE Rederivation Works | [`knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md`](HOW_GCE_REDERIVATION_WORKS.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

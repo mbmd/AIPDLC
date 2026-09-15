@@ -16,6 +16,8 @@ The easiest way to install AI-GCE is via the AI-* Family installer (from the fam
 
 The installer places package files in the correct location for your platform and creates the family workspace (`pdlc-ws/`) where AI-GCE writes its output.
 
+> **Installing into a multi-team program's control plane (Mode 5, Set Governance).** For a project built as a set of team-aligned workspaces, install AI-GCE **once**, pointed at the shared control plane (`{slug}-management/`, the folder holding `workspace-set-manifest.yaml`) rather than at any one team's workspace — either `-Bundle control-plane` / `--bundle control-plane`, or the equivalent `-Packages "ai-gce"` shown above with `-TargetWorkspace` set to that folder. AI-GCE detects the set manifest at that root automatically and runs its Set Governance mode from there — no separate configuration is needed. This is in addition to, not instead of, each team's own AI-GCE install inside its own workspace (Modes 1–4, unchanged).
+
 ---
 
 ## What Gets Installed (Kiro example)
@@ -67,14 +69,14 @@ The core (`core-engine.md`) and `ai-gce-rule-details/` are plain copies under `.
 
 - The session orchestrator is always-loaded; the package core and rule-details load on demand.
 - AI-GCE coexists with other AI-* packages — each is family-scoped under `.aiflc/pdlc/`. Run AI-DWG first to generate the development workspace, then AI-GCE to derive compliance.
-- AI-GCE reads existing steering files but never modifies them.
+- AI-GCE reads existing rule files but never modifies them.
 - Runtime output is written under `pdlc-ws/`, never at the workspace root.
 
 ---
 
 ## Input Prerequisites
 
-AI-GCE derives a compliance layer by reading an AI-DWG development workspace. For full derivation it expects these steering files in the target workspace:
+AI-GCE derives a compliance layer by reading an AI-DWG development workspace. For full derivation it expects these rule files in the target workspace:
 
 - `rules/workspace-rules.md` (marker file — MUST exist)
 - `rules/tech-stack.md` (technology drives hook patterns)
@@ -89,8 +91,8 @@ Without these, AI-GCE can only apply the 10 built-in baseline rules.
 | Issue | Solution |
 |-------|----------|
 | AI doesn't find rule-details | Ensure the rule-details folder is at the correct location for your platform (see Manual Install) |
-| "No steering files found" | Ensure `rules/workspace-rules.md` exists (minimum requirement) |
-| Only baseline rules generated | Steering files are missing or incomplete — add `tech-stack.md` and `module-structure.md` for full derivation |
+| "No rule files found" | Ensure `rules/workspace-rules.md` exists (minimum requirement) |
+| Only baseline rules generated | Rule files are missing or incomplete — add `tech-stack.md` and `module-structure.md` for full derivation |
 | Hooks not firing | Check `.governance/hooks/ENFORCEMENT-GUIDE.md` for tier-based activation instructions |
 | Re-derivation overwrites customs | Ensure team-added rules are marked with `<!-- custom -->` comments |
 
@@ -98,7 +100,7 @@ Without these, AI-GCE can only apply the 10 built-in baseline rules.
 
 ## Uninstallation
 
-To remove AI-GCE generated output from a workspace (does NOT affect steering files from AI-DWG):
+To remove AI-GCE generated output from a workspace (does NOT affect rule files from AI-DWG):
 
 ```powershell
 # Windows (PowerShell)

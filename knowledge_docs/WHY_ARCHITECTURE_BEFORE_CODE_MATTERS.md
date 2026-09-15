@@ -28,8 +28,8 @@ Architecture-before-code means defining system context, container boundaries, co
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Architecture rework averages 40–60% of total project budget when discovered post-implementation. Upfront design costs 5–10% of budget and prevents 80% of structural issues. |
-| Timeline | Projects that skip architecture average 3–6 month delays from "we need to rewrite the foundation" realizations mid-delivery. |
+| Cost | Architecture rework discovered after implementation is among the most expensive corrections a project can make — the cost is not the design, it is everything already built on top of it. Upfront design is a fraction of that, and prevents most structural rework outright. |
+| Timeline | Projects that skip architecture lose time to mid-delivery "we need to rewrite the foundation" realizations — delays that arrive late, when the schedule has the least slack left to absorb them. |
 | Quality | Emergent architecture accumulates coupling debt at compound rates. Each feature added without boundary awareness increases the blast radius of the next bug. |
 | Team | Teams without shared architecture make contradictory assumptions. The resulting conflicts surface as blame ("your service broke mine") rather than design discussions. |
 | Risk | Non-functional requirements (performance, security, availability) are architectural decisions. Discovering they can't be met post-implementation means rebuild, not fix. |
@@ -43,7 +43,7 @@ Architecture-before-code means defining system context, container boundaries, co
 | **AI-ADLC (Architecture Design Life Cycle)** | 13-stage progressive decomposition | Forces architecture design through C4 levels (System Context → Containers → Components) with gates at each level. No implementation starts until L2 boundaries are stable. |
 | **AI-ADLC** | ADR-driven decisions | Every major architecture choice (tech stack, isolation pattern, security model, data strategy) produces a formal Architecture Decision Record with options considered and consequences documented. |
 | **AI-ADLC** | Extension system (6 patterns) | When architecture demands DDD, Microservices, BFF, Event Sourcing, Resilience patterns, or Feature Flags — dedicated rule sets activate with blocking constraints that prevent half-implementations. |
-| **AI-DWG (Workspace Generator)** | Workspace generated FROM architecture | The development workspace is generated directly from the Architecture Package — folder structure, steering files, and governance rules derive from architectural decisions. Code structure reflects design, not accident. |
+| **AI-DWG (Workspace Generator)** | Workspace generated FROM architecture | The development workspace is generated directly from the Architecture Package — folder structure, rule files, and governance rules derive from architectural decisions. Code structure reflects design, not accident. |
 | **AI-GCE (Governance & Compliance Engine)** | Architectural compliance rules | Governance hooks enforce architecture boundaries at code time: module boundary violations, forbidden dependencies, missing API contracts — caught before commit, not in review. |
 
 ---
@@ -63,6 +63,13 @@ L3: Components       → "Within each container, what are the internal building 
     Gate: component dependencies are acyclic, interfaces defined
 
 Only after L3 is stable → AI-DWG generates implementation workspace
+```
+
+```mermaid
+flowchart TD
+    L1["L1: System Context<br/>What exists around us?<br/>Gate: boundaries explicit"] --> L2["L2: Containers<br/>What are the major deployable units?<br/>Gate: single responsibility, clear API"]
+    L2 --> L3["L3: Components<br/>What are the internal building blocks?<br/>Gate: acyclic dependencies, interfaces defined"]
+    L3 --> DWG["Only after L3 is stable:<br/>AI-DWG generates the implementation workspace"]
 ```
 
 Each level's gate prevents proceeding until the structural decisions at that level are reviewed and approved. You cannot detail components (L3) before containers (L2) are stable — because component decisions depend on container boundaries.
@@ -89,9 +96,9 @@ Architecture is the one thing you cannot add later. You can add tests later (exp
 
 | Document | Location |
 |----------|----------|
-| How ADLC Progressive Decomposition Works | `knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md` |
-| How ADLC Extensions Work | `knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
+| How ADLC Progressive Decomposition Works | [`knowledge_docs/HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md`](HOW_ADLC_PROGRESSIVE_DECOMPOSITION_WORKS.md) |
+| How ADLC Extensions Work | [`knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md`](HOW_ADLC_EXTENSIONS_WORK.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

@@ -216,6 +216,7 @@ function selectProject(id) {
   renderArch();
   renderUX();
   renderMgmt();
+  renderGovernance();
   renderStatsRight();
 }
 
@@ -1943,6 +1944,204 @@ function mfFilter(key, val, event) {
 }
 
 // === STATS RIGHT ===
+// === GOVERNANCE TAB ===
+// Four panes: drift by disposition, amend rate with cause, gate latency, set health.
+// House rule for every number here: an ABSENT field renders "not measured yet", never 0.
+// A zero means we measured and the answer was zero. Collapsing the two would let an
+// ungoverned workspace look identical to a perfectly governed one (INV-L2-021 loud
+// degradation, INV-L2-025 coverage). Each pane names its source file so a reader can
+// go and check the number themselves.
+
+// Renders the standard "we have not measured this" block. `why` says what would make it appear.
+function govUnmeasured(why) {
+  return '<div class="gov-unmeasured"><span class="gov-unmeasured-tag">not measured yet</span>' +
+         '<span class="gov-unmeasured-why">' + why + '</span></div>';
+}
+
+// Provenance line - every pane carries one so no number on this tab is anonymous.
+function govSource(path, note) {
+  return '<div class="gov-source">source: <code>' + path + '</code>' +
+         (note ? ' · ' + note : '') + '</div>';
+}
+
+function govPct(n, d) {
+  if (typeof n !== 'number' || typeof d !== 'number' || d === 0) return null;
+  return Math.round((n / d) * 100);
+}
+
+// A count that is genuinely 0 must render as 0; null/undefined must not.
+function govNum(v) { return (typeof v === 'number') ? v : null; }
+
+function renderGovernance() {
+  if (!selectedProject) return;
+  var el = document.getElementById('tc-gov');
+  if (!el) return;
+  var p = selectedProject;
+  var g = p.governance;
+  var html = '';
+
+  // Whole pane absent: the project predates the per-project gate policy entirely.
+  if (!g) {
+    el.innerHTML = '<div class="stats-section-title">Governance</div>' +
+      govUnmeasured('This project carries no governance data at all. It predates the per-project gate policy, or no package that emits it has run yet. Run <code>DAT__ all</code> (AI-DFE) after a package completes a gate.');
+    return;
+  }
+
+  // ---------- PANE 1: Drift by disposition ----------
+  html += '<div class="stats-section-title">Drift by disposition</div>';
+  var dd = g.driftDispositions;
+
+  // The coverage banner qualifies every drift number below it, so it sits ABOVE them.
+  // A drift report with no coverage figure cannot be read honestly: "no findings"
+  // and "nothing was looked at" produce the same empty table.
+  var cov = g.coverage;
+  if (cov) {
+    var covPct = govPct(cov.measured, cov.governedElements);
+    var fid = cov.fidelity || 'unknown';
+    var fidClass = fid === 'full' ? 'gov-fid-full' : (fid === 'degraded' ? 'gov-fid-degraded' : 'gov-fid-unknown');
+    var fidIcon = fid === 'full' ? '✅' : (fid === 'degraded' ? '⚠️' : '❌');
+    html += '<div class="gov-coverage ' + fidClass + '">';
+    html += '<div class="gov-coverage-head"><span class="gov-coverage-icon">' + fidIcon + '</span>' +
+            '<span class="gov-coverage-title">Scan covered ' +
+            (covPct !== null ? covPct + '% of the baseline' : 'an unknown share of the baseline') + '</span></div>';
+    html += '<div class="gov-coverage-body">';
+    html += '<span><b>' + govNum(cov.measured) + '</b> of <b>' + govNum(cov.governedElements) + '</b> governed elements measured</span>';
+    if (cov.unmeasured > 0) {
+      html += '<span class="gov-coverage-warn"><b>' + cov.unmeasured + '</b> unmeasured — for these, no finding means <i>not looked at</i>, not <i>no drift</i></span>';
+    }
+    html += '<span><b>' + govNum(cov.scripted) + '</b> computed by script · <b>' + govNum(cov.llmAssessed) +
+            '</b> assessed by design <span class="gov-hint">(acceptance criteria, security patterns, NFR thresholds and outcomes are assessed on purpose — a low number here is not a gap)</span></span>';
+    if (cov.scanMode) {
+      html += '<span class="gov-hint">scan mode: ' + cov.scanMode +
+              (cov.baselineVersion ? ' · baseline ' + cov.baselineVersion : '') +
+              (cov.scannedOn ? ' · ' + new Date(cov.scannedOn).toLocaleDateString() : '') + '</span>';
+    }
+    html += '</div></div>';
+  } else {
+    html += govUnmeasured('No drift scan has run, so there is no coverage figure. Until one does, the disposition counts below cannot be read as complete. Run <code>DFT__</code> (AI-GCE).');
+  }
+
+  if (!dd || !dd.byDomain || !dd.byDomain.length) {
+    html += govUnmeasured('The drift register has no closed or waived entries yet. Dispositions appear once a finding is resolved.');
+  } else {
+    html += '<table class="gov-table"><thead><tr><th>Domain</th><th>Conform</th><th>Amend</th><th>Waive</th><th>Retire</th></tr></thead><tbody>';
+    dd.byDomain.forEach(function(d) {
+      html += '<tr><td class="gov-domain">' + d.domainTag + '</td>' +
+              '<td class="gov-n gov-conform">' + govNum(d.conform) + '</td>' +
+              '<td class="gov-n gov-amend">' + govNum(d.amend) + '</td>' +
+              '<td class="gov-n gov-waive">' + govNum(d.waive) + '</td>' +
+              '<td class="gov-n gov-retire">' + (govNum(d.retire) === null ? '–' : d.retire) + '</td></tr>';
+    });
+    if (dd.totals) {
+      html += '<tr class="gov-total"><td>all domains</td><td class="gov-n">' + govNum(dd.totals.conform) +
+              '</td><td class="gov-n">' + govNum(dd.totals.amend) + '</td><td class="gov-n">' + govNum(dd.totals.waive) +
+              '</td><td class="gov-n">' + (govNum(dd.totals.retire) === null ? '–' : dd.totals.retire) + '</td></tr>';
+    }
+    html += '</tbody></table>';
+  }
+  html += govSource('.governance/drift-register.md', 'via gce-data.driftDispositions');
+
+  // ---------- PANE 2: Amend rate, split by cause ----------
+  // The headline metric (design A6). The split matters more than the rate: only
+  // design-wrong amends speak to "was the upfront design right?". worldMoved and
+  // requirementChanged are legitimate amends, and reading them as design failure
+  // would make the metric argue against the very thesis it exists to test.
+  html += '<div class="stats-section-title">Amend rate</div>';
+  if (!dd || !dd.byDomain || !dd.byDomain.length) {
+    html += govUnmeasured('No closed or waived dispositions yet, so there is no rate to compute.');
+  } else {
+    html += '<table class="gov-table"><thead><tr><th>Domain</th><th>Amend rate</th><th>design&nbsp;wrong</th><th>world&nbsp;moved</th><th>req.&nbsp;changed</th><th>median days</th></tr></thead><tbody>';
+    dd.byDomain.forEach(function(d) {
+      var denom = (d.conform || 0) + (d.amend || 0) + (d.waive || 0);
+      var rate = govPct(d.amend, denom);
+      var c = d.amendByCause || {};
+      var med = (typeof d.medianTimeToAmendDays === 'number') ? d.medianTimeToAmendDays : null;
+      html += '<tr><td class="gov-domain">' + d.domainTag + '</td>' +
+              '<td class="gov-n">' + (rate === null ? '<span class="gov-na">not measured yet</span>' : rate + '%<span class="gov-denom"> (' + d.amend + '/' + denom + ')</span>') + '</td>' +
+              '<td class="gov-n gov-cause-key">' + (govNum(c.designWrong) === null ? '–' : c.designWrong) + '</td>' +
+              '<td class="gov-n">' + (govNum(c.worldMoved) === null ? '–' : c.worldMoved) + '</td>' +
+              '<td class="gov-n">' + (govNum(c.requirementChanged) === null ? '–' : c.requirementChanged) + '</td>' +
+              '<td class="gov-n">' + (med === null ? '<span class="gov-na">–</span>' : med) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    html += '<div class="gov-note"><b>Only the <span class="gov-cause-key">design&nbsp;wrong</span> column speaks to whether the upfront design was right.</b> An amend because the world moved, or because the requirement changed, is the process working rather than the design failing — so the headline rate on its own cannot answer the question this metric exists to ask.</div>';
+  }
+  html += govSource('.governance/drift-register.md', 'cause + timeToAmend per amend entry');
+
+  // ---------- PANE 3: Gate latency ----------
+  html += '<div class="stats-section-title">Gate latency</div>';
+  var gl = g.gateLatency;
+  if (!gl || !gl.length) {
+    html += govUnmeasured('No gate has completed yet. Latency is measured from a stage being drafted to its gate being approved.');
+  } else {
+    var days = [];
+    gl.forEach(function(e) {
+      if (e.draftedOn && e.approvedOn) {
+        var dd2 = (new Date(e.approvedOn) - new Date(e.draftedOn)) / 86400000;
+        if (!isNaN(dd2)) days.push(dd2);
+      }
+    });
+    days.sort(function(a, b) { return a - b; });
+    var median = days.length ? (days.length % 2 ? days[(days.length - 1) / 2] : (days[days.length / 2 - 1] + days[days.length / 2]) / 2) : null;
+    var queue = gl.filter(function(e) { return !e.approvedOn; }).length;
+
+    html += '<div class="gov-metrics">';
+    html += '<div class="gov-metric"><span class="gov-metric-val">' + (median === null ? '<span class="gov-na">n/a</span>' : (Math.round(median * 10) / 10)) + '</span><span class="gov-metric-lbl">median days to approve</span></div>';
+    html += '<div class="gov-metric"><span class="gov-metric-val">' + queue + '</span><span class="gov-metric-lbl">gates awaiting approval</span></div>';
+    html += '<div class="gov-metric"><span class="gov-metric-val">' + days.length + '</span><span class="gov-metric-lbl">gates measured</span></div>';
+
+    // digestRatio is only meaningful under a risk-tiered policy. Under `full` every
+    // gate is human-approved by definition, so the ratio is a constant 0 - showing it
+    // as a metric would imply a dial the project does not actually have.
+    if (g.gatePolicy === 'risk-tiered') {
+      var dr = (typeof g.digestRatio === 'number') ? Math.round(g.digestRatio * 100) : null;
+      html += '<div class="gov-metric"><span class="gov-metric-val">' + (dr === null ? '<span class="gov-na">n/a</span>' : dr + '%') + '</span><span class="gov-metric-lbl">approved by policy (digest)</span></div>';
+    }
+    html += '</div>';
+
+    if (g.gatePolicy !== 'risk-tiered') {
+      html += '<div class="gov-note">Gate policy is <b>' + (g.gatePolicy || 'full') + '</b>, so every gate is approved by a person and the digest ratio is not shown — under this policy it is always 0 by definition, not a number that can move.</div>';
+    }
+    if (g.pendingDigests && g.pendingDigests.length) {
+      html += '<div class="gov-note"><b>' + g.pendingDigests.length + '</b> digest' + (g.pendingDigests.length === 1 ? '' : 's') + ' inside the challenge window — approved by policy, still open to objection.</div>';
+    }
+  }
+  html += govSource('each package progress[] with approvedBy', 'aggregated at AI-DFE shape');
+
+  // ---------- PANE 4: Set health ----------
+  html += '<div class="stats-section-title">Set health</div>';
+  var sh = g.setHealth;
+  if (!sh) {
+    html += govUnmeasured('This is a single-workspace project, or the cross-team governance pass has never run. These three figures only exist for a multi-team set — <i>not a set</i> is a different statement from <i>0% fresh</i>.');
+  } else {
+    html += '<div class="gov-metrics">';
+    [
+      { k: 'guardrailFreshness',           num: 'current',       den: 'measured',  lbl: 'members on current guardrails', target: '100%' },
+      { k: 'seededSectionsPresentActive',  num: 'presentActive', den: 'measured',  lbl: 'seeded rules still in force',   target: '100%' },
+      { k: 'lessonsPromotedOverHarvested', num: 'promoted',      den: 'harvested', lbl: 'learnings the system enforces', target: null }
+    ].forEach(function(m) {
+      var o = sh[m.k];
+      if (!o) {
+        html += '<div class="gov-metric"><span class="gov-metric-val"><span class="gov-na">n/a</span></span><span class="gov-metric-lbl">' + m.lbl + '</span></div>';
+        return;
+      }
+      var pct = govPct(o[m.num], o[m.den]);
+      html += '<div class="gov-metric"><span class="gov-metric-val">' + (pct === null ? '<span class="gov-na">n/a</span>' : pct + '%') + '</span>' +
+              '<span class="gov-metric-lbl">' + m.lbl + '</span>' +
+              '<span class="gov-metric-sub">' + govNum(o[m.num]) + '/' + govNum(o[m.den]) +
+              (m.target ? ' · target ' + m.target : ' · no target') + '</span>' +
+              (o.unmeasured ? '<span class="gov-metric-excl">' + o.unmeasured + ' excluded, unmeasurable</span>' : '') +
+              '</div>';
+    });
+    html += '</div>';
+    html += '<div class="gov-note"><b>Promotion yield deliberately has no target.</b> Promoting a team learning into a canonical rule is a human decision that needs a durable home; a ratio to hit turns it into quota-filling, and the quickest way to raise it is to promote learnings that should have stayed team-local — which grows the rule set every team must carry. Read it as a trend, not a dial.</div>';
+    html += '<div class="gov-note gov-note-quiet">Members that could not be measured are excluded from <i>both</i> halves of every ratio above and counted separately, so a control-plane setup omission never reads as staleness and never inflates a score.</div>';
+  }
+  html += govSource('{slug}-management/rollup/', 'compliance-rollup.md + learnings-rollup.md, written by AI-GCE Mode 5');
+
+  el.innerHTML = html;
+}
+
 function renderStatsRight() {
   if (!selectedProject) return;
   var el = document.getElementById('tc-stats-right');

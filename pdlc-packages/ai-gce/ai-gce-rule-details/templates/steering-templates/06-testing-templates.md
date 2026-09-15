@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Testing Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate testing-related steering files
+> **Purpose:** Used by the project-init-agent to generate testing-related rule files
 > in the target project's `rules/` folder. These templates encode QA standards,
 > coverage requirements, quality gates, and test generation guidance derived from `testing-strategy.md`.
 

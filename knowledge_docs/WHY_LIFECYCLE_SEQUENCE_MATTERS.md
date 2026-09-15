@@ -17,6 +17,17 @@ Project layer:     AI-POLC (Product Ownership Life Cycle) → AI-UXD (UX Design)
                    own it    design UX  design it  prepare it
 ```
 
+```mermaid
+flowchart LR
+    subgraph Portfolio["Portfolio layer"]
+        ILC["AI-ILC: decide it"] --> PILC["AI-PILC: initiate it"]
+    end
+    PILC -.->|"portfolio admission + routing"| POLC
+    subgraph Project["Project layer"]
+        POLC["AI-POLC: own it"] --> UXD["AI-UXD: design UX"] --> ADLC["AI-ADLC: design it"] --> DWG["AI-DWG: prepare it"] --> Build["build"]
+    end
+```
+
 Each arrow is a real handoff: the producer's **output package** becomes the consumer's **input**. AI-POLC produces the Product Backlog Package; AI-UXD consumes it and produces the UX Design Package; AI-ADLC consumes both and produces the Architecture Package; AI-DWG consumes all three to generate the development workspace. The order encodes the dependency: you cannot design an experience for features you have not yet scoped, and you cannot architect a system whose experience you have not yet defined.
 
 This document focuses on the *single-project golden path*. Two family packages sit outside this line by design and are covered separately: **AI-PPM (Project Portfolio Management)** is a continuous portfolio engine that reasons across many projects (it is not a station on one project's track), and **AI-FLO (Flow Orchestrator)** is the router that *performs* each handoff (it is the mechanism, not a step). The companions **AI-GCE (Governance & Compliance Engine)** and **AI-TGE (Test Governance Engine)** run alongside delivery rather than in the forward line.
@@ -106,12 +117,12 @@ Sequence errors are dependency errors, and dependency errors compound. A backlog
 
 | Document | Location |
 |----------|----------|
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How Project Layer Collaboration Works | `knowledge_docs/HOW_PROJECT_LAYER_COLLABORATION_WORKS.md` |
-| How the Flow Orchestrator Works | `knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md` |
-| Lifecycle of a Project Through the Chain | `knowledge_docs/LIFECYCLE_OF_A_PROJECT_THROUGH_THE_CHAIN.md` |
-| Why Architecture Before Code Matters | `knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md` |
-| Why Project Initiation Matters | `knowledge_docs/WHY_PROJECT_INITIATION_MATTERS.md` |
-| When to Use Standalone vs Chain | `knowledge_docs/WHEN_TO_USE_STANDALONE_VS_CHAIN.md` |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How Project Layer Collaboration Works | [`knowledge_docs/HOW_PROJECT_LAYER_COLLABORATION_WORKS.md`](HOW_PROJECT_LAYER_COLLABORATION_WORKS.md) |
+| How the Flow Orchestrator Works | [`knowledge_docs/HOW_FLOW_ORCHESTRATOR_WORKS.md`](HOW_FLOW_ORCHESTRATOR_WORKS.md) |
+| Lifecycle of a Project Through the Chain | [`knowledge_docs/LIFECYCLE_OF_A_PROJECT_THROUGH_THE_CHAIN.md`](LIFECYCLE_OF_A_PROJECT_THROUGH_THE_CHAIN.md) |
+| Why Architecture Before Code Matters | [`knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md`](WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md) |
+| Why Project Initiation Matters | [`knowledge_docs/WHY_PROJECT_INITIATION_MATTERS.md`](WHY_PROJECT_INITIATION_MATTERS.md) |
+| When to Use Standalone vs Chain | [`knowledge_docs/WHEN_TO_USE_STANDALONE_VS_CHAIN.md`](WHEN_TO_USE_STANDALONE_VS_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-22 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

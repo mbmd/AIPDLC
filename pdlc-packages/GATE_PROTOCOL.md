@@ -1,8 +1,8 @@
 # GATE_PROTOCOL.md — Universal Gate & Seam Protocol
 
-**protocolVersion:** 1.4.0
+**protocolVersion:** 1.7.0
 **Date:** 2026-06-18
-**Last Updated:** 2026-07-10
+**Last Updated:** 2026-09-09
 **Author:** Maheri
 **Authored under:** `#persona-process-designer` (lead) + `#persona-cto-architect` (contracts)
 **Status:** ACTIVE
@@ -82,7 +82,7 @@ guarantees:
 
 > **Publishable-artifact scope (HTML export).** The `payloadRoot` declared in each gate contract defines the boundary of what `HTM__` (AIFLC-HtmlExport) considers "in-scope" for publishing. Files under the `payloadRoot` of a completed gate are eligible for the HTML shadow; files outside it (state markers, DFE data, routing artifacts) are excluded by default. The exporter is a read-only consumer of `payloadRoot` — it never writes into it (SSOT-Shadow, INV-L4-011).
 
-> **Gate-driven HTML refresh (`HTM__` auto-refresh).** When the workspace HTML-publishing switch is ON (`.publish/{family}.config.yaml` → `autoRefresh: true`), immediately after a gate is approved and its `payloadRoot` artifacts are written, invoke an `HTM__` refresh so the HTML shadow page(s) and the landing page reflect the newly-completed stage. This is the primary auto-refresh path and is uniform across every AI platform; on-demand `HTM__` remains available at any time. The refresh is one-directional (`.md →.html`) and never modifies the source (SSOT-Shadow, INV-L4-011). If the switch is OFF, `enabled: false`, or the AIFLC-HtmlExport tool is not installed, skip silently.
+> **Gate-driven HTML refresh (`HTM__` auto-refresh).** When the workspace HTML-publishing switch is ON (`.publish/{family}.config.yaml` → `autoRefresh: true`), immediately after a gate is approved and its `payloadRoot` artifacts are written, invoke an `HTM__` refresh so the HTML shadow page(s) and the landing page reflect the newly-completed stage. This is the primary auto-refresh path and is uniform across every AI platform; on-demand `HTM__` remains available at any time. The refresh is one-directional (`.md → .html`) and never modifies the source (SSOT-Shadow, INV-L4-011). If the switch is OFF, `enabled: false`, or the AIFLC-HtmlExport tool is not installed, skip silently.
 
 ### 4.2 Gate-In — What the Consumer REQUIRES
 
@@ -603,6 +603,8 @@ A marker can pass integrity but fail gate matching (valid but incompatible). A m
 | 1.4.0 | 2026-07-10 | **Family-agnostic vocabulary (Appendix A de-enumerated).** Removed the hand-maintained global capability-type enumeration from Appendix A — it coupled every family through the shared, verbatim-synced protocol (each new type edited + re-synced this doc to all families), violating family self-containment (P5). Appendix A now defines only vocabulary **governance** (ownership, allocation, visibility, deprecation); **each family owns its types in its own `FAMILY_INTERFACE.md`**. Body refs updated (§9.2, §15.1/15.4, §18.1) to point at family interfaces. The build-time compatibility assessment now aggregates the known-type set from all families' `FAMILY_INTERFACE.md` tables instead of this doc. No matching-mechanic change — families pinning ≤1.3.1 remain valid (structural/doc change only). Prompted by SFLC/SXLC onboarding: their types live in their own interfaces, not here. |
 | 1.5.0 | 2026-08-13 | **§21 Draft-First Gate Model (CFA-26).** Every stage writes its artifact to disk BEFORE requesting approval. The user approves based on reviewing the actual document, not a chat summary. Only `approved` artifacts count as stage-complete; downstream MUST NOT consume `draft` artifacts. Adds `status`/`approvedOn` to provenance front-matter and `draftedOn`/`approvedOn` to state file `completedStages[]`. No matching-mechanic change — external consumers still see only `status: complete` markers. PDLC note: PDLC packages already implement this pattern ("Save to → Saved to `{file_path}`"); §21 formalizes it and adds the status lifecycle. |
 | 1.5.1 | 2026-08-13 | **§21.10 Interaction Scenarios & Q&A Lifecycle.** Codifies the four interaction patterns (autonomous, Q&A-then-produce, produce-with-gaps, post-review clarification) so Draft-First adapts to stages requiring user input before or after the draft. Adds `_[USER-INPUT-NEEDED: {description}]_` gap-marker convention. No mechanic change to §21.1–21.9 — purely additive scenario guidance. |
+| 1.7.0 | 2026-09-09 | **§21.13 Gate Owners (delegated approval) (E6).** Dormant by default; activates only for a project that records a `gateOwners` map. Answers *which* user approves a gate on a programme where “the user” is not one person, keyed on the **same domains the family already routes drift by** so the party who dispositions a drift in a domain is the party who approves a gate in it. Delegation changes **who approves, never whether** — tiers, cards, digests and §13's validate-not-authorize rule are all untouched; a delegated approval is recorded as `approvedBy: user (gateOwner:{domain})`. Deputies are supported so an absent owner is a visible bottleneck rather than an unexplained stall. Deliberately does **not** attempt to detect a perfunctory approval. Same **sync caveat** as §21.11/§21.12: added to this family copy only. |
+| 1.6.0 | 2026-09-07 | **§21.11 Gate Policy (per project).** Dormant by default; activates only for a project whose intake contract records `gatePolicy` as other than `full`. Adds `approvedBy: user \| policy` to §21.3's front-matter; defines the digest gate (advisory-tier stages under `gatePolicy: risk-tiered` write their draft as always, then log + continue instead of pausing for individual approval), the challenge window (open until the next locked gate), and phase batching (digests present together at the phase's first locked gate). Locked-tier gates are completely unchanged regardless of policy — §21.1–21.10 apply exactly as written. Does not amend §13 or Workflow-Discipline rule 3; is a formalization of the user-directed exception those already permit, never a new auto-progress mechanism. **⚠️ Sync note recorded at this edit (see):** this family copy's own Appendix B already carried 1.5.0/1.5.1 (Draft-First + §21.10) that the upstream canonical copy never received — that canonical is still at 1.4.0 with no §20/§21 at all. §21.11 is added here, to the family copy, in family-agnostic wording, exactly where §21 already lives; it is NOT added to the canonical in this pass, since doing so first requires backporting §20/§21 wholesale — a separate, larger repair tracked as not scope-crept into this change. |
 
 ---
 
@@ -750,6 +752,95 @@ This is an extension of the §21.6 revision loop — revisions can be AI-initiat
 3. **The gate approval is always against the file.** Whether Q&A happened before, after, or both — the user's final "approve" confirms the artifact as written, not a chat message.
 4. **AI-initiated questions during draft are part of the revision loop.** The AI may ask questions after writing the draft. The artifact remains `draft` until all gaps are resolved AND the user approves.
 5. **No approval without a complete artifact.** The AI MUST NOT request gate approval while `_[USER-INPUT-NEEDED]_` markers remain in the file. Resolve all gaps first, then present for approval.
+
+### 21.11 Gate Policy (per project)
+
+> **This section is dormant by default.** It activates only for a project whose intake contract records a `gatePolicy` parameter set to something other than `full` — today that is the PDLC family's `project-intake@1.0` (`contracts/PROJECT_PARAMETER_INTAKE_CONTRACT.md`). A family that has not registered a `gatePolicy` field in its own intake contract behaves exactly as §21.1–21.10 already describe; nothing here changes for it.
+
+**What this section is not.** §21.11 does not amend §13 (gates validate, they do not authorize) and does not touch Workflow-Discipline rule 3 ("do not skip, reorder, combine, or auto-progress past a gate on your own initiative — the user may direct any of these; when they do, confirm it and log it"). §21.11 is a **user direction under that existing rule**, formalized into a repeatable pattern — it is not a new kind of gate, and it never applies to a gate the project's own intake contract has not opted into.
+
+**`gatePolicy: full` (the default).** Every gate behaves exactly as §21.1–21.10 describe. No package, at any stage, reads or reacts to a `gatePolicy` field under this value — behavior is byte-identical to a project that never registered the field at all.
+
+**`gatePolicy: risk-tiered`.** Each stage in a package's stage table carries a **`gateTier`** classification (`locked` | `advisory`), declared once by the package's own domain persona at build time — never inferred at runtime, never per-project. A stage is `locked` when its primary artifact seeds a governed element, a contract, or a phase/program boundary; every other stage is `advisory`.
+
+- **`locked` gates are completely unchanged** — §21.1–21.10 apply exactly as written, regardless of `gatePolicy`.
+- **`advisory` gates become digest gates:** the artifact is still written to disk as `status: draft` (Draft-First is never skipped — §21.1 always applies), but instead of pausing for approval, the package announces that policy `risk-tiered` applies, writes a short digest (stage, artifact path, a 3–5 bullet summary) alongside the artifact, logs the decision in the project's Decision_Log with the digest reference, and continues to the next stage.
+- **Front-matter gains one value.** §21.3's `approvedOn` field is joined by `approvedBy: user | policy` — `user` for every gate approved in the ordinary way, `policy` for a digest gate whose silence was authorized by the recorded `gatePolicy: risk-tiered` direction, never by the AI's own initiative.
+- **Challenge window.** A digest gate stays open to challenge until the next `locked` gate. Challenging it reopens that one artifact as a normal gate (§21.1–21.10, full review); nothing else already digested reopens.
+- **Phase batching.** When a phase contains one or more digest gates, they are presented together — as a batch, not individually — at that phase's first `locked` gate, immediately before that locked gate's own approval step. A `full`-policy project never batches; every gate is presented on its own, as today.
+- **Never silent.** A digest gate is not the same as no gate — the digest is always written to disk and always listed (in the state file and in the project's governance data) even though the user was not asked to approve it individually. "Silent" would mean nothing is recorded; that is never permitted here.
+
+**Rollback.** Switching `gatePolicy` back to `full` is one Decision_Log entry. It never reopens an artifact already at `status: approved` (whether `approvedBy: user` or `approvedBy: policy`) — only gates from that point forward run under the restored policy.
+
+**Extension activation can flip a stage's tier mid-project.** A stage classified `advisory` at build time may, for a specific project, produce a genuinely locked element once an extension is activated (e.g., an opt-in extension that turns a narrative stage into one that seeds a governed contract). When that happens, the stage's `gateTier` is `locked` for that run, regardless of its declared default — the classification is evaluated per stage-instance against what it actually produced, not applied blindly from the package's static table.
+
+### 21.12 Gate Card (one gate experience across packages)
+
+> **Presentation, not authority.** §21.12 changes nothing about what a gate validates (§13), when it fires (§21.1–§21.10), or who approves it (§21.11). It fixes the **shape** in which every package presents a gate, so a person moving between packages — or a family entry point rendering several packages' gates in one view — sees the same card every time. Packages own their cards; an orchestrator only renders them.
+
+Every gate presentation carries, in this order:
+
+| Field | Content |
+|---|---|
+| **Package · Stage** | `AI-{XXX} · Stage {N}: {name}` |
+| **Artifact** | The path written to disk (§21.1 — always before approval) and its `status` |
+| **Evidence** | 3–5 bullets: what the artifact establishes, drawn from the artifact itself (a PDLC package may add the §21.5 metric summary) |
+| **Gaps** | `_[USER-INPUT-NEEDED]_` markers still open, or "none" — a card with open gaps never asks for approval (§21.7) |
+| **Approval** | The verbs: **Approve · Revise · Reject** (§21.5); under `gatePolicy: risk-tiered` an `advisory` gate renders the same card as a digest with `approvedBy: policy` and the challenge affordance (§21.11) |
+| **Provenance** | One line naming the producing package, stage, and the source artifacts it read — always visible, never elided |
+
+**At a package's final gate — the hand-off line.** When the gate being presented is the one whose approval sets the package's marker to `status: complete`, the card ends with a hand-off line so the user sees what happens *after* they approve, before they approve it:
+
+- the successor package(s) the family bindings name (or "end of chain", or "fan-in: waiting for {N} feeds");
+- the project's recorded **`handoffMode`** — `manual`: *"AI-FLO will present the hand-off for your confirmation"*; `autonomous`: *"AI-FLO will start AI-{XXX} in a fresh session — change with `HND__ mode manual`"*;
+- the one thing that never changes either way: the successor's own gates run under the project's `gatePolicy`, exactly as here.
+
+An elected hand-off (`autonomous`) is a **user direction** recorded once in the governance spine (the family's `PROJECT_PARAMETER_INTAKE_CONTRACT.md`), not a gate behaviour — this section only makes it visible on the card at the moment it becomes relevant.
+
+### 21.13 Gate Owners (delegated approval)
+
+> **Who approves, not whether.** §21.13 changes nothing about what a gate validates (§13), when it fires (§21.1–§21.10), how it is presented (§21.12), or which gates can be batched into a digest (§21.11). It answers one question those sections leave open: **when a gate says "the user approves", which user?** On a single-team project the answer is obvious and this section is dormant. On a programme with several teams and several domains, "the user" is not a person — and a gate whose approver is unnamed is a gate that waits for whoever happens to be looking.
+
+**Dormant by default.** Absent a gate-owner map, every gate behaves exactly as it does today: the person running the session approves. Adding the map does not add a gate, remove a gate, or change any gate's tier.
+
+#### The map
+
+Recorded once per project, alongside the other intake parameters:
+
+```yaml
+gateOwners:                      # optional; absence == today's behaviour
+  architecture: "{role or named person — the architecture board where one exists}"
+  product:      "{product owner}"
+  ux:           "{design lead}"
+  data:         "{data owner — defaults to architecture when unset}"
+  infrastructure: "{platform lead — defaults to architecture when unset}"
+  default:      "{who approves anything not matched above}"
+```
+
+**Keyed on domain, not on package.** The domains are the ones the family already routes drift by (`driftRouting` in the family's AI-FLO overlay) — reused so that the person who dispositions a drift in a domain is the same person who approves a gate in it. A second, package-keyed scheme would let those two diverge, and the first time they did, nobody would know which one was authoritative.
+
+#### What delegation does and does not change
+
+| | |
+|---|---|
+| **Changes** | Which named party's approval satisfies a gate, and whose absence blocks it |
+| **Does not change** | That the gate must be satisfied. Delegation moves the decision to someone closer to it — it never converts a gate into a notification |
+| **Does not change** | The tier. A `locked` gate stays locked when it is delegated; §21.11's digest treatment applies to `advisory` gates regardless of who owns them |
+| **Does not change** | The card. §21.12's card is rendered identically, with the owner named in the Approval row |
+
+**A delegated approval is recorded with the approver's identity**, in the artifact front-matter alongside §21.11's `approvedBy` — `approvedBy: user` becomes `approvedBy: user (gateOwner:architecture)`. An approval whose approver is not recorded is indistinguishable from one taken by whoever ran the session, which is the accountability the map exists to establish.
+
+#### Two failure modes this exists to close, and one it deliberately does not
+
+- **The unnamed approver.** Without a map, a multi-domain programme's gates are approved by whoever is at the keyboard. That is fine when it is one person's project and corrosive when it is not, because the approval carries authority the approver may not have.
+- **The absent approver.** With a map, an approver who is unavailable is a *named* bottleneck with a named substitute, rather than a stalled gate nobody can explain. **Every entry may carry a deputy**; an owner with no deputy is a single point of failure the map now makes visible instead of creating.
+- **Not closed on purpose: the approver who rubber-stamps.** Naming an owner does not make the review real. No mechanism here attempts to detect a perfunctory approval, and one that claimed to would be worse than none.
+
+#### Where each package states it
+
+Every package's gate step reads the map when one exists and names the owner in its card's Approval row. Packages do not each carry their own copy of the map or their own defaults — one map, read where the gate is presented. A domain with no entry falls to `default`; `default` with no entry falls to today's behaviour, which is the correct floor rather than an error.
+
+> **⚠️ Sync note (see), same as §21.11 and §21.12.** §21.13 is added to this **family copy**, in family-agnostic wording, where §21 already lives. It is not added to the upstream canonical, which is still at 1.4.0 with no §20/§21 at all — backporting §20/§21 wholesale is the separate repair tracks, and doing it here would scope-creep this change.
 
 ---
 

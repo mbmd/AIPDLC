@@ -33,6 +33,7 @@ On-demand validation agent that checks the integrity of FLO's routing state, rou
 | SI-2 | No Orphan Projects | Every project in flo-state has a corresponding dispatch record or was pre-FLO |
 | SI-3 | No Ghost Entries | No project entries reference markers that don't exist |
 | SI-4 | Position History Continuity | Each project's history has no gaps (every hop has a from→to) |
+| SI-5 | Elected-Start Integrity | Every Position History row with `Operator: policy` (and every `_FLO_/handoffs/HO-*` record with `Hand-off Mode: autonomous`) is preceded by a recorded `handoffMode: autonomous` election — a spine `Decision_Log` row (or routing-log `Election` entry) dated **before** the hop, whose value was still `autonomous` at that time. A `policy` hop with no prior election, or one made after a `manual` re-election, is a **FAIL** (INV-L4-018 — hand-off is elected, never initiated) |
 
 ### Category 2: Routing Table Integrity (RT)
 
@@ -58,6 +59,7 @@ On-demand validation agent that checks the integrity of FLO's routing state, rou
 | LI-1 | Sequential Numbering | Routing log # values are sequential with no gaps |
 | LI-2 | Spine Cross-Reference | Every routing-log entry with spine=yes has a matching FLO-D/FLO-I entry |
 | LI-3 | No Future Timestamps | No log entry has a timestamp after the current time |
+| LI-4 | Hand-off Record ↔ Log | Every `_FLO_/handoffs/HO-*` record has exactly one matching routing-log `Hop` entry (same project, from, to; notes name the record), and every `policy` log entry names an existing record. A `dispatched` record older than the stall threshold with no target marker and no `Started` value is a **WARNING** (awaiting start — re-announce, never re-execute) |
 
 ### Category 5: Topology Consistency (TC)
 
@@ -82,10 +84,10 @@ On-demand validation agent that checks the integrity of FLO's routing state, rou
   Failed:        {N} ❌
 
   Category breakdown:
-  • State Integrity:     {N}/{4} pass
+  • State Integrity:     {N}/{5} pass
   • Routing Table:       {N}/{4} pass
   • Conflict Resolution: {N}/{3} pass
-  • Log Integrity:       {N}/{3} pass
+  • Log Integrity:       {N}/{4} pass
   • Topology:            {N}/{3} pass
 
   {Findings listed below if any non-pass}
@@ -115,7 +117,7 @@ On-demand validation agent that checks the integrity of FLO's routing state, rou
 ## Installation
 
 Per `AGENT_GOVERNANCE_CONTRACT.md` §5, this agent is installed post-build:
-1. Copy `flow-integrity-agent.md` to workspace `.kiro/agents/`
+1. Copy `flow-integrity-agent.md` to workspace `.governance/agents/`
 2. Add shortcut `FIA__` to workspace rules (see `shortcut-rules-block.md`)
 3. Invoke with `FIA__` in any prompt
 

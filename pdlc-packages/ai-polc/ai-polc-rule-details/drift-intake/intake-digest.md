@@ -59,6 +59,41 @@ Map the drifted element to its product intent, then choose ONE disposition. Guid
 
 ---
 
+## Step 2b — Learning Promotion Candidates (set mode only, R7)
+
+**Runs only when the project is a per-team set** (`workspaceTopology ∈ {per-team, hybrid}`); otherwise this step does not exist and nothing changes. Read `{slug}-management/rollup/learnings-rollup.md` (AI-GCE Mode 5, `templates/learnings-rollup.md`) and present its `promotionState: candidate` rows for a decision **inside this same digest**, alongside the drift dispositions above.
+
+**AI-POLC takes the candidates whose subject is product or process** — how the teams slice work, what “done” means, how acceptance is written, how delivery is paced. Architecture-, data- and infrastructure-subject candidates go to AI-ADLC's digest (same step, same three decisions). The split follows the drift `domainTag` convention already in force; a learning whose subject spans both is presented in **one** digest chosen by its primary subject, never in both — two digests deciding the same promotion is how a register acquires two contradictory outcomes for one row.
+
+### Why the candidates arrive here and not in a queue of their own
+
+A separate approval queue is a second thing to remember to look at, and the first symptom of forgetting is a register that grows and is never read — exactly the failure the learnings roll-up was built to fix. Candidates ride **this** ceremony, which the product owner already runs with a Conform / Amend / Waive vocabulary and the same judgement.
+
+### What a candidate is, and what it is not
+
+A learning recorded by **two or more members** is flagged `candidate`. That flag changes how the row is *presented* and nothing else. It is **evidence, not a verdict** — two teams may have hit the same problem, copied each other, or both be wrong the same way. Promoting on a count would make the guardrail set a majority vote among the teams the guardrails exist to constrain.
+
+### The decision
+
+For each candidate, decide **three** things and record all three:
+
+| Decide | Options | Note |
+|---|---|---|
+| **Promote?** | promote / decline | A decline is recorded **with its reason** and is not re-proposed as new on the next pass |
+| **Scope** | `team-local` / `context-level` / `seam-level` / `program-level` / `org-level` | The roll-up's proposal is mechanical and is frequently wrong in one direction: a learning that looks `team-local` because one team wrote it is often `program-level` because the others have the same problem and have not written it down |
+| **Durable home** | canonical rule / contract policy / spine entry | Required on every promotion (R8). *“Everyone agrees this is good practice”* is not a destination — leaving it in v2's memory is precisely what makes a learning perishable |
+
+**Routing follows the confirmed scope, not the proposed one:** team-local stays in that team's own memory; context-level goes to the owning team's scoped rules and that context's glossary; seam-level becomes contract-registry policy reaching **only** the producer and the consumers the registry lists; program-level becomes a canonical guardrail for every member; org-level is recorded as a **hand-off** to the org owner — `memory/org.md` is on the frozen contract's never-write list, and recording it as promoted while never writing it would be a lie the register tells its next reader.
+
+Routing by scope rather than broadcasting every learning to every team is a **cognitive-load** decision (TT-04): a guardrail set that grows with every team's every lesson stops being read, and an unread guardrail enforces nothing.
+
+### Recording
+
+A promotion is a decision, so it is logged like one — a `Decision_*` spine entry (POLC's `POLC-C-*` conventions) naming the learning ID (`L-NNN`), the confirmed scope, the durable home, and the decider. AI-GCE reflects `promotionState`/`promotedTo` in the next Mode 5 pass by reading that decision; **this package never writes `learnings-rollup.md`** (it is AI-GCE's artifact — `INV-L4-006` single writer).
+
+
+---
+
 ## Step 3 — Emit (Contract §4.3–4.5)
 
 Write the disposition to AI-POLC's OWN artifacts, then signal readiness:
@@ -66,13 +101,16 @@ Write the disposition to AI-POLC's OWN artifacts, then signal readiness:
 | Disposition | POLC writes (own artifacts) | Then |
 |-------------|-----------------------------|------|
 | Conform | Note the restore expectation against the epic/story (element unchanged) | emit `digest-ready` (type: conform) |
-| Amend | Update `epics/EPIC-*.md` (AC/scope) + `traceability-matrix.md` (+ `roadmap.md`/`product-vision.md` if the change reaches them) + log a `POLC-C-NNN` change in the spine | emit `digest-ready` (type: amend, `changedElement` + rationale) |
+| Amend | Update `epics/EPIC-*.md` (AC/scope) + `traceability-matrix.md` (+ `roadmap.md`/`product-vision.md` if the change reaches them) + log a `POLC-C-NNN` change in the spine | emit `digest-ready` (type: amend, `changedElement` + rationale + `cause`) |
 | Waive | Record the waiver (owner + future expiry + scope) in `polc-state.md` / `product-risk-register.md` | emit `digest-ready` (type: waive, owner+expiry+scope) |
+
+**Every Amend disposition classifies its `cause`** (§21.3, A6) — required, one of: `design-wrong` (the approved product intent itself was mistaken), `world-moved` (the intent was right when set; circumstances since changed it), `requirement-changed` (a stakeholder deliberately changed the requirement, independent of new evidence). DWG carries this verbatim into the baseline's `dispositionLedger`; GCE copies it into the register's closed entry. Only `design-wrong` counts against the upfront design in the Amend-rate metric (see AI-DFE, the family data fabric).
 
 ```yaml
 digest-ready:                 # in polc-state.md (POLC's own state)
   - driftId: DRF-011
     dispositionType: amend
+    cause: design-wrong        # design-wrong | world-moved | requirement-changed — required on every amend
     outputAddress: "polc-state.md#DRF-011"   # where DWG reads the disposition payload
     readyAt: {ISO}
 ```
@@ -100,6 +138,8 @@ DWG later pulls this via FLO (Contract §3, Direction 2), reads the payload from
 |---------|--------------|
 | `contracts/DRIFT_INTAKE_CONTRACT.md` | The `drift-intake@1.0` interface + authority matrix this file implements |
 | (AI-FLO `route/drift-routing.md`) | Answers POLC's inbox query with drift addresses; polls POLC's `digest-ready` for DWG |
+| (AI-GCE `templates/learnings-rollup.md`) | The candidate rows Step 2b presents — read-only; POLC never writes that artifact |
+| (AI-ADLC `drift-intake/intake-digest.md` Step 2b) | The sibling half — architecture/data/infrastructure-subject candidates; a candidate is presented in one digest, never both |
 | (AI-GCE `drift/drift-register.md`) | The register POLC reads (read-only) for the drift body; GCE closes entries from the baseline |
 | (AI-DWG `reconciliation/re-baseline.md`) | Pulls POLC's disposition via FLO; bakes into `vN+1` |
 | `strategy/epic-decomposition.md` · `governance/traceability.md` · `governance/definition-of-ready-done.md` | The PBP artifacts an Amend updates |
@@ -114,4 +154,9 @@ DWG later pulls this via FLO (Contract §3, Direction 2), reads the payload from
 - [ ] Every Amend to AC/scope/feature updates `traceability-matrix.md` (Traceability Contract)
 - [ ] Waivers carry named owner + mandatory future expiry
 - [ ] `digest-ready` signal emitted in `polc-state.md` with `driftId` + `dispositionType` + `outputAddress`
+- [ ] Every `dispositionType: amend` digest-ready entry carries `cause` (`design-wrong` \| `world-moved` \| `requirement-changed`) — never omitted
 - [ ] No read of FLO's routing-log; drift state learned only from GCE register + own digest
+- [ ] Set mode only: product/process-subject promotion candidates presented in this digest — never a separate approval queue, never also in ADLC's
+- [ ] Every promotion records **promote/decline + confirmed scope + durable home + decider**; a decline keeps its reason and is not re-proposed
+- [ ] `org-level` recorded as a hand-off, never as a write to `memory/org.md`
+- [ ] `learnings-rollup.md` is read, never written (`INV-L4-006`)

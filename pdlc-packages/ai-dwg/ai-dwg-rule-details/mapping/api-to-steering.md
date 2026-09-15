@@ -3,7 +3,7 @@
 
 ## Purpose
 
-This mapping rule transforms the **API Architecture & Contracts** document (AP artifact) into one or two steering files:
+This mapping rule transforms the **API Architecture & Contracts** document (AP artifact) into one or two rule files:
 1. `rules/api-standards.md` — ALWAYS generated (REST conventions, error format, pagination, etc.)
 2. `rules/api-versioning.md` — CONDITIONAL (only if AP specifies multi-version strategy)
 

@@ -163,7 +163,7 @@ Rules: each semantic override set = one mode's values; the canonical `design-tok
 When AI-DWG consumes this specification:
 - Generate CSS custom properties with theme class selectors (`.theme-dark`, `.theme-brand-a`)
 - Generate token files per theme context for Style Dictionary / build tool
-- Add `design-system.md` steering section on theme switching implementation
+- Add `design-system.md` rules section on theme switching implementation
 - Include the contrast-verification requirement in `frontend-standards.md`
 
 ---

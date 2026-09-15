@@ -11,7 +11,7 @@ Carries **journey map documents** from the UX Design Package into the generated 
 
 **Cluster:** UX — belongs exclusively to the UXD input cluster.
 
-**Type:** Reference document (NOT a steering file). End-to-end experience context.
+**Type:** Reference document (NOT a rule file). End-to-end experience context.
 
 ---
 

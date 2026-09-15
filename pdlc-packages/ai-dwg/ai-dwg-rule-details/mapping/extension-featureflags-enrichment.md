@@ -3,7 +3,7 @@
 
 ## Purpose
 
-When the **Feature Flags** extension was active in AI-ADLC, this mapping forces generation of a new conditional steering file and enriches coding standards with flag usage patterns.
+When the **Feature Flags** extension was active in AI-ADLC, this mapping forces generation of a new conditional rule file and enriches coding standards with flag usage patterns.
 
 **Trigger:** `adlc-state.md` → Enabled Extensions includes `feature-flags`
 
@@ -45,7 +45,7 @@ A good output from this activity sounds like:
 
 | File | Normal Trigger | With Feature Flags Extension |
 |------|---------------|:----------------------------:|
-| `feature-flags.md` | — (no normal trigger) | ✅ GENERATED — full feature flag steering file |
+| `feature-flags.md` | — (no normal trigger) | ✅ GENERATED — full feature flag rule file |
 
 ---
 

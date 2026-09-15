@@ -12,6 +12,19 @@ PROPOSED ──→ ACCEPTED ──→ PROPAGATED ──→ ENFORCED ──→ �
                                                         └── SUPERSEDED ──→ ARCHIVED
 ```
 
+```mermaid
+stateDiagram-v2
+    [*] --> Proposed
+    Proposed --> Accepted: gate approved
+    Accepted --> Propagated: AI-DWG reads the AP
+    Propagated --> Enforced: AI-GCE derives rules
+    Enforced --> Stable
+    Stable --> Revised: new info / changed constraints
+    Revised --> Propagated: re-propagated
+    Stable --> Superseded: replaced by a new ADR
+    Superseded --> Archived: project ends
+```
+
 ---
 
 ## States
@@ -45,7 +58,7 @@ PROPOSED ──→ ACCEPTED ──→ PROPAGATED ──→ ENFORCED ──→ �
 **Trigger:** AI-DWG (Workspace Generator) reads the Architecture Package containing the accepted ADR.
 
 **What happens:**
-- AI-DWG translates the decision into steering file content
+- AI-DWG translates the decision into rule file content
   - ADR-003 (PostgreSQL + Redis) → `data-standards.md` with caching rules
   - ADR-005 (REST + header versioning) → `api-standards.md` with versioning rules
 - Workspace structure may change (new folders, new configs)
@@ -55,7 +68,7 @@ PROPOSED ──→ ACCEPTED ──→ PROPAGATED ──→ ENFORCED ──→ �
 
 ### 4. Enforced (Governance Active)
 
-**Trigger:** AI-GCE (Governance & Compliance Engine) reads the steering files (which were derived from the ADR).
+**Trigger:** AI-GCE (Governance & Compliance Engine) reads the rule files (which were derived from the ADR).
 
 **What happens:**
 - Governance rules derived from the steering (which was derived from the ADR)
@@ -88,7 +101,7 @@ ADR-003 (Database: PostgreSQL + Redis)
   New ADR accepted
       → AI-ADLC state updated
       → AI-DWG Mode 2 (reconcile workspace)
-          → Steering files updated
+          → Rule files updated
           → AI-GCE re-derives rules
               → New enforcement matches new decision
   ```
@@ -149,6 +162,25 @@ T4: AI-TGE (Test Governance Engine) register updated
 T5: Team informed (new steering appears in next session)
 ```
 
+```mermaid
+sequenceDiagram
+    participant ADR as ADR-007
+    participant ADLC as AI-ADLC
+    participant DWG as AI-DWG
+    participant GCE as AI-GCE
+    participant TGE as AI-TGE
+
+    ADR->>ADLC: T0: Accepted (REST -> GraphQL)
+    ADLC->>ADLC: T1: API Architecture doc revised
+    ADLC->>DWG: T2: Mode 2 triggered
+    DWG->>DWG: Regenerate api-standards.md,<br/>generate graphql-standards.md,<br/>flag rest-only-patterns.md obsolete
+    DWG->>GCE: Signal
+    GCE->>GCE: T3: Re-derive API-01/API-02,<br/>deprecate REST hooks,<br/>generate GraphQL hooks
+    GCE->>TGE: register updated
+    TGE->>TGE: T4: Deprecate REST tests,<br/>add GraphQL test gaps,<br/>recalculate risk score
+    Note over ADLC,TGE: T5: Team informed next session
+```
+
 ---
 
 ## Decision Categories and Their Propagation Depth
@@ -168,10 +200,10 @@ T5: Team informed (new steering appears in next session)
 
 | Document | Location |
 |----------|----------|
-| Anatomy of an ADR | `knowledge_docs/ANATOMY_OF_AN_ADR.md` |
-| How to Handle Architecture Changes Mid-Project | `knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md` |
-| Pattern: Gate Before Transition | `knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md` |
-| Pattern: Downstream Signaling | `knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md` |
-| When to Trigger Re-Derivation | `knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md` |
+| Anatomy of an ADR | [`knowledge_docs/ANATOMY_OF_AN_ADR.md`](ANATOMY_OF_AN_ADR.md) |
+| How to Handle Architecture Changes Mid-Project | [`knowledge_docs/HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md`](HOW_TO_HANDLE_ARCHITECTURE_CHANGES_MID_PROJECT.md) |
+| Pattern: Gate Before Transition | [`knowledge_docs/PATTERN_GATE_BEFORE_TRANSITION.md`](PATTERN_GATE_BEFORE_TRANSITION.md) |
+| Pattern: Downstream Signaling | [`knowledge_docs/PATTERN_DOWNSTREAM_SIGNALING.md`](PATTERN_DOWNSTREAM_SIGNALING.md) |
+| When to Trigger Re-Derivation | [`knowledge_docs/WHEN_TO_TRIGGER_REDERIVATION.md`](WHEN_TO_TRIGGER_REDERIVATION.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

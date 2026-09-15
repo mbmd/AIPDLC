@@ -18,6 +18,12 @@
 
 ---
 
+```mermaid
+flowchart TD
+    Start["Does a codebase already exist<br/>that you'd lose value by discarding?"] -->|"no"| Green["Greenfield:<br/>full generation from scratch"]
+    Start -->|"yes"| Brown["Brownfield:<br/>overlay, preserve, delta-focused"]
+```
+
 ## Greenfield Mode
 
 ### Choose Greenfield When
@@ -73,7 +79,7 @@
 | **Conventions** | Defined by architecture | Detected from existing code |
 | **Governance** | Clean enforcement from day one | Baseline + enforce-forward |
 | **Risk profile** | Design risk (wrong decisions) | Integration risk (breaking what works) |
-| **Steering files** | Reference idealized architecture | Reference actual folder structure |
+| **Rule files** | Reference idealized architecture | Reference actual folder structure |
 
 ---
 
@@ -116,6 +122,15 @@ AI-PILC: Project Type = "Brownfield Extension"
     → AI-TGE: Brownfield assessment (map existing tests)
 ```
 
+```mermaid
+flowchart TD
+    PILC["AI-PILC: Project Type = Brownfield Extension"] --> State["pilc-state.md carries the signal"]
+    State --> ADLC["AI-ADLC: Input Mode = Brownfield<br/>design the delta"]
+    ADLC --> DWG["AI-DWG: Mode 3<br/>overlay, don't generate structure"]
+    DWG --> GCE["AI-GCE: Baseline pattern<br/>enforce forward, not backward"]
+    GCE --> TGE["AI-TGE: Brownfield assessment<br/>map existing tests"]
+```
+
 Every downstream package adapts automatically. You declare "brownfield" once; the whole chain adjusts.
 
 ---
@@ -135,10 +150,10 @@ Every downstream package adapts automatically. You declare "brownfield" once; th
 
 | Document | Location |
 |----------|----------|
-| Pattern: Non-Destructive Reconciliation | `knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md` |
-| Pattern: Adaptive Intake | `knowledge_docs/PATTERN_ADAPTIVE_INTAKE.md` |
-| How DWG Brownfield Detection Works | `knowledge_docs/HOW_DWG_BROWNFIELD_DETECTION_WORKS.md` |
-| How to Retrofit Governance on Existing Code | `knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md` |
-| Why Brownfield Awareness Matters | `knowledge_docs/WHY_BROWNFIELD_AWARENESS_MATTERS.md` |
+| Pattern: Non-Destructive Reconciliation | [`knowledge_docs/PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md`](PATTERN_NON_DESTRUCTIVE_RECONCILIATION.md) |
+| Pattern: Adaptive Intake | [`knowledge_docs/PATTERN_ADAPTIVE_INTAKE.md`](PATTERN_ADAPTIVE_INTAKE.md) |
+| How DWG Brownfield Detection Works | [`knowledge_docs/HOW_DWG_BROWNFIELD_DETECTION_WORKS.md`](HOW_DWG_BROWNFIELD_DETECTION_WORKS.md) |
+| How to Retrofit Governance on Existing Code | [`knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md`](HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md) |
+| Why Brownfield Awareness Matters | [`knowledge_docs/WHY_BROWNFIELD_AWARENESS_MATTERS.md`](WHY_BROWNFIELD_AWARENESS_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

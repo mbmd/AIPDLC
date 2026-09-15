@@ -40,6 +40,10 @@
 | `depthLevel.level` | 1 | Depth Level → `Level` |
 | `depthLevel.totalScore` | 1 | Depth Level → `Total Score` (n/25) |
 | `observationHistory[]` | 1 | Observation History table → `{ cycle, date, testsAdded, testsDeprecated, coverageBefore, coverageAfter }` |
+| `gatePolicy` | 1 | Engine Status → `Gate Policy` row value (`full` default \| `risk-tiered`) |
+| `challengeWindowOpenSince` | 1 | Engine Status → `Challenge Window Open Since` row value (ISO-date or `null`) |
+| `pendingDigests[]` | 1 | Engine Status → `Pending Digests` row value, parsed into `{ stage, path }` objects; empty array if "none" |
+| `progress[]` | 1 | Progress table → one object per row: `{ stage, name, status, completed, notes, approvedBy }`. `approvedBy` (`user` \| `policy`) is read from that stage's own artifact front matter (`GATE_PROTOCOL.md` §21.3); `null` for a completed stage whose artifact predates §21.3 adoption. |
 
 ## Retention Policy
 
@@ -52,6 +56,7 @@
 - TGE is per-project scoped: one `tge-data.json` per project. `tge-state.md` is rich and structured — DFE extracts the stats/risk/coverage summary.
 - Individual artifacts (`test-register.md`, `coverage-report.md`, `defect-log.md`) are not fully extracted — the state file already aggregates their key counts.
 - TGE carries `ownership: generated` provenance front-matter (`generatedBy: AI-TGE`).
+- **Gate-latency producer built (R-7 / 2026-09-11).** The earlier note here was itself stale: `tge-state.md` already carried a per-stage **Progress** table (`common/session-continuity.md`) identical in shape to AI-PILC/AI-ADLC/AI-UXD's — the "single pointer" description did not match the shipped state file. What was genuinely missing, and is now added, is the `Gate Policy` / `Challenge Window Open Since` / `Pending Digests` rows in the Engine Status table (the earlier claim that these were "extracted since those are simple scalar/list fields" was true of the *rule*, not of any producer — the rows did not exist to extract). `progress[]` above now feeds AI-DFE's `gateLatency[]`/`digestRatio` aggregation (`ai-dfe-rule-details/operate/shape.md` "Governance Pane Assembly") alongside PILC/ADLC/UXD.
 
 ---
 

@@ -111,7 +111,7 @@ Generate files using templates from: templates/
 Only produce output for clusters whose input is present:
 
 IF ADLC present:
-• Tech steering files (13+ always when ADLC present + conditionals) → rules/
+• Tech rule files (13+ always when ADLC present + conditionals) → rules/
 • technical-environment.md → project root
 • Config files → project root
 • Folder structure → {src-structure}/
@@ -160,7 +160,7 @@ DISCOVERY LAYER (generated last, after all clusters exist):
 • These are regenerated fresh on every re-baseline (derived indexes — not governed elements)
 
 IMPORTANT: Generated content must be POPULATED, not placeholders.
-Steering files derive actual rules from input decisions.
+Rule files derive actual rules from input decisions.
 The output is ready-to-use, not fill-in-the-blank.
 
 STEP 3B: BASELINE + STAMP — Version the Governed Surface
@@ -190,13 +190,13 @@ STEP 4: VALIDATE — Cross-Check Against Present Inputs
 Load: common/validation-rules.md
 
 Verify (scoped to present inputs only):
-• IF ADLC: All AP principles encoded in at least one steering file
+• IF ADLC: All AP principles encoded in at least one rule file
 • IF ADLC: All AP constraints reflected as rules (DO NOT / NEVER statements)
 • IF ADLC: Folder structure matches C4 L3 module decomposition
 • IF ADLC: Technology labels consistent across all generated files
 • IF POLC: Vision document contains all PBP-sourced sections
 • IF UXD: Design system covers all UXP-provided tokens/patterns
-• No contradictions between generated steering files
+• No contradictions between generated rule files
 • Conditional files generated ONLY when input justifies them
 • Every generated rule is traceable to a specific input artifact
 • Quality-impact disclosure was presented for absent inputs
@@ -212,7 +212,7 @@ Present generation results:
 📁 Location: {workspace_root}
 
 📊 Summary:
-   • Steering files generated: {n} (of which {m} conditional)
+   • Rule files generated: {n} (of which {m} conditional)
    • Operational documents: {n}
    • Planning templates: {n}
    • Config files: {n}
@@ -227,7 +227,7 @@ Present generation results:
    • ...
 
 🔗 Next steps:
-   1. Review generated steering files for team-specific adjustments
+   1. Review generated rule files for team-specific adjustments
    2. Run AI-GCE to derive compliance enforcement (hooks + rules)
    3. Begin AI-DLC workflow with user stories
 
@@ -271,7 +271,7 @@ Applies to all modes; surfaced here as the primary generation flow.
 |-----------|----------|
 | AP artifact missing (required) | Flag gap. Ask user: "Generate with assumptions?" or "Wait for artifact?" |
 | AP artifact incomplete | Generate what's possible. Mark generated sections with `<!-- partial: {what's missing} -->` |
-| Conflicting AP decisions | Flag contradiction. Ask user to resolve before generating affected steering file. |
+| Conflicting AP decisions | Flag contradiction. Ask user to resolve before generating affected rule file. |
 | Workspace already exists (Mode 1 requested) | Warn: "Workspace exists. (a) Overwrite? (b) Switch to reconciliation mode? (c) Cancel?" |
 | Reconciliation conflict | Present both versions (AP-derived vs. current). User picks. |
 | Unknown technology in AP | Generate generic patterns. Mark with `<!-- customize: technology-specific rules needed -->` |

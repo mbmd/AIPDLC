@@ -99,7 +99,7 @@ Report format:
 |---|-------|:------:|-------|
 | 1 | Tests pass | ✅/⚠️/❌ | {details} |
 | 2 | Coverage met | ✅/⚠️/❌ | {actual}% vs {threshold}% |
-|... |... |... |... |
+| ... | ... | ... | ... |
 
 **Verdict:** {✅ Ready to PR / ⚠️ Proceed with caution / ❌ Fix before PR}
 **Blockers:** {count}

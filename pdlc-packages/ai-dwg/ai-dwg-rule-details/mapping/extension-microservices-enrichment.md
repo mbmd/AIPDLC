@@ -3,7 +3,7 @@
 
 ## Purpose
 
-When the **Microservices** extension was active in AI-ADLC, this mapping enriches steering files with distributed systems patterns and FORCES generation of `resilience-standards.md` and `observability-tracing.md` regardless of normal conditional triggers.
+When the **Microservices** extension was active in AI-ADLC, this mapping enriches rule files with distributed systems patterns and FORCES generation of `resilience-standards.md` and `observability-tracing.md` regardless of normal conditional triggers.
 
 **Trigger:** `adlc-state.md` → Enabled Extensions includes `microservices`
 

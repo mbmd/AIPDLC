@@ -1,14 +1,14 @@
 # AI-DWG — User Guide
 
 **Package:** AI-DWG (AI-Driven Workspace Generator)
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Audience:** Tech Leads, DevOps Engineers, Senior Developers, Architects setting up new projects
 
 ---
 
 ## What is AI-DWG?
 
-AI-DWG is a one-time generator that composes a complete, ready-to-code development workspace from one or more design-time peer inputs — an Architecture Package (from AI-ADLC), a Product Backlog Package (from AI-POLC), and/or a UX Design Package (from AI-UXD). Any non-empty combination works; none is privileged. It generates steering files, project structure, configurations, and operational documents so developers can start contributing from day one.
+AI-DWG is a one-time generator that composes a complete, ready-to-code development workspace from one or more design-time peer inputs — an Architecture Package (from AI-ADLC), a Product Backlog Package (from AI-POLC), and/or a UX Design Package (from AI-UXD). Any non-empty combination works; none is privileged. It generates rule files, project structure, configurations, and operational documents so developers can start contributing from day one.
 
 **In one sentence:** AI-DWG transforms design-time packages into a governed development workspace — the launchpad where coding begins.
 
@@ -21,14 +21,14 @@ AI-DWG is a one-time generator that composes a complete, ready-to-code developme
 | Architecture is complete, time to set up the workspace | Generate everything developers need to start coding |
 | Architecture changed after initial setup | Reconcile workspace without losing team customizations |
 | Setting up a monorepo or multi-module project | Generate structure that matches your C4 containers/components |
-| Need consistent governance across the workspace | Produce prescriptive steering files (MUST/MUST NOT rules) |
+| Need consistent governance across the workspace | Produce prescriptive rule files (MUST/MUST NOT rules) |
 | Onboarding developers to a new project | Day-1 productivity — zero additional setup guidance needed |
 
 ---
 
 ## How It Works (5 Minutes)
 
-1. **Install** — Copy package files into your IDE's steering folder (see `setup/INSTALL.md`)
+1. **Install** — Copy package files into your IDE's rules directory (see `setup/INSTALL.md`)
 2. **Provide inputs** — Have your Architecture Package ready (+ optional PBP and UXP)
 3. **Start generation** — Say: *"Using AI-DWG, generate the development workspace from my architecture package"*
 4. **Answer 2-3 config questions** — AI-DWG confirms technology stack and workspace preferences
@@ -73,8 +73,8 @@ AI-DWG is NOT a lifecycle — it's a generator with two modes:
 
 | Category | Examples | Count |
 |----------|---------|:-----:|
-| Steering files (always) | Domain context, tech stack rules, coding standards, API conventions | 19 |
-| Steering files (conditional) | Multi-tenancy, DDD patterns, event sourcing, feature flags | Up to 8 |
+| Rule files (always) | Domain context, tech stack rules, coding standards, API conventions | 19 |
+| Rule files (conditional) | Multi-tenancy, DDD patterns, event sourcing, feature flags | Up to 8 |
 | Operational documents | README, contributing guide, ADR index, onboarding guide | 6 |
 | Planning templates | Sprint template, release checklist, retrospective format | 3 |
 | Config files | CI/CD, linting, testing, environment setup | 5 |
@@ -82,7 +82,7 @@ AI-DWG is NOT a lifecycle — it's a generator with two modes:
 
 ### Conditional Generation
 
-AI-DWG only generates files justified by the architecture. No multi-tenancy in the AP? No tenancy steering file. No DDD patterns opted in? No DDD rules. Zero bloat.
+AI-DWG only generates files justified by the architecture. No multi-tenancy in the AP? No tenancy rule file. No DDD patterns opted in? No DDD rules. Zero bloat.
 
 ---
 

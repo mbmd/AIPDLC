@@ -1,6 +1,6 @@
 # How to Prepare a Development Workspace
 
-**Purpose:** Practical guide for using AI-DWG (Workspace Generator) to transform an Architecture Package into a ready-to-code development workspace — complete with steering files, governance structure, folder layout, and operational tooling that AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle) (or any development workflow) consumes.
+**Purpose:** Practical guide for using AI-DWG (Workspace Generator) to transform an Architecture Package into a ready-to-code development workspace — complete with rule files, governance structure, folder layout, and operational tooling that AI-DLC (AI-Driven Development Life Cycle — Amazon's open-source build lifecycle) (or any development workflow) consumes.
 
 ---
 
@@ -35,7 +35,18 @@ AI-DWG operates in four modes depending on your situation:
 | **Mode 1: Full Generation** | New project, no existing workspace | Generates everything from scratch |
 | **Mode 2: Delta Reconciliation** | Architecture changed after initial generation | Updates only affected files, preserves team edits |
 | **Mode 3: Brownfield Overlay** | Existing codebase needs governance | Adds steering/hooks/governance WITHOUT touching existing code |
-| **Mode 4: Extension Enrichment** | ADLC extension activated after workspace exists | Adds extension-specific steering rules to existing files |
+| **Mode 4: Extension Enrichment** | ADLC extension activated after workspace exists | Adds extension-specific rules to existing files |
+
+```mermaid
+flowchart TD
+    Start["What's your situation?"] --> M1{"New project,<br/>no existing workspace?"}
+    M1 -->|"yes"| Mode1["Mode 1: Full Generation"]
+    M1 -->|"no"| M2{"Architecture changed<br/>after initial generation?"}
+    M2 -->|"yes"| Mode2["Mode 2: Delta Reconciliation"]
+    M2 -->|"no"| M3{"Existing codebase<br/>needs governance?"}
+    M3 -->|"yes"| Mode3["Mode 3: Brownfield Overlay"]
+    M3 -->|"no"| M4["Mode 4: Extension Enrichment<br/>extension activated after workspace exists"]
+```
 
 **Most common:** Mode 1 for new projects. Mode 3 for teams adding governance to existing code.
 
@@ -53,12 +64,12 @@ AI-DWG operates in four modes depending on your situation:
 **2. Architecture Analysis**
 - Extracts: containers, components, tech stack, API contracts, security model
 - Maps container boundaries to folder structure
-- Identifies which steering files are needed (conditional generation)
+- Identifies which rule files are needed (conditional generation)
 
-**3. Steering File Generation**
-- Generates 19+ `.kiro/steering/` files from architecture decisions:
+**3. Rule File Generation**
+- Generates 19+ `rules/` files from architecture decisions:
 
-| Steering File | Derived From |
+| Rule File | Derived From |
 |--------------|-------------|
 | `workspace-rules.md` | Overall architecture + methodology |
 | `tech-stack.md` | Technology Stack decisions + ADRs |
@@ -90,6 +101,15 @@ AI-DWG operates in four modes depending on your situation:
 - AI-DWG presents the generated workspace for your review
 - You approve, request changes, or reject individual files
 
+```mermaid
+flowchart TD
+    S1["1. Input Detection<br/>scan for adlc-state.md + optional PBP/UXP"] --> S2["2. Architecture Analysis<br/>extract containers, tech stack, contracts"]
+    S2 --> S3["3. Rule File Generation<br/>19+ rules/ files"]
+    S3 --> S4["4. Workspace Structure Generation<br/>folders, PROJECT_INSTRUCTIONS, CI/CD"]
+    S4 --> S5["5. Governance Framework<br/>management_framework/ registers"]
+    S5 --> S6["6. Review and Approve"]
+```
+
 ---
 
 ## What You Get
@@ -97,7 +117,7 @@ AI-DWG operates in four modes depending on your situation:
 ```
 {your-workspace}/
 ├── .kiro/
-│   └── steering/                           ← 19+ steering files
+│   └── steering/                           ← 19+ rule files
 │       ├── workspace-rules.md [marker]
 │       ├── tech-stack.md
 │       ├── api-standards.md
@@ -138,7 +158,7 @@ AI-DWG operates in four modes depending on your situation:
 
 Not every file is generated for every project. AI-DWG uses triggers:
 
-| Steering File | Generated When |
+| Rule File | Generated When |
 |--------------|---------------|
 | `multi-tenancy.md` | AP contains multi-tenancy architecture |
 | `event-sourcing.md` | Event Sourcing extension is active |
@@ -156,9 +176,9 @@ If the architecture doesn't include these concerns, the files aren't generated �
 For existing codebases, AI-DWG works differently:
 
 1. **Scans existing workspace** — discovers current structure, existing configs, team conventions
-2. **Generates governance only** — adds `.kiro/steering/`, `PROJECT_INSTRUCTIONS.md`, and operational docs
+2. **Generates governance only** — adds `rules/`, `PROJECT_INSTRUCTIONS.md`, and operational docs
 3. **Preserves everything** — zero changes to existing source code, configs, or team files
-4. **Adapts to existing structure** — steering files reference actual folder paths, not idealized ones
+4. **Adapts to existing structure** — rule files reference actual folder paths, not idealized ones
 5. **Flags gaps** — identifies where existing codebase diverges from architecture (for future reconciliation)
 
 **Key principle:** Brownfield overlay is non-destructive. It ADDS governance alongside your existing code — it never moves, renames, or modifies what's already there.
@@ -169,13 +189,37 @@ For existing codebases, AI-DWG works differently:
 
 1. **Let extensions inform generation.** If AI-ADLC activated DDD Tactical, AI-DWG generates domain-specific folder structure and bounded-context steering. Don't disable extensions between packages.
 
-2. **Review `workspace-rules.md` carefully.** This is the master steering file — it sets the tone for all AI sessions in the workspace. Ensure it reflects your team's actual working style.
+2. **Review `workspace-rules.md` carefully.** This is the master rule file — it sets the tone for all AI sessions in the workspace. Ensure it reflects your team's actual working style.
 
 3. **Customize `TEAM_AGREEMENTS.md` after generation.** AI-DWG seeds it from architecture decisions, but real team agreements need team input. Edit the generated file — it has `ownership: hybrid` and your edits are preserved on re-derivation.
 
 4. **Don't skip `PROJECT_INSTRUCTIONS.md`.** This file gives every AI-DLC session full project context. A rich project-instructions file means less repeated explanation in every chat session.
 
-5. **Run Mode 2 when architecture changes.** If AI-ADLC revises an ADR or adds a container, run AI-DWG in Delta Reconciliation mode. It updates only affected steering files, preserving your customizations (the `<!-- custom -->` block pattern).
+5. **Run Mode 2 when architecture changes.** If AI-ADLC revises an ADR or adds a container, run AI-DWG in Delta Reconciliation mode. It updates only affected rule files, preserving your customizations (the `<!-- custom -->` block pattern).
+
+---
+
+## The Governance Record Comes Back (the spine return)
+
+Generation copies your project's governance registers — decisions, issues, risks, lessons — into the development workspace, so the build phase has somewhere to record them without reaching back into the planning folder. That copy is genuinely necessary: the development workspace is opened as its own root, and a session inside it cannot see the planning folder one level up.
+
+It used to leave the planning-side record ending on the day the workspace was generated. **It no longer does.** On each reconciliation, entries written in the development workspace are appended back into the planning-side registers, so the planning record is the continuous story of the whole project.
+
+Four properties are worth knowing, because they are what make it safe to run repeatedly:
+
+- **Append-only.** Nothing already in the planning registers is edited, reordered or removed. Entries are added.
+- **No renumbering, ever.** Every entry's ID already carries its project and phase, so a development-side ID cannot collide with a planning-side one. Nothing is renumbered on the way back — an ID that moved would break every reference already pointing at it.
+- **Safe to run twice.** An entry already present is skipped. Running reconciliation again when nothing new has been written changes nothing at all.
+- **Both copies stay.** The development workspace keeps its own registers and keeps writing to them. The return **adds** to the planning copy; it does not retire either one or make one authoritative over the other.
+
+```mermaid
+flowchart LR
+    Dev["Development workspace registers<br/>decisions, issues, risks, lessons"] -->|"reconciliation: append-only,<br/>no renumbering, safe to re-run"| Planning["Planning-side registers<br/>continuous project story"]
+```
+
+Each returned entry records where it came from and when, so a reader of the planning registers can tell a planning-phase decision from a build-phase one without having to know the ID scheme.
+
+If your project uses one workspace per team, the control plane also reports — per team — whether a return is outstanding, so you can see at a glance which teams' build-phase records have not yet come back.
 
 ---
 
@@ -185,11 +229,11 @@ Your workspace feeds the final layer:
 
 | Next Package | What It Reads |
 |-------------|--------------|
-| **AI-GCE (Governance & Compliance Engine)** | All `.kiro/steering/` files → derives enforcement rules + hooks |
+| **AI-GCE (Governance & Compliance Engine)** | All `rules/` files → derives enforcement rules + hooks |
 | **AI-TGE (Test Governance Engine)** | Testing steering + architecture → derives test governance |
-| **AI-DLC** | Steering files + hooks + project instructions → builds with governance |
+| **AI-DLC** | Rule files + hooks + project instructions → builds with governance |
 
-AI-GCE detects the workspace by finding `.kiro/steering/workspace-rules.md` (the marker).
+AI-GCE detects the workspace by finding `rules/workspace-rules.md` (the marker).
 
 ---
 
@@ -197,10 +241,10 @@ AI-GCE detects the workspace by finding `.kiro/steering/workspace-rules.md` (the
 
 | Document | Location |
 |----------|----------|
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
-| How to Design Architecture | `knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md` |
-| Why Architecture Before Code Matters | `knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md` |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
+| How to Design Architecture | [`knowledge_docs/HOW_TO_DESIGN_ARCHITECTURE.md`](HOW_TO_DESIGN_ARCHITECTURE.md) |
+| Why Architecture Before Code Matters | [`knowledge_docs/WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md`](WHY_ARCHITECTURE_BEFORE_CODE_MATTERS.md) |
 
-*Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-12 | Updated: 2026-09-08 (the spine return — build-phase governance entries now come back into the planning-side registers, append-only and safe to re-run) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

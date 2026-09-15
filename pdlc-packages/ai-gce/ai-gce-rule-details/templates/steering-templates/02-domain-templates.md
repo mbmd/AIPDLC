@@ -8,7 +8,7 @@ ownership: generated
 ---
 # Domain Steering Templates
 
-> **Purpose:** Used by the project-init-agent to generate domain-specific steering files
+> **Purpose:** Used by the project-init-agent to generate domain-specific rule files
 > in the target project's `rules/` folder. These templates encode bounded context rules,
 > layer patterns, and domain-specific conventions derived from `domain-context.md` and `module-structure.md`.
 

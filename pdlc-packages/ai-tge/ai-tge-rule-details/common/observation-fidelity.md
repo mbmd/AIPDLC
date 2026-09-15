@@ -3,7 +3,7 @@
 
 ## Purpose
 
-AI-TGE adapts to whatever inputs a workspace provides — that adaptability is the engine's Adaptive Engine Principle and it is deliberate (, OR-input). **This file governs the other half of that principle: when the engine substitutes for an input it could not resolve, the substitution MUST be visible in its output.**
+AI-TGE adapts to whatever inputs a workspace provides — that adaptability is the engine's Adaptive Engine Principle and it is deliberate (OR-input). **This file governs the other half of that principle: when the engine substitutes for an input it could not resolve, the substitution MUST be visible in its output.**
 
 Adaptation without disclosure is not resilience. A stage that cannot find its declared input, silently substitutes a heuristic, and then emits a well-formed report has converted *"I could not find the input"* into *"here is your answer"*. The report looks identical to a real one, so nobody investigates. That is a worse failure than an error, because an error is self-reporting and a plausible report is not.
 

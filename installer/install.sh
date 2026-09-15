@@ -8,7 +8,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # AI-* Family — Package Installer (macOS / Linux)
 # Installs into the locked family-workspace structure:
-#   Package files  -> .aiflc/{family}/   (cores + rule-details, uniform on every platform; OI-158)
+# Package files ->.aiflc/{family}/ (cores + rule-details, uniform on every platform)
 #   Orchestrator   -> platform-native auto-load slot (e.g. .kiro/steering/) - sole always-loaded file
 #   Family outputs -> {family}-ws/        (ideas/ projects/ portfolio/ data/)
 # Family auto-derived from this installer's parent folder name (e.g. "pdlc").
@@ -69,13 +69,28 @@ bundle_lookup() {
         arch)       echo "ai-adlc,ai-dwg,ai-gce" ;;
         governance) echo "ai-gce,ai-tge" ;;
         portfolio)  echo "ai-ilc,ai-pilc,ai-ppm,ai-flo" ;;
+        control-plane) echo "ai-gce" ;;
+        wedge)      echo "ai-gce,ai-dwg" ;;
         *)          echo "" ;;
     esac
 }
+# "wedge": AI-GCE + AI-DWG. The CTO wedge scan
+# (ai-gce .../flows/brownfield-adoption.md, Wedge Entry) bootstraps its own candidate
+# baseline by following TWO AI-DWG rule-detail files directly -
+# mapping/context-candidates.md and baseline/baseline-generation.md (Candidate Baseline
+# Variant). Neither "governance" (gce+tge) nor "control-plane" (gce alone) ships them, so
+# the documented wedge path could not execute from either. This is the minimum runnable
+# set; AI-DWG is installed as a rule SOURCE for the scan, not to generate a workspace.
+# "control-plane": AI-GCE alone, into a per-team set's Layer-2
+# control plane (`{slug}-management/`) - subfolder or polyrepo alike. No special
+# install logic needed: pointing --target at `{slug}-management/` (where
+# `workspace-set-manifest.yaml` lives) is enough for GCE's own runtime dispatch to
+# detect Mode 5 (core-engine.md Step 0). Closes Q-D6's unplaced polyrepo
+# instance by giving it a discoverable, named install target.
 
 MANIFEST_FILE=".ai-family-manifest.json"
 
-# Companion (Layer-3) packages vs the Layer-2 design chain. [OI-204]
+# Companion (Layer-3) packages vs the Layer-2 design chain.
 # AI-GCE / AI-TGE run in the AI-DWG-generated project workspace, not the design
 # workspace. On a design-workspace install they are STAGED inert (see
 # stage_provisioning_source) so AI-DWG can provision them into Layer 3. Mirror of
@@ -101,7 +116,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --platform, -p   Platform (kiro|cursor|claude-code|cline|amazonq|copilot)"
             echo "  --packages       Comma-separated package names"
             echo "  --family         Override family auto-detection (e.g. pdlc)"
-            echo "  --bundle, -b     Preset bundle (full|design|minimal|arch|governance|portfolio)"
+            echo "  --bundle, -b     Preset bundle (full|design|minimal|arch|governance|portfolio|control-plane|wedge)"
             echo "  --dry-run        Show what would be installed"
             echo "  --force          Overwrite without prompting"
             echo "  --uninstall      Remove installed packages"
@@ -152,6 +167,8 @@ show_bundles() {
     echo "    [A] Architecture - AI-ADLC + AI-DWG + AI-GCE"
     echo "    [G] Governance   - AI-GCE + AI-TGE"
     echo "    [P] Portfolio    - AI-ILC + AI-PILC + AI-PPM + AI-FLO"
+    echo "    [S] Control Plane - AI-GCE alone, into a set's {slug}-management/ (Mode 5)"
+    echo "    [W] Wedge        - AI-GCE + AI-DWG (scan an existing repo, no design needed)"
     echo "    [C] Custom       - Pick individual packages"
     echo ""
 }
@@ -264,7 +281,7 @@ install_package() {
 
     if [[ ! -f "$core_source" ]]; then warn "Source not found: $core_source - skipping $pkg_name"; return 1; fi
 
-    # OI-158 (unified core placement): cores AND rule-details land in ONE uniform
+    # (unified core placement): cores AND rule-details land in ONE uniform
     # brand-scoped home on EVERY platform -> .aiflc/{family}/. Only the orchestrator
     # sits in each platform's native auto-load slot (see orchestrator_dest); it Reads
     # the relevant core on demand. Collapses the former 6-way matrix and fixes the
@@ -289,7 +306,7 @@ install_package() {
     fi
 
     mkdir -p "$(dirname "$core_dest")"
-    # OI-158: cores are neutral files in .aiflc/{family}/, Read on demand by the
+    # cores are neutral files in.aiflc/{family}/, Read on demand by the
     # orchestrator - no platform-specific auto-load frontmatter is injected
     # (the former Cursor .mdc alwaysApply wrapper is gone).
     cp "$core_source" "$core_dest"
@@ -306,7 +323,7 @@ install_package() {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Stage Layer-3 companions as an inert provisioning source (OI-204 / G1 Option A)
+# Stage Layer-3 companions as an inert provisioning source (G1 Option A)
 # ─────────────────────────────────────────────────────────────────────────────
 # On a design-workspace install, the companion engines (AI-GCE / AI-TGE) are copied
 # into .aiflc/{family}/ exactly like a normal package, BUT they are NOT surfaced by the
@@ -356,7 +373,7 @@ TOOLS_EXCLUDE=(node_modules dist demo)
 
 # Fabric trio — family-root routing artifacts read at runtime by AI-FLO and AI-DFE.
 # Live in the FAMILY workspace (planning/orchestration), NOT the DWG-generated dev
-# workspace. Without them FLO returns NOT READY ("no bindings = no routing"). [OI-123]
+# workspace. Without them FLO returns NOT READY ("no bindings = no routing").
 FABRIC_FILES=("FAMILY_BINDINGS.md" "GATE_PROTOCOL.md" "FAMILY_INTERFACE.md" "TRIGGER_KEYS_REFERENCE.md" "MIGRATION_CATALOGUE.md")
 
 # Files inside a package's templates/agents/ that are NOT runnable agents (skip on agent install).
@@ -407,7 +424,7 @@ install_tools() {
 
 family_root_dest() {
     # Family home root - parent of every package rules/ + rule-details/ dir.
-    # OI-158: uniform .aiflc/{family}/ on every platform. Fabric files land here
+    # uniform.aiflc/{family}/ on every platform. Fabric files land here
     # (beside cores + details). Mirror of install.ps1 Get-FamilyRootDest (INV-L3-029).
     echo ".aiflc/$FAMILY"
 }
@@ -443,7 +460,7 @@ orchestrator_dest() {
         # Kiro auto-includes (`inclusion: auto`) only files directly in .kiro/steering/ —
         # a nested family subfolder would NOT auto-load, so we family-SCOPE the filename
         # instead (session-orchestrator-{family}.md). Every file in steering/ auto-loads,
-        # so multiple families coexist without overwriting each other (OI-127; multi-family fix).
+        # so multiple families coexist without overwriting each other (multi-family fix).
         kiro)        echo ".kiro/steering/session-orchestrator-$FAMILY.md" ;;
         amazonq)     echo ".amazonq/rules/$FAMILY/session-orchestrator.md" ;;
         cursor)      echo ".cursor/rules/${FAMILY}-session-orchestrator.mdc" ;;
@@ -455,7 +472,7 @@ orchestrator_dest() {
 
 # Deploy the session orchestrator — the family's SINGLE always-loaded steering file.
 # All package cores ship `inclusion: manual`; this orchestrator (`inclusion: auto`)
-# is the sole entry point and routes to one package on demand (OI-127 / INV-L3-027).
+# is the sole entry point and routes to one package on demand (INV-L3-027).
 # Which orchestrator source to deploy. Claude Code cannot use Kiro `#hashtag`
 # steering syntax, so it gets a parallel, Read-based template. Keep both in
 # sync (INV-L3-030). [ClaudeCode-Alignment C2]
@@ -483,7 +500,7 @@ install_orchestrator() {
     fi
     mkdir -p "$(dirname "$dest")"
     cp "$src" "$dest"
-    # OI-204: companion ROUTING rows are matched by content (so the SOURCE keeps valid,
+    # companion ROUTING rows are matched by content (so the SOURCE keeps valid,
     # unbroken Markdown tables); the Layer-2 "staged inert" NOTE is marker-guarded and
     # its prose avoids the ai-*-rules tokens. Mirror of install.ps1 Install-Orchestrator.
     # Design workspace (companions_inert): strip the routing rows, KEEP the note.
@@ -535,7 +552,7 @@ install_claude_entrypoint() {   # args: platform target orchestrator_rel
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Claude Code slash-command adapter (OI-158 D5). Generates .claude/commands/{family}/*.md
+# Claude Code slash-command adapter (D5). Generates.claude/commands/{family}/*.md
 # (=> /{family}:<key>), one per installed package plus its destination agent shortcuts.
 # Additive & Claude-only; DESTINATION triggers ONLY (never internal build triggers);
 # each command is a pointer that Reads the canonical core under .aiflc/{family}/.
@@ -778,7 +795,7 @@ do_uninstall() {
         warn "jq not found - please remove files manually based on $MANIFEST_FILE"
     fi
 
-    # Remove staged provisioning-source companions (OI-204), if any.
+    # Remove staged provisioning-source companions, if any.
     if command -v jq &>/dev/null; then
         jq -r '(.provisioningSource // [])[] | "\(.CoreDest)|\(.DetailsDest)"' "$manifest" 2>/dev/null | while IFS='|' read -r pcore pdetails; do
             [[ -n "$pcore" && -f "$target/$pcore" ]] && rm -f "$target/$pcore"
@@ -915,7 +932,7 @@ elif [[ -n "$PACKAGES" ]]; then
     IS_CUSTOM_SELECTION=true
 else
     show_bundles
-    read -rp "  Select bundle [F/D/M/A/G/P/C]: " bundle_choice
+    read -rp "  Select bundle [F/D/M/A/G/P/S/W/C]: " bundle_choice
     case "$(echo "$bundle_choice" | tr '[:lower:]' '[:upper:]')" in
         F) IFS=',' read -ra SELECTED <<< "$(bundle_lookup full)" ;;
         D) IFS=',' read -ra SELECTED <<< "$(bundle_lookup design)" ;;
@@ -923,6 +940,8 @@ else
         A) IFS=',' read -ra SELECTED <<< "$(bundle_lookup arch)" ;;
         G) IFS=',' read -ra SELECTED <<< "$(bundle_lookup governance)" ;;
         P) IFS=',' read -ra SELECTED <<< "$(bundle_lookup portfolio)" ;;
+        S) IFS=',' read -ra SELECTED <<< "$(bundle_lookup control-plane)" ;;
+        W) IFS=',' read -ra SELECTED <<< "$(bundle_lookup wedge)" ;;
         C)
             show_catalogue
             read -rp "  Enter package numbers (comma-separated): " picks
@@ -940,7 +959,7 @@ for name in "${SELECTED[@]}"; do
     if [[ "$(pkg_index "$name")" == "-1" ]]; then warn "Unknown package: $name"; exit 1; fi
 done
 
-# --- OI-204: Layer-2 / Layer-3 companion placement ----------------------------
+# --- Layer-2 / Layer-3 companion placement ----------------------------
 SEL_HAS_COMPANION=false; SEL_HAS_NONCOMPANION=false; SEL_HAS_DWG=false
 for name in "${SELECTED[@]}"; do
     if is_companion "$name"; then SEL_HAS_COMPANION=true; else SEL_HAS_NONCOMPANION=true; fi
@@ -998,7 +1017,7 @@ if [[ "$DRY_RUN" != true && ${#INSTALLED_JSON[@]} -eq 0 ]]; then
     exit 1
 fi
 
-# Step 4b: stage Layer-3 companions as an inert provisioning source (OI-204 / G1)
+# Step 4b: stage Layer-3 companions as an inert provisioning source (G1)
 declare -a PROVISIONING_JSON=()
 if [[ "$STAGE_COMPANIONS" == true ]]; then
     echo ""; echo -e "  ${WHITE}Staging Layer-3 companions (provisioning source)...${NC}"; echo -e "  ${GRAY}---------------------------------------------------${NC}"

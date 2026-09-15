@@ -29,7 +29,7 @@ During THIS activity, ALSO adopt the mindset of a **Workspace Architect**. This 
 ### Quality Check
 A good output from this activity sounds like:
 - "Generated 8 module folders matching C4 L3 decomposition. Pattern A (layered) applied because AP defines domain/application/infrastructure layers. Shared kernel folder created per AP's cross-cutting component definition."
-- "CODEOWNERS maps each module to team ownership from AP. Steering files assigned to @architect-team. Shared kernel requires broader review (cross-cutting impact)."
+- "CODEOWNERS maps each module to team ownership from AP. Rule files assigned to @architect-team. Shared kernel requires broader review (cross-cutting impact)."
 
 ---
 
@@ -219,7 +219,7 @@ ALWAYS include:
 
 1. Every module folder MUST have an owner
 2. Shared kernel requires architect/tech-lead review (cross-cutting impact)
-3. Steering files require architect review (architecture governance)
+3. Rule files require architect review (architecture governance)
 4. If AP doesn't specify owners → use `{team}` placeholder with comment: `# TODO: Assign team ownership`
 5. Format follows platform convention (GitHub uses `@`, GitLab uses groups)
 
@@ -229,7 +229,7 @@ ALWAYS include:
 
 ### Role
 
-Steering file that defines module boundaries, dependency rules, and internal conventions. This is the architectural constraint that prevents module coupling and boundary violations.
+Rule file that defines module boundaries, dependency rules, and internal conventions. This is the architectural constraint that prevents module coupling and boundary violations.
 
 ### Structure
 
@@ -366,7 +366,7 @@ When a new module is needed during development:
 3. **Dependency rules are BLOCKING.** They become enforceable constraints for AI-GCE.
 4. **Layer rules only if AP specifies them.** If C4 L3 doesn't define internal structure, use Pattern C (flat modules).
 5. **CODEOWNERS uses placeholders** if AP doesn't specify teams. Comment with `# TODO: Assign team ownership`.
-6. **module-structure.md is the most enforcement-heavy steering file.** It defines what AI-GCE will check on every PR.
+6. **module-structure.md is the most enforcement-heavy rule file.** It defines what AI-GCE will check on every PR.
 7. **Shared kernel is restrictive.** Adding to shared/ requires broader review because it affects all modules.
 
 ---

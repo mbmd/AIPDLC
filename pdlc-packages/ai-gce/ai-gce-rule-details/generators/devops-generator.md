@@ -102,7 +102,7 @@ A good output from this activity sounds like:
 | "DR strategy documented with RTO/RPO" | GOV-DEVOPS-038: DR strategy exists with tier classification |
 | "Backup verification daily" | GOV-DEVOPS-040: Automated restore job runs daily |
 | "Incident response: DETECT → TRIAGE → FIX → POST-MORTEM" | GOV-DEVOPS-044: Incident response process documented |
-| "Production incident → steering file update" | GOV-DEVOPS-046: Post-mortem includes steering update action |
+| "Production incident → rule file update" | GOV-DEVOPS-046: Post-mortem includes steering update action |
 
 ---
 

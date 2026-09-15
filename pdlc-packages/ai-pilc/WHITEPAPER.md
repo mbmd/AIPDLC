@@ -14,7 +14,7 @@ Project initiation is where enterprise projects either gain structure or accumul
 
 The typical pattern: someone sends a requirement — an email, a verbal request, a 50-page RFP. The team jumps to building. Three months later, scope is undefined, budgets are guesses, stakeholders disagree on objectives, and no one can explain why the project was approved in the first place.
 
-Even teams that DO follow structured initiation spend 2-4 weeks producing governance documents manually. A Business Case takes days of spreadsheet wrangling. A Project Charter requires multiple drafts and stakeholder reviews. Risk Registers are filled out once and never updated. The process is correct — but painfully slow and inconsistent across projects.
+Even teams that DO follow structured initiation spend real, unplanned-for time producing governance documents manually. A Business Case takes days of spreadsheet wrangling. A Project Charter requires multiple drafts and stakeholder reviews. Risk Registers are filled out once and never updated. The process is correct — but painfully slow and inconsistent across projects.
 
 ---
 

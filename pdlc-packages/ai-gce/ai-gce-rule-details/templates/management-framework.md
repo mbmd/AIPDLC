@@ -51,7 +51,7 @@ AI-GCE **always runs after AI-DWG** (it reads the development workspace). The sp
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `GCE-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 

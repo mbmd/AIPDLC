@@ -3,7 +3,7 @@
 
 ## Purpose
 
-This file defines HOW to derive hook JSON files from steering content. It covers: which steering files produce which hooks, how to populate file patterns, debounce tier assignment, noise classification, compliance logging injection, and phase-awareness injection.
+This file defines HOW to derive hook JSON files from rule content. It covers: which rule files produce which hooks, how to populate file patterns, debounce tier assignment, noise classification, compliance logging injection, and phase-awareness injection.
 
 > **Since merged item 23 — this is the *hook render* of the neutral intermediate, not the origin of hook JSON.** Generators emit a **format-neutral intermediate** (rule + check logic + glob — see `rendering/neutral-intermediate.md`); the **mechanism** axis (`buildProfile` → hook vs v2 sensor, via `common/build-method-resolution.md`) decides whether that intermediate becomes a hook at all. When the mechanism is `hook`, this file renders it; when the mechanism is `sensor` (under `aidlc`, for the sensor-convertible set), the sensor render (merged item 25) takes the same intermediate instead. The `checkLogic` + `glob` are identical either way — this file never re-derives a check, it renders the hook form of one. The secrets/PII check renders here as a hook under **every** build method (the one genuine hook⇄sensor pair).
 
@@ -51,16 +51,16 @@ Every rule ID in this file is **cited**, not produced. The generator that emits 
 
 ```
 For EACH hook to generate:
-1. IDENTIFY source steering file(s) → what rules this hook enforces
+1. IDENTIFY source rule file(s) → what rules this hook enforces
 2. DETERMINE event type → when should this hook fire?
 3. DERIVE file patterns → from tech-stack.md + module-structure.md + folder scan
 4. ASSIGN debounce tier → Tier A (fileEdited) or Tier B (agentStop) or Other
 5. APPLY PATTERN SCOPING (Layer 1 — Package Territory Segregation):
-   • Read.governance/PACKAGE_TERRITORIES.md for excluded zones
+   • Read .governance/PACKAGE_TERRITORIES.md for excluded zones
    • Ensure derived file patterns do NOT structurally match any excluded zone
    • If hook needs broad coverage (e.g., secrets) → keep broad pattern BUT rely on Layer 2
    • Prefer: {module-root}/**/*.{ext} over **/*.{ext}
-   • NEVER use a bare **/*.{ext} that would match.kiro/,.governance/, compliance-log/,
+   • NEVER use a bare **/*.{ext} that would match .kiro/, .governance/, compliance-log/,
      project-initiation/, architecture/, docs/, management_framework/, or templates/
 6. PREPEND PACKAGE TERRITORY PREAMBLE (Layer 2 — Runtime Filter):
    • Load common/hook-preamble.md
@@ -78,7 +78,7 @@ For EACH hook to generate:
 
 ## Hook Inventory (What Gets Generated)
 
-> **Counts, stated once so they cannot drift.** **10 installed hooks** (5 at Tier 1, 3 at Tier 2, 2 at Tier 3) · **1 ships disabled** · **4 reference-only templates that are deliberately NOT installed** · **6 conditional** · **4 retired to agents** · **1 removed entirely**. **Twenty-one `.json` template files now exist — one for every hook this inventory declares** (the Tier 1–3 installed set, the ships-disabled optional, the four reference-only, and the six conditional). ♻️ *This read "Thirteen `.json` template files exist … the Tier 3 pair plus the six conditional hooks are generated without a reference template"; the eight that lacked one were authored 2026-09-01 (merged item 3) so every declared hook has documentation parity.* **A template is a worked example of the output, not a prerequisite** — every element of one is produced by the ten-step pipeline above, and the territory preamble is loaded from `common/hook-preamble.md` at step 6. **Having a template does NOT change a hook's disposition:** the four reference-only templates are still NOT installed (their checks run in `session-end-compliance.json`), the six conditional templates are still emitted only when their steering file exists, and the ships-disabled optional still ships `"enabled": false`. What changed is documentation coverage, not the install set.
+> **Counts, stated once so they cannot drift.** **10 installed hooks** (5 at Tier 1, 3 at Tier 2, 2 at Tier 3) · **1 ships disabled** · **4 reference-only templates that are deliberately NOT installed** · **6 conditional** · **4 retired to agents** · **1 removed entirely**. **Twenty-one `.json` template files now exist — one for every hook this inventory declares** (the Tier 1–3 installed set, the ships-disabled optional, the four reference-only, and the six conditional). ♻️ *This read "Thirteen `.json` template files exist … the Tier 3 pair plus the six conditional hooks are generated without a reference template"; the eight that lacked one were authored 2026-09-01 (merged item 3) so every declared hook has documentation parity.* **A template is a worked example of the output, not a prerequisite** — every element of one is produced by the ten-step pipeline above, and the territory preamble is loaded from `common/hook-preamble.md` at step 6. **Having a template does NOT change a hook's disposition:** the four reference-only templates are still NOT installed (their checks run in `session-end-compliance.json`), the six conditional templates are still emitted only when their rule file exists, and the ships-disabled optional still ships `"enabled": false`. What changed is documentation coverage, not the install set.
 
 ### Tier 1 — Always Installed (Day 0)
 
@@ -153,11 +153,21 @@ Each conversion is recorded in the agent template that performed it. **These nam
 
 `security-compliance-gen.md` produces **`SEC-20/21/22`** from `observability-sensitive.md`, and `logging-generator.md` produces **`SEC-PII-01/02/03`** for the same concern. Both are genuinely produced, so both are cited above rather than one being silently dropped. **Choosing a single family is a design change, not a citation fix**, and it is out of scope for this inventory pass — a hook citing one family while the other still generates rules would leave those rules unenforced and unrecorded.
 
-### ⚠️ Rules whose enforcement assignment is still open
+### ✅ `SEC-10/11/12` — the surface they were waiting for now exists
 
-`SEC-10` (DTO validation), `SEC-11` (injection prevention) and `SEC-12` (CORS origins) are produced by `security-compliance-gen.md` and **assigned to no hook**. `security-gate-check.json`'s prompt substantively checks the first two — input validation and string-concatenation in queries — **without citing their IDs**, so those checks run and produce no attributable compliance event. They are deliberately **not** claimed in the table above: assigning them here would record enforcement that has not been designed, and all three are deterministically checkable and belong on a gate-fired surface. Leave them visible and unassigned until that surface exists.
+`SEC-10` (DTO validation), `SEC-11` (injection prevention) and `SEC-12` (CORS origins) were left **deliberately unassigned** here, because all three are deterministically checkable and belonged on a gate-fired surface AI-GCE did not have. That surface was built at merged item 24d. Their assignment, by build method:
 
-### Conditional Hooks (only if steering file exists)
+| Build method | Surface | Owner |
+|---|---|---|
+| `aidlc` | The **`pdlc-injection-patterns` gate-fired sensor** — one deterministic script covering all three, with its own registry row in the frozen contract §4 (added 2026-09-12) | `common/gate-fired-sensors.md` |
+| `spec-driven-kiro` · `spec-driven-speckit` · `manual`, at `block` strength | The **blocking-hook variant**, running that same script pre-write | `common/non-aidlc-blocking-hooks.md` |
+| `freestyle`, at `block` strength | A **CI/CD backstop**, disclosed in `PLATFORM_NOTES.md` | `common/non-aidlc-blocking-hooks.md` |
+
+**They are still not claimed in the hook table above, and that remains correct** — under `aidlc` they are not hooks at all, and under the other methods their hook form is a *strength-selected variant* that `common/strength-to-mechanism.md` resolves, not a template this inventory installs unconditionally.
+
+**One genuinely open item survives, narrowed.** At `warn` strength under a non-`aidlc` method, `security-gate-check.json`'s prompt still substantively checks input validation and query string-concatenation **without citing these IDs**, so those checks run and emit no attributable compliance event. That is a citation gap in one hook template, not a missing enforcement surface — a much smaller thing than what this note used to describe.
+
+### Conditional Hooks (only if rule file exists)
 
 | Hook File | Condition | Event Type | Debounce | Source |
 |-----------|-----------|:----------:|:--------:|--------|
@@ -166,7 +176,7 @@ Each conversion is recorded in the agent template that performed it. **These nam
 | `tracing-check.json` | observability-tracing.md exists | agentStop | Tier B | observability-tracing.md |
 | `event-sourcing-check.json` | event-sourcing.md exists | agentStop | Tier B | event-sourcing.md |
 | `frontend-a11y-check.json` | frontend-standards.md exists | agentStop | Tier B | frontend-standards.md |
-| `mcp-audit-log.json` |.kiro/settings/mcp.json configured | postToolUse (`^mcp_.*`) | — | MCP governance |
+| `mcp-audit-log.json` | .kiro/settings/mcp.json configured | postToolUse (`^mcp_.*`) | — | MCP governance |
 
 ---
 
@@ -245,7 +255,7 @@ Is this hook's pattern a bare wildcard (e.g., **/*.ts, **/*.json)?
 
 | Hook | ❌ NEVER Use | ✅ Use Instead | Why |
 |------|-------------|---------------|-----|
-| sensitive-data-check | `**/*.cs, **/*.ts, **/*.json` | `src/**/*.{ext}, *.env, appsettings*.json` | Excludes.kiro/,.governance/, compliance-log/ structurally |
+| sensitive-data-check | `**/*.cs, **/*.ts, **/*.json` | `src/**/*.{ext}, *.env, appsettings*.json` | Excludes .kiro/, .governance/, compliance-log/ structurally |
 | security-gate-check | `**/*Controller.cs` | `src/modules/*/presentation/**/*Controller.cs` | Already scoped — OK |
 | naming-check | (agentStop — no pattern) | N/A | Preamble filters infra files from scan |
 | domain-layer-purity | (agentStop — no pattern) | N/A | Preamble filters infra files from scan |
@@ -263,7 +273,7 @@ The `sensitive-data-check` hook legitimately needs to scan root config files (`.
 |-------|-------------------------|------------------------------|
 | NestJS | `src/**/*.ts`, `src/**/*.json` | `.kiro/`, `.governance/`, `compliance-log/`, root `*.json` |
 | Django | `{app}/**/*.py`, `{app}/**/migrations/*.py` | `.kiro/`, `.governance/`, `compliance-log/`, `docs/` |
-|.NET | `src/**/*.cs`, `src/**/*.json` | `.kiro/`, `.governance/`, `compliance-log/` |
+| .NET | `src/**/*.cs`, `src/**/*.json` | `.kiro/`, `.governance/`, `compliance-log/` |
 | Spring Boot | `src/**/*.java`, `src/main/resources/**` | `.kiro/`, `.governance/`, `compliance-log/` |
 | Generic | `src/**/*` | Everything outside `src/` |
 
@@ -323,7 +333,7 @@ Every hook prompt follows this structure:
 ### Phase Check (First Line)
 
 ```
-Check.compliance-state.json → currentPhase. Only enforce rules applicable to {applicable phases}.
+Check .compliance-state.json → currentPhase. Only enforce rules applicable to {applicable phases}.
 If this is a {earlier phase} project, skip silently.
 ```
 

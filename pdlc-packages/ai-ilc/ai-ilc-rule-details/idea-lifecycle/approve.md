@@ -32,6 +32,17 @@ An evaluated and scoped idea is not yet approved. Approval is an explicit, recor
 2. Load: Idea Statement (Stage 2), Score + Value Analysis (Stage 3), Scope Summary (Stage 4)
 3. Activate the Risk Analyst sub-role: challenge assumptions, look for what could fail, stress-test readiness
 
+### Step 1a: Evidence Check (A4)
+
+Before recommending a decision, run the same evidence-based-commitment rubric AI-PILC runs at its own Feasibility Assessment (`ai-pilc-rule-details/assessment/feasibility-assessment.md` §Step 1a) — one mechanism, two decision points:
+
+1. Ask: **"What is the cheapest evidence that would change this decision, and did we obtain it?"** Candidates, cheapest first: a stakeholder interview, a smoke test, a technical spike, a working prototype.
+2. Record what was obtained (or that none was — "accepted risk" is a valid, honestly-recorded answer, not a gap to hide).
+3. Record kill criteria: what result would mean this idea should not proceed even if approved here.
+4. Note what evidence is still owed — this feeds the Evidence Brief (Step 6a) and becomes PILC's first task if the idea is approved and routed to a new project.
+
+This does not replace the Score (Stage 3) or the Risk Challenge (Step 3 below) — it grounds them in what was actually checked, versus assumed.
+
 ### Step 2: Produce Approval Summary
 
 Present the complete picture in one view:
@@ -184,6 +195,12 @@ Create `{NNN}-{idea-slug}/{NNN}-{idea-slug}_GoNoGo_Decision_Record.md` (inside t
 - **Detail:** {user's explanation}
 - **Could this be revisited?** {Yes if conditions change / No — fundamental misfit}
 ```
+
+### Step 6a: Produce the Evidence Brief (A4 — always, any decision)
+
+Using `ai-pilc-rule-details/templates/evidence-brief.md` (the shared template — AI-ILC and AI-PILC produce the identical shape), write `{NNN}-{idea-slug}/{NNN}-{idea-slug}_Evidence_Brief.md` from Step 1a's findings: hypothesis, the cheapest-evidence table, evidence obtained, evidence still owed, and kill criteria. Produced regardless of the decision (APPROVE/PARK/REJECT) — a parked or rejected idea's evidence record still has value if the idea re-enters the pipeline later. Carries provenance front-matter (`generatedBy: AI-ILC`).
+
+If `Route = new-project`, this Brief travels with the handoff: AI-PILC's Stage 1 (`inception/workspace-detection.md` Step 1b) detects it and Stage 6 (Feasibility Assessment, Step 1a) reads it instead of re-running the rubric.
 
 ### Step 7: Finalize
 

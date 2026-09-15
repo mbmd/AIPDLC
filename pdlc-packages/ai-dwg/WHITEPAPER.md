@@ -2,7 +2,7 @@
 
 **AI-Driven Workspace Generator**
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Author:** Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)
 **Date:** 2026-06-07
 
@@ -24,7 +24,7 @@ AI-DWG reads an Architecture Package — every document, every ADR, every condit
 
 **Architecture in, workspace out. In minutes.**
 
-Every steering file it generates says "MUST" or "MUST NOT" — because "should" doesn't prevent drift. Every rule includes a provenance comment identifying which architecture document justified it. Nothing is arbitrary. Nothing is "best practice because I said so."
+Every rule file it generates says "MUST" or "MUST NOT" — because "should" doesn't prevent drift. Every rule includes a provenance comment identifying which architecture document justified it. Nothing is arbitrary. Nothing is "best practice because I said so."
 
 ---
 
@@ -51,7 +51,7 @@ Architecture Package → Read AP → Ask 2-4 Questions → Generate Workspace �
 | **Platform Engineer** | No more hand-crafting workspace boilerplate per project — generate from architecture automatically |
 | **Tech Lead** | Coding standards and conventions are enforced from day 1, not documented and hoped for |
 | **CTO / VP Engineering** | Architecture decisions actually reach developer tooling — zero translation gap |
-| **New Team Member** | Opens IDE, reads steering files, knows exactly how to contribute — no "ask around" onboarding |
+| **New Team Member** | Opens IDE, reads rule files, knows exactly how to contribute — no "ask around" onboarding |
 | **DevOps Engineer** | CI/CD config, Docker setup, CODEOWNERS generated from architecture — not copied from last project |
 
 ---
@@ -73,7 +73,7 @@ Zero bloat. Every file earned its existence.
 
 ### 3. Provenance Tracking
 
-Every generated steering file includes a metadata comment:
+Every generated rule file includes a metadata comment:
 ```
 <!-- Source: ADR-003 (Technology Stack), API Architecture §4.2 -->
 ```
@@ -94,7 +94,7 @@ Output differs based on tech stack. A Node.js workspace gets `package.json`, ESL
 
 ### 6. Extension-Aware (AI-ADLC v1.1)
 
-Detects active extensions in the Architecture Package (DDD, Microservices, BFF, Event Sourcing, Resilience, Feature Flags) and enriches workspace output accordingly — additional steering rules, technology-specific patterns, module structure refinements.
+Detects active extensions in the Architecture Package (DDD, Microservices, BFF, Event Sourcing, Resilience, Feature Flags) and enriches workspace output accordingly — additional rules, technology-specific patterns, module structure refinements.
 
 ---
 
@@ -104,8 +104,8 @@ A complete **Development Workspace (DW)** containing:
 
 | Category | Examples |
 |----------|----------|
-| Steering files (always) | workspace-rules.md, tech-stack.md, api-standards.md, security-rules.md, module-structure.md |
-| Steering files (conditional) | multi-tenancy.md, event-driven.md, resilience-standards.md |
+| Rule files (always) | workspace-rules.md, tech-stack.md, api-standards.md, security-rules.md, module-structure.md |
+| Rule files (conditional) | multi-tenancy.md, event-driven.md, resilience-standards.md |
 | Operational documents | Definition of Done, Contributing Guide, Team Agreements, Architecture Summary |
 | Configuration files | docker-compose.yml, .editorconfig, CODEOWNERS, .gitignore |
 | Project instructions | Project README, Module READMEs |

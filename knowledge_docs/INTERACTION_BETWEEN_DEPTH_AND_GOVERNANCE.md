@@ -17,18 +17,28 @@ DEPTH LEVEL (chosen at AI-PILC (Project Initiation Life Cycle) or entry point)
     │               │
     │               └── Affects AP richness (how many ADRs, how detailed)
     │                       │
-    │                       └── Affects AI-DWG (Workspace Generator) output (how many steering files)
+    │                       └── Affects AI-DWG (Workspace Generator) output (how many rule files)
     │                               │
     │                               └── Affects AI-GCE (Governance & Compliance Engine) derivation (how many rules derivable)
     │
     └── NET EFFECT: Depth determines the CEILING of governance achievable
 ```
 
+```mermaid
+flowchart TD
+    Depth["Depth level, chosen at AI-PILC"] --> PILC["AI-PILC output richness<br/>thin vs detailed PIP"]
+    PILC --> ADLC["AI-ADLC input<br/>how many constraints visible"]
+    ADLC --> AP["AP richness<br/>how many ADRs, how detailed"]
+    AP --> DWG["AI-DWG output<br/>how many rule files"]
+    DWG --> GCE["AI-GCE derivation<br/>how many rules derivable"]
+    GCE --> Ceiling["Net effect: depth determines<br/>the CEILING of governance achievable"]
+```
+
 ---
 
 ## Depth → Steering → Governance Matrix
 
-| Depth | Steering Files Generated | Rules Derivable | Max Practical Tier |
+| Depth | Rule Files Generated | Rules Derivable | Max Practical Tier |
 |-------|:------------------------:|:---------------:|:------------------:|
 | **Minimal** | 6-8 essential files | 10-15 rules | Tier 1 (maybe partial Tier 2) |
 | **Standard** | 14-19 files | 25-35 rules | Tier 2 (Tier 3 possible) |
@@ -114,7 +124,7 @@ Maximum steering (19+ files + all conditionals) including:
 If you're at Tier 1 and want Tier 2, but your steering is too thin:
 
 ```
-Current: Minimal depth → 8 steering files → Tier 1 only
+Current: Minimal depth → 8 rule files → Tier 1 only
 
 Problem: Want Tier 2 but API-* and ARCH-* rules can't be derived (no api-standards.md, no module-structure.md)
 
@@ -128,6 +138,15 @@ OR (faster):
 1. Manually create api-standards.md and module-structure.md
 2. Re-run AI-GCE → derives rules from manual steering
 3. Less traceability but same enforcement
+```
+
+```mermaid
+flowchart TD
+    Problem["Want Tier 2, but steering too thin:<br/>no api-standards.md, no module-structure.md"] --> Path1{"Which path?"}
+    Path1 -->|"traceable path"| P1["1. Return to AI-ADLC, run Stages 10-12<br/>2. Re-run AI-DWG<br/>3. Re-run AI-GCE"]
+    Path1 -->|"faster path"| P2["1. Manually create the missing rule files<br/>2. Re-run AI-GCE<br/>less traceability, same enforcement"]
+    P1 --> Tier2["Tier 2 now achievable"]
+    P2 --> Tier2
 ```
 
 ---
@@ -150,11 +169,11 @@ Regardless of depth, the built-in baseline ensures minimum governance:
 
 | Document | Location |
 |----------|----------|
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| Pattern: Progressive Activation | `knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md` |
-| Pattern: Two-Source Model | `knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md` |
-| When to Use Minimal vs Comprehensive | `knowledge_docs/WHEN_TO_USE_MINIMAL_VS_COMPREHENSIVE.md` |
-| When to Activate Next Governance Tier | `knowledge_docs/WHEN_TO_ACTIVATE_NEXT_GOVERNANCE_TIER.md` |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| Pattern: Progressive Activation | [`knowledge_docs/PATTERN_PROGRESSIVE_ACTIVATION.md`](PATTERN_PROGRESSIVE_ACTIVATION.md) |
+| Pattern: Two-Source Model | [`knowledge_docs/PATTERN_TWO_SOURCE_MODEL.md`](PATTERN_TWO_SOURCE_MODEL.md) |
+| When to Use Minimal vs Comprehensive | [`knowledge_docs/WHEN_TO_USE_MINIMAL_VS_COMPREHENSIVE.md`](WHEN_TO_USE_MINIMAL_VS_COMPREHENSIVE.md) |
+| When to Activate Next Governance Tier | [`knowledge_docs/WHEN_TO_ACTIVATE_NEXT_GOVERNANCE_TIER.md`](WHEN_TO_ACTIVATE_NEXT_GOVERNANCE_TIER.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

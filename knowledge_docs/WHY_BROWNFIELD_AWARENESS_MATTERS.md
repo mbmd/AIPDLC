@@ -28,8 +28,8 @@ Brownfield awareness means every tool, workflow, and governance package explicit
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | 80% of professional software projects are brownfield (extensions, migrations, additions). Tools that only handle greenfield serve 20% of the market effectively. |
-| Timeline | Brownfield projects that use greenfield processes average 40% longer than planned because integration with existing systems wasn't scoped upfront. |
+| Cost | Most professional software work is brownfield — extensions, migrations, and additions to systems that already exist. A tool that only handles greenfield serves the minority case well and the majority case badly. |
+| Timeline | Brownfield projects run through a greenfield process take longer than planned, because integration with the existing system was never scoped upfront. |
 | Quality | Generated artifacts that ignore existing code create two competing sources of truth. Teams follow the existing patterns (because they work) and ignore the generated ones (because they conflict). |
 | Team | Developers working on brownfield projects feel ignored by tools that only ask "what do you want to build?" without acknowledging what's already built. Trust in the tooling erodes. |
 | Risk | The biggest brownfield risk is breaking existing functionality while adding new capability. Without awareness of what exists, there's no way to protect it. |
@@ -47,11 +47,18 @@ Brownfield awareness means every tool, workflow, and governance package explicit
 | **AI-GCE** | Incremental adoption tiers | Starts with Tier 1 (minimal rules) so governance doesn't overwhelm an existing team's workflow. |
 | **All packages** | State file brownfield signal | `pilc-state.md` carries `Project Type: Brownfield Extension` forward through the chain. Every downstream package adapts its behavior. |
 
+```mermaid
+flowchart TD
+    Signal["pilc-state.md: Project Type = Brownfield Extension"] --> ADLC["AI-ADLC: loads existing architecture,<br/>identifies delta only"]
+    Signal --> DWG["AI-DWG: Mode 3 overlay,<br/>non-destructive"]
+    Signal --> GCE["AI-GCE: baseline + enforce-forward,<br/>starts at Tier 1"]
+```
+
 ---
 
 ## Severity: High
 
-Brownfield is the default, not the exception. Any tool or process that assumes greenfield serves a minority of real projects. The difference between a tool that handles brownfield and one that doesn't is the difference between adoption and rejection in 80% of professional contexts.
+Brownfield is the default, not the exception. Any tool or process that assumes greenfield serves a minority of real projects. The difference between a tool that handles brownfield and one that doesn't is the difference between adoption and rejection in most professional contexts.
 
 ---
 
@@ -59,9 +66,9 @@ Brownfield is the default, not the exception. Any tool or process that assumes g
 
 | Document | Location |
 |----------|----------|
-| How to Retrofit Governance on Existing Code | `knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
+| How to Retrofit Governance on Existing Code | [`knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md`](HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

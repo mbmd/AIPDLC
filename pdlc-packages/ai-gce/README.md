@@ -3,7 +3,6 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 
 **Created By:** Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)
-**Inspired By:** [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0)
 **Version:** 1.1.0
 
 ---
@@ -112,13 +111,13 @@ AI-GCE answers **"is the team building it the way the design and governance say 
 
 ## Key Features
 
-- **Zero configuration** — reads the workspace; derives everything from steering files
+- **Zero configuration** — reads the workspace; derives everything from rule files
 - **Two-source derivation** — built-in methodology baseline + steering-enriched project specifics
-- **Four operating modes** — Full Generation, Re-Derivation, Brownfield Adoption, Tier Activation
+- **Five operating modes** — Full Generation, Re-Derivation, Brownfield Adoption, Tier Activation (all four inside one team workspace), plus Set Governance (Mode 5 — observes a whole team set from the Layer-2 control plane, writes only a roll-up, never blocks anyone)
 - **Three-tier progressive compliance** — Day 0 (60-70%) → Sprint 2+ (80-90%) → Pre-Release (92%+)
-- **Dual enforcement model** — 10 installed hooks (automatic, real-time: 5 Tier 1 + 3 Tier 2 + 2 Tier 3), plus conditional hooks where applicable, + 9 process/audit agents (manual, milestone-triggered), + 2 lens agents when a lens is ON (`AIG__`/`ATG__`)
+- **Dual enforcement model** — 10 installed hooks (automatic, real-time: 5 Tier 1 + 3 Tier 2 + 2 Tier 3), plus conditional hooks where applicable, + 11 agents (10 process/audit, manual/milestone-triggered + 1 infrastructure, first-run only), + 2 lens agents when a lens is ON (`AIG__`/`ATG__`)
 - **Hook debounce strategy** — security-critical on fileEdited; advisory on agentStop
-- **Process agent shortcuts** — `CAA__` (Compliance Audit), `SDC__` (Session Discipline), `SGV__`, `CRV__`, `SQC__`, `CMG__`, `DOD__`, `PRC__`, `DFT__` (Drift Detection) invoke governance at milestones; `AIG__`/`ATG__` add lens-specific governance when a lens is ON
+- **Process agent shortcuts** — `CAA__` (Compliance Audit), `SDC__` (Session Discipline), `SGV__`, `CRV__`, `SQC__`, `CMG__`, `DOD__`, `PRC__`, `DFT__` (Drift Detection), `SEC__` (Session-End Compliance) invoke governance at milestones; `AIG__`/`ATG__` add lens-specific governance when a lens is ON
 - **Agent Process Guide** — generated user manual documents when to call, consequences of skipping, recovery procedures
 - **Phase-aware enforcement** — rules only fire when applicable to current project phase
 - **Silent when passing** — no output unless something is wrong
@@ -135,15 +134,21 @@ When the workspace's `buildProfile` is `aidlc` (AI-DLC — AI-Driven Development
 open-source build lifecycle), AI-GCE adapts how it enforces:
 
 - **Sensor-convertible checks become AI-DLC sensors** rather than platform hooks — for each such
-  check AI-GCE emits the rule, its pairing declaration, and an executable check script as a v2
-  sensor manifest.
+  check AI-GCE emits the rule, its pairing declaration, and an executable `.ts` worker alongside a
+  v2 sensor manifest, delivered as an AI-DLC **plugin** whose `adds.sensors` contribution binds the
+  sensor to its stage automatically at `aidlc plugin sync`.
 - **The secrets/PII check stays a pre-write blocking hook** — only a hook can stop a bad write
   before it lands, so this one genuine pairing is retained.
 - **The hand-over contract reports an `enforcementSurface`** — `hooks`, `sensors`, `both`, or
   `docs-only` — so downstream tooling reads what is actually present instead of assuming.
-- AI-GCE **skips generating its own compliance log and process agents** under `aidlc` — v2 has
-  native audit shards and its own learning loop — and it **verifies that emitted sensors are wired**
-  into v2's stages (an unwired manifest never fires).
+- AI-GCE **keeps its own governance layer in full** under `aidlc` — the compliance log, the rolling
+  score and rating, the trend and dashboard, the drift register, brownfield baselining and the
+  process agents. AI-DLC's audit is scoped to one work item, has no aggregation layer and runs no
+  milestone process checks, so it replaces none of them. The one narrowing: where a check now runs
+  as an AI-DLC sensor, AI-GCE **reads that outcome and records the derived compliance event**
+  instead of re-running the check and counting it twice.
+- AI-GCE **verifies that emitted sensors are wired** into AI-DLC's stages — an unwired manifest
+  never fires, and silently.
 
 Every other build method is unchanged. See *How AI-DLC v2 Support Works* in the knowledge docs.
 
@@ -169,7 +174,7 @@ Using AI-GCE, generate the compliance engine for this workspace
 
 AI-GCE asks 1-2 questions, then generates everything in one pass.
 
-### Four Modes
+### Five Modes
 
 | Say This | Mode Triggered |
 |----------|:-------------:|
@@ -177,6 +182,7 @@ AI-GCE asks 1-2 questions, then generates everything in one pass.
 | "Steering changed — re-derive" | Mode 2: Re-Derivation |
 | "Brownfield adoption" / "Baseline scan" | Mode 3: Brownfield |
 | "Activate next compliance tier" | Mode 4: Tier Activation |
+| *(automatic — invoked from `{slug}-management/` with a set manifest present)* | Mode 5: Set Governance |
 
 ---
 
@@ -206,13 +212,13 @@ management_framework/dashboards/compliance-dashboard.md  ← Visual compliance o
 
 AI-GCE works on **any workspace** that has `rules/` files — it does NOT require AI-DWG to have generated those files. You can:
 
-- Create steering files manually and run AI-GCE against them
-- Use AI-GCE on an existing project that already has its own steering setup
+- Create rule files manually and run AI-GCE against them
+- Use AI-GCE on an existing project that already has its own rules setup
 - Run AI-GCE without any predecessor package installed
 
-Even if your workspace has minimal or no steering files, the **built-in baseline** provides universal governance rules (author ≠ approver, no direct-push to main, spec before code, session discipline, etc.) that apply to any project. Steering files enrich and specialize — their absence doesn't block.
+Even if your workspace has minimal or no rule files, the **built-in baseline** provides universal governance rules (author ≠ approver, no direct-push to main, spec before code, session discipline, etc.) that apply to any project. Rule files enrich and specialize — their absence doesn't block.
 
-**Graceful degradation (OR-input):** AI-GCE never blocks on missing steering. It degrades gracefully from full-enriched enforcement (every steering file produces tailored rules) to baseline-only governance (universal rules from the built-in set). Start wherever you are — bring what you have.
+**Graceful degradation (OR-input):** AI-GCE never blocks on missing steering. It degrades gracefully from full-enriched enforcement (every rule file produces tailored rules) to baseline-only governance (universal rules from the built-in set). Start wherever you are — bring what you have.
 
 ---
 
@@ -301,7 +307,7 @@ An AI assistant can install AI-GCE by parsing and executing the block below. All
 ```yaml
 # AIFLC INSTALL MANIFEST — AI-GCE
 package: AI-GCE
-family: pdlc                       # package home:.aiflc/pdlc/
+family: pdlc                       # package home: .aiflc/pdlc/
 version: 1.1.0
 runtime: none                      # pure Markdown; no deps, no build
 role: layer-3-companion            # normally provisioned by AI-DWG; direct install for standalone/brownfield
@@ -311,33 +317,33 @@ trigger_key: "_GCE_"               # universal explicit key (recognized by the o
 status_key: "_ACTIVE_"             # reports which package is currently active
 depends_on: []                     # standalone-capable on any workspace that has rules/
 optional_inputs:
-  - marker:.governance/workspace-manifest.yaml   # AI-DWG discovery contract (primary)
+  - marker: .governance/workspace-manifest.yaml   # AI-DWG discovery contract (primary)
   - marker: rules/workspace-rules.md              # legacy fallback
 emits_capability: "governance-engine@1"
-output_marker:.governance/hooks/  # folder with >=1 hook; gce-state.md is the capability gate
-output_dir:.governance/           # compliance layer written into the target workspace root
+output_marker: .governance/hooks/  # folder with >=1 hook; gce-state.md is the capability gate
+output_dir: .governance/           # compliance layer written into the target workspace root
 copy:
   - from: ai-gce/ai-gce-rules
-    to:.aiflc/pdlc/ai-gce-rules
+    to: .aiflc/pdlc/ai-gce-rules
   - from: ai-gce/ai-gce-rule-details
-    to:.aiflc/pdlc/ai-gce-rule-details
+    to: .aiflc/pdlc/ai-gce-rule-details
 orchestrator:
   source: session-orchestrator.md            # the ONLY always-loaded file
   source_claude: session-orchestrator.claude.md   # use this source for claude-code
   slot:
-    kiro:.kiro/steering/session-orchestrator-pdlc.md
-    amazonq:.amazonq/rules/pdlc/session-orchestrator.md
-    cursor:.cursor/rules/pdlc-session-orchestrator.mdc   # + frontmatter alwaysApply: true
-    cline:.clinerules/pdlc-session-orchestrator.md
+    kiro: .kiro/steering/session-orchestrator-pdlc.md
+    amazonq: .amazonq/rules/pdlc/session-orchestrator.md
+    cursor: .cursor/rules/pdlc-session-orchestrator.mdc   # + frontmatter alwaysApply: true
+    cline: .clinerules/pdlc-session-orchestrator.md
     claude-code: CLAUDE_PDLC_ORCHESTRATOR.md              # import from root CLAUDE.md
-    copilot:.github/copilot-instructions-pdlc-orchestrator.md
+    copilot: .github/copilot-instructions-pdlc-orchestrator.md
     codex: AGENTS.md
     vscode: AGENTS.md
-core_entry:.aiflc/pdlc/ai-gce-rules/core-engine.md       # orchestrator Reads this on activation
-rule_details_home:.aiflc/pdlc/ai-gce-rule-details/       # core resolves these on demand
+core_entry: .aiflc/pdlc/ai-gce-rules/core-engine.md       # orchestrator Reads this on activation
+rule_details_home: .aiflc/pdlc/ai-gce-rule-details/       # core resolves these on demand
 verify:
-  - path_exists:.aiflc/pdlc/ai-gce-rules/core-engine.md
-  - path_exists:.aiflc/pdlc/ai-gce-rule-details/
+  - path_exists: .aiflc/pdlc/ai-gce-rules/core-engine.md
+  - path_exists: .aiflc/pdlc/ai-gce-rule-details/
   - orchestrator_present_in_platform_slot: true
   - action: 'say "Using AI-GCE, set up governance" and expect the AI-GCE mode detection'
 ```
@@ -358,17 +364,17 @@ For the full per-platform walkthrough (including the Kiro-only enforcement cavea
 ```
 ai-gce/
 ├── README.md                          ← This file
-├── LICENSE                            ← Apache 2.0 + Attribution
+├── LICENSE                            ← Apache 2.0
 ├── PLAN.md                            ← Design rationale + gap analysis
 ├── ai-gce-rules/
-│   └── core-engine.md             ← Master derivation engine (read on demand by the orchestrator; 4 modes)
+│   └── core-engine.md             ← Master derivation engine (read on demand by the orchestrator; 5 modes)
 ├── ai-gce-rule-details/
 │   ├── common/                        ← Cross-cutting docs (5 files)
 │   ├── generators/                    ← Derivation logic per rule category (24 files, incl. agents-from-steering)
 │   ├── re-derivation/                 ← Incremental update logic (3 files)
 │   └── templates/                     ← Hook, agent, and log templates
 │       ├── hooks/                     ← 21 hook JSON templates + enforcement guide
-│       ├── agents/                    ← 8 agent templates + agent-guide + agent-registry
+│       ├── agents/                    ← 11 domain agent templates + family-upgrade-agent + agent-guide + agent-registry (2 more lens agents live in ai-lens/ + automation-lens/)
 │       └── compliance-log/            ← Schema + workflows + dashboard template
 └── setup/
     └── INSTALL.md
@@ -425,7 +431,7 @@ Modes originate upstream (set at AI-PILC (Project Initiation Life Cycle) in `Len
 
 **Maheri** — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)
 
-AI-GCE is part of the AI-* injectable package family. Inspired by [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0 license).
+AI-GCE is part of the AI-* injectable package family.
 
 ---
 
@@ -440,7 +446,7 @@ Deep-dive knowledge documents for this package (in the family repo under `knowle
 | [How Team-Aligned Workspaces Work](../../knowledge_docs/HOW_TEAM_ALIGNED_WORKSPACES_WORK.md) | The GOV-TT rules and the cross-workspace roll-up |
 | [How GCE Compliance Audit Works](../../knowledge_docs/HOW_GCE_COMPLIANCE_AUDIT_WORKS.md) | The audit mode and compliance scoring model |
 | [How GCE Rederivation Works](../../knowledge_docs/HOW_GCE_REDERIVATION_WORKS.md) | Incremental re-derivation when architecture changes |
-| [How Hook Generation Works](../../knowledge_docs/HOW_HOOK_GENERATION_WORKS.md) | How steering rules become IDE hooks |
+| [How Hook Generation Works](../../knowledge_docs/HOW_HOOK_GENERATION_WORKS.md) | How rules become IDE hooks |
 | [How Tiered Governance Works](../../knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md) | The 3-tier progressive compliance model |
 | [How Compliance Logging Works](../../knowledge_docs/HOW_COMPLIANCE_LOGGING_WORKS.md) | JSONL audit trail from hook execution |
 | [How Drift Intake Works](../../knowledge_docs/HOW_DRIFT_INTAKE_WORKS.md) | How architecture drift is detected and dispositioned |
@@ -449,24 +455,21 @@ Deep-dive knowledge documents for this package (in the family repo under `knowle
 | [How to Retrofit Governance on Existing Code](../../knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md) | Brownfield mode — baseline existing violations |
 | [How to Scale Governance as Project Matures](../../knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) | Tier graduation — when and how to increase coverage |
 | [Why Governance Automation Matters](../../knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md) | Stakeholder justification for AI-GCE's approach |
-| [Interaction Between Steering and Hooks](../../knowledge_docs/INTERACTION_BETWEEN_STEERING_AND_HOOKS.md) | How steering files and hooks form dual enforcement |
+| [Interaction Between Steering and Hooks](../../knowledge_docs/INTERACTION_BETWEEN_STEERING_AND_HOOKS.md) | How rule files and hooks form dual enforcement |
 | [Lifecycle of a Governance Rule](../../knowledge_docs/LIFECYCLE_OF_A_GOVERNANCE_RULE.md) | Rule lifecycle: born → active → re-derived → deprecated |
 
 ---
 
 ## License
 
-**Apache License 2.0 with Attribution Addendum**
+**Apache License 2.0**
 
 - **Free to use:** Personal, commercial, educational, and organizational use — all permitted
 - **Modify and distribute:** Create derivative works, redistribute, sublicense — all permitted
-- **Attribution required:** Any distributed product substantially based on this work must include:
-
-> *"Built on AIFLC by Mohammad Maheri — [LinkedIn](https://www.linkedin.com/in/mohammad-maheri-8399565b)"*
-
+- **Keep the notices:** Redistributions retain the copyright and attribution notices in `NOTICE` (Apache 2.0 Section 4(d))
 - **No warranty:** Provided "AS IS" without warranties of any kind
 
-See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) in this directory for full terms.
+A visible *Built with AIFLC* credit is welcome and voluntary — see [TRADEMARK_POLICY.md](../../TRADEMARK_POLICY.md) at the family root. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) in this directory for full terms.
 
 **Copyright:** © 2026 Mohammad Maheri
 

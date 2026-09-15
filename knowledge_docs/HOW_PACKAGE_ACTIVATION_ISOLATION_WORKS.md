@@ -66,7 +66,23 @@ A package switch **never** happens without either a direct order or explicit con
    Active package: AI-PILC
    ```
 
+```mermaid
+flowchart TD
+    Request["User request arrives"] --> Key{"Explicit activation key typed?<br/>(_PILC_, _ADLC_, ...)"}
+    Key -->|"yes"| Switch["Switch immediately<br/>(direct order)"]
+    Key -->|"no"| Marker{"A different package's<br/>state marker shows active?"}
+    Marker -->|"yes"| Ask["Ask first:<br/>'Switch to {package}? (yes/no)'"]
+    Marker -->|"no"| Ambiguous{"Request matches more than<br/>one package by keyword?"}
+    Ambiguous -->|"yes"| AskWhich["Ask which package to run"]
+    Ambiguous -->|"no"| RunKeyword["Activate by keyword match"]
+    Ask -->|"yes"| Switch
+    Ask -->|"no"| Stay["Stay on the active package"]
+    Switch --> Announce["Announce on the first line:<br/>'Active package: {name}'"]
+```
+
 This means you always know which package is responding, and you are never moved out of an active workflow by accident.
+
+**One addition — a recorded election counts as your order.** If you told the first package you ran that AI-FLO may run hand-offs for you (`Handoff Mode: autonomous`), then when a package finishes and FLO records a clean hand-off to the next one, your next session opens *that* package without asking — announced on the first line exactly like any other switch, e.g. `Active package: AI-ADLC (elected hand-off)`. This is not a fourth way for the assistant to switch on its own: the switch is authorized by a decision **you** recorded, it applies only to the one package named in FLO's hand-off record, and it still happens in a fresh session — one package at a time, as always. Under the default (`manual`) nothing here changes, and `HND__ mode manual` withdraws the election at any time.
 
 ---
 
@@ -92,6 +108,20 @@ A workspace has AI-PILC and AI-ADLC installed. You are halfway through initiatin
   → The assistant switches and opens with `Active package: AI-ADLC`.
 - Later you type `_ACTIVE_`.
   → The assistant reports that AI-ADLC is active, with its marker status — and does nothing else.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Assistant
+
+    Note over Assistant: pilc-state.md: in-progress (AI-PILC active)
+    User->>Assistant: "now let's think about the system design"
+    Assistant-->>User: "AI-PILC is active. Switch to AI-ADLC? (yes/no)"
+    User->>Assistant: "yes" (or types _ADLC_)
+    Assistant-->>User: "Active package: AI-ADLC"
+    User->>Assistant: _ACTIVE_
+    Assistant-->>User: Reports AI-ADLC active, plus marker status
+```
 
 ---
 

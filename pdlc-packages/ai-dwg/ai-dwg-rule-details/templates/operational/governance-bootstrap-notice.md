@@ -29,7 +29,7 @@ AI-DWG has provisioned the following governance engines into this workspace:
 ### How to Activate
 
 1. **Start a new AI chat session** in this workspace (recommended: one package per session).
-2. Type **`_GCE_`** to activate AI-GCE. It will read the workspace steering (`rules/`) and derive a tailored compliance enforcement layer (hooks, agents, rules) specific to this project.
+2. Type **`_GCE_`** to activate AI-GCE. It will read the workspace rules (`rules/`) and derive a tailored compliance enforcement layer (hooks, agents, rules) specific to this project.
 3. Once governance is running, type **`_TGE_`** to activate AI-TGE. It will read the architecture + backlog and derive a test strategy, register, and coverage tracking.
 
 > **Order matters:** activate GCE first (it establishes the enforcement framework), then TGE (it builds on the governance structure).

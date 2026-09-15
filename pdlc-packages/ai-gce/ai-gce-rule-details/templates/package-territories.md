@@ -19,7 +19,7 @@ Files in these paths are NOT subject to application compliance hooks.
 | Path Prefix | Owner Package | Reason |
 |-------------|---------------|--------|
 | `.governance/hooks/` | AI-GCE | Hook infrastructure |
-| `rules/` | AI-DWG / AI-GCE | Steering file infrastructure |
+| `rules/` | AI-DWG / AI-GCE | Rule file infrastructure |
 | `.governance/agents/` | AI-GCE | Agent infrastructure |
 | `.governance/` | AI-GCE | Governance rules, agents, logs |
 | `compliance-log/` | AI-GCE | Audit trail (append-only) |

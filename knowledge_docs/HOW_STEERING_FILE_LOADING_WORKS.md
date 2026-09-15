@@ -1,15 +1,15 @@
-# How Steering File Loading Works
+# How Rule File Loading Works
 
-**Purpose:** Explains how AI-* Family steering files are loaded into AI sessions — the loading modes, precedence rules, conditional inclusion, and how steering files interact with the core workflow to shape AI behavior at runtime.
+**Purpose:** Explains how AI-* Family rule files are loaded into AI sessions — the loading modes, precedence rules, conditional inclusion, and how rule files interact with the core workflow to shape AI behavior at runtime.
 
 ---
 
-## What Steering Files Are
+## What Rule Files Are
 
-Steering files are markdown documents placed in `.kiro/steering/` that provide context, rules, and constraints to every AI session in a workspace. They are the runtime bridge between architectural decisions (made during AI-ADLC (Architecture Design Life Cycle)/AI-DWG (Workspace Generator)) and session-level AI behavior.
+Rule files are markdown documents placed in `rules/` that provide context, rules, and constraints to every AI session in a workspace. They are the runtime bridge between architectural decisions (made during AI-ADLC (Architecture Design Life Cycle)/AI-DWG (Workspace Generator)) and session-level AI behavior.
 
 ```
-.kiro/steering/
+rules/
 ├── workspace-rules.md         ← Always loaded (project-wide context)
 ├── tech-stack.md              ← Always loaded (technology constraints)
 ├── api-standards.md           ← Always loaded (API rules)
@@ -69,16 +69,24 @@ inclusion: manual
 
 **Examples:** `persona-cto-architect.md` (invoked as `#persona-cto-architect`), `package-builder-rules.md` (invoked when building packages)
 
+```mermaid
+flowchart TD
+    File["Rule file"] --> Mode{"inclusion mode?"}
+    Mode -->|"always, default"| Always["Loaded into every AI session<br/>e.g. workspace-rules.md, tech-stack.md"]
+    Mode -->|"fileMatch"| FM["Loaded only when a matching<br/>file is open<br/>e.g. ai-adlc-rules.md"]
+    Mode -->|"manual"| Manual["Loaded only when the user invokes<br/>it via # in chat<br/>e.g. persona-cto-architect.md"]
+```
+
 ---
 
 ## Loading Precedence
 
-When multiple steering files provide conflicting guidance:
+When multiple rule files provide conflicting guidance:
 
 | Priority | Source | Wins Because |
 |:--------:|--------|-------------|
 | 1 (highest) | Workspace-level steering | Closest to the project |
-| 2 | User-level global steering (`~/.kiro/steering/`) | Personal defaults |
+| 2 | User-level global steering (`~/rules/`) | Personal defaults |
 | 3 | Package defaults | Generic, can be overridden |
 
 **Within the same level:** All files are loaded and compose. If two files at the same level conflict, the more specific one (file-match) takes precedence over the general one (always-included).
@@ -87,7 +95,7 @@ When multiple steering files provide conflicting guidance:
 
 ## File References in Steering
 
-Steering files can reference other files using the inclusion syntax:
+Rule files can reference other files using the inclusion syntax:
 
 ```markdown
 #[[file:../contracts/NAMING_AND_OWNERSHIP.md]]
@@ -100,9 +108,9 @@ This pulls the referenced file's content into the steering context. Use for:
 
 ---
 
-## How AI-DWG Generates Steering Files
+## How AI-DWG Generates Rule Files
 
-When AI-DWG runs, it produces steering files with appropriate loading modes:
+When AI-DWG runs, it produces rule files with appropriate loading modes:
 
 | Generated File | Loading Mode | Rationale |
 |---------------|:------------:|-----------|
@@ -135,6 +143,17 @@ The **session orchestrator** is a small (~120-line) router. On every session it:
 2. Loads exactly ONE package's core on demand.
 3. Keeps the rest dormant so the context window stays free.
 
+```mermaid
+flowchart TD
+    Session["New session starts"] --> Orchestrator["session-orchestrator.md loads<br/>(the one always-auto file)"]
+    Orchestrator --> Intent{"Reads your intent"}
+    Intent -->|"activation key, e.g. _ADLC_"| LoadCore["Loads exactly ONE package's core"]
+    Intent -->|"natural-language request"| LoadCore
+    Intent -->|"'resume'"| Scan["Scans *-state.md files,<br/>reloads the in-progress package"]
+    Scan --> LoadCore
+    LoadCore --> Dormant["Rest of the family stays dormant"]
+```
+
 A fresh session therefore starts with a lightweight orchestrator rather than every package workflow, and only one package is ever active at a time.
 
 **Activating a package:**
@@ -148,7 +167,7 @@ A fresh session therefore starts with a lightweight orchestrator rather than eve
 
 ## Context Budget Management
 
-Steering files consume AI context window. Loading strategy matters:
+Rule files consume AI context window. Loading strategy matters:
 
 | Strategy | Impact |
 |----------|--------|
@@ -161,9 +180,9 @@ Steering files consume AI context window. Loading strategy matters:
 
 ---
 
-## Steering File Anatomy
+## Rule File Anatomy
 
-Every steering file follows a consistent structure:
+Every rule file follows a consistent structure:
 
 ```markdown
 ---
@@ -197,7 +216,7 @@ fileMatchPattern: "pattern/**"  # only for fileMatch
 
 | Mechanism | When Active | Enforcement | Best For |
 |-----------|-------------|-------------|----------|
-| **Steering files** | During AI session (context) | Advisory — AI follows rules but can be overridden | Coding standards, architecture constraints, project context |
+| **Rule files** | During AI session (context) | Advisory — AI follows rules but can be overridden | Coding standards, architecture constraints, project context |
 | **Hooks** | On IDE events (triggers) | Blocking — fires automatically, can prevent actions | Pre-commit checks, PR validation, file-edit enforcement |
 | **Agents** | At workflow milestones | Active — runs as separate AI invocation | Process governance, architecture review, compliance checks |
 
@@ -209,10 +228,10 @@ Steering sets the CONTEXT. Hooks enforce AUTOMATICALLY. Agents provide ACTIVE GO
 
 | Document | Location |
 |----------|----------|
-| How Package Installation Works | `knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md` |
-| How Multi-Platform Support Works | `knowledge_docs/HOW_MULTI_PLATFORM_SUPPORT_WORKS.md` |
-| How DWG Generation Engine Works | `knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md` |
-| How GCE Derivation Pipeline Works | `knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md` |
-| How to Prepare a Development Workspace | `knowledge_docs/HOW_TO_PREPARE_A_DEVELOPMENT_WORKSPACE.md` |
+| How Package Installation Works | [`knowledge_docs/HOW_PACKAGE_INSTALLATION_WORKS.md`](HOW_PACKAGE_INSTALLATION_WORKS.md) |
+| How Multi-Platform Support Works | [`knowledge_docs/HOW_MULTI_PLATFORM_SUPPORT_WORKS.md`](HOW_MULTI_PLATFORM_SUPPORT_WORKS.md) |
+| How DWG Generation Engine Works | [`knowledge_docs/HOW_DWG_GENERATION_ENGINE_WORKS.md`](HOW_DWG_GENERATION_ENGINE_WORKS.md) |
+| How GCE Derivation Pipeline Works | [`knowledge_docs/HOW_GCE_DERIVATION_PIPELINE_WORKS.md`](HOW_GCE_DERIVATION_PIPELINE_WORKS.md) |
+| How to Prepare a Development Workspace | [`knowledge_docs/HOW_TO_PREPARE_A_DEVELOPMENT_WORKSPACE.md`](HOW_TO_PREPARE_A_DEVELOPMENT_WORKSPACE.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-24 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

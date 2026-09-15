@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Transforms frontend/UI container definitions from C4 L2 into a steering file governing component patterns, state management, accessibility, and UI conventions. **When UXD peer input is also present**, enriches the output with design-system-derived patterns, component architecture from UXP, and the accessibility baseline.
+Transforms frontend/UI container definitions from C4 L2 into a rule file governing component patterns, state management, accessibility, and UI conventions. **When UXD peer input is also present**, enriches the output with design-system-derived patterns, component architecture from UXP, and the accessibility baseline.
 
 **Output:** `rules/frontend-standards.md`
 

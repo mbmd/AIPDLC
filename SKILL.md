@@ -142,7 +142,7 @@ The installer copies each package into `.aiflc/pdlc/` and creates `pdlc-ws/` for
 - **Repository:** https://github.com/mbmd/AIPDLC
 - **Umbrella project:** https://github.com/mbmd/AIFLC
 - **Author:** [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)
-- **License:** Apache 2.0 with Attribution Addendum
+- **License:** Apache 2.0
 
 ---
 

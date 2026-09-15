@@ -41,6 +41,11 @@
 | `counts.total` | 2 | Count of register rows |
 | `counts.approved` | 2 | Count where status = Approved/Routed |
 | `counts.rejected` | 2 | Count where status = Rejected/Parked |
+| `currentIdea.gatePolicy` | 1 | Configuration table → `Gate Policy` row value (`full` default \| `risk-tiered` \| `n/a`) |
+| `currentIdea.handoffMode` | 1 | Configuration table → `Handoff Mode` row value (`manual` default \| `autonomous`). **Producer added 2026-09-12 (§2a R-9)**, grouped with `Gate Policy` in the Configuration table rather than the Workflow State table this row originally (and incorrectly) claimed; the field previously did not exist anywhere in `ilc-state.md` despite this package's own `common/session-continuity.md` describing it. |
+| `currentIdea.challengeWindowOpenSince` | 1 | Configuration table → `Challenge Window Open Since` row value (ISO-date or `null`) |
+| `currentIdea.pendingDigests[]` | 1 | Configuration table → `Pending Digests` row value, parsed into `{ stage, path }` objects; empty array if "none" |
+| `currentIdea.progress[]` | 1 | Completed Stages table → one object per row: `{ stage, name, completed, keyOutput, approvedBy }`. `approvedBy` (`user` \| `policy`) is read from that stage's own artifact front matter (`GATE_PROTOCOL.md` §21.3); `null` for a completed stage whose artifact predates §21.3 adoption, and always `user` when `currentIdea.gatePolicy` is `n/a` (Stage 5 is ILC's only `locked` gate — see `core-workflow.md` WORKFLOW STAGE INDEX — so a digest gate can only ever be Stages 1-4). |
 
 ## AI-LENS Fields (AI_LENS_PROTOCOL §6.2)
 
@@ -66,6 +71,7 @@
 - `ilc-state.md` tracks the *current* idea workflow; `idea-register.md` is the full funnel. DFE reads both — the register for the portfolio-of-ideas view, the state for the active idea.
 - Idea IDs (NNN) are not Project IDs — ILC mints ideas, not projects. Approved ideas route to AI-PILC/AI-POLC where a Project ID is later minted.
 - **Dashboard Ideas funnel (ISS-003):** the dashboard filters the funnel by **lowercase `stage`** (`captured|shaped|evaluated|scoped|approved|routed|parked|rejected`) and reads `idea.brief`, `idea.routeTarget`, and `idea.files[]`. DFE emits `stage` as the lowercase form of the register `Status`, splits `score`/`scoreMax` from `n/35`, and lists per-idea deliverables as `files[]` objects. (Supersedes the earlier counts-only/PascalCase-status projection — the funnel was empty when the renderer received `status` instead of lowercase `stage`.)
+- **Gate-latency producer built (R-7 / 2026-09-11).** `ilc-state.md`'s Configuration table gained `Gate Policy` / `Challenge Window Open Since` / `Pending Digests` rows (they did not exist before, despite being described in this package's own `common/session-continuity.md` prose since). `currentIdea.gatePolicy` is normally `n/a` because ILC runs before intake and there is usually no `pilc-state.md`/`polc-state.md` to mirror — that is a fact about ILC's position in the chain, not a gap. `progress[]` above now feeds AI-DFE's `gateLatency[]`/`digestRatio` aggregation alongside PILC/ADLC/UXD/TGE.
 
 
 ## Automation-LENS Fields (AUTOMATION_LENS_PROTOCOL §6.2)

@@ -4,9 +4,10 @@
 
 The schema that previously lived here (`dashboard-data-schema.json`) is now **owned by AI-DFE**, the family data fabric. There is a single source of truth for the dashboard's data contract:
 
-- **Canonical schema (package source):** `ai-dfe/ai-dfe-rule-details/templates/data-samples/dashboard-data.schema.json`
+- **Canonical schema (package source):** `_fabric/data-samples/pdlc/dashboard-data.schema.json`
 - **Runtime schema (destination workspace):** `pdlc-ws/data/dashboard-data.schema.json`
-- **Demand declaration:** `pdlc-ws/data/demands/dashboard-data.demand.md`
+- **Demand declaration (package source):** `_fabric/data-samples/pdlc/demands/dashboard-data.demand.md`
+- **Demand declaration (destination workspace):** `pdlc-ws/data/demands/dashboard-data.demand.md`
 
 ## How the dashboard gets its data now
 
@@ -17,3 +18,11 @@ The extension reads the AI-DFE data surface and never parses `*-state.md` files 
 3. Read that file; the dashboard payload is the envelope's `data` body.
 
 To populate the data surface, run `DAT__ all` (AI-DFE). See the AI-DFE package for details.
+
+---
+
+## Why the stale copy is still in this folder
+
+`dashboard-data-schema.json` beside this pointer is the **pre-2026-06-22 copy** and is no longer the contract. It is kept only so an older checkout's relative links do not break; nothing reads it. Add fields to the canonical schema above, never here.
+
+> **Corrected 2026-09-08.** This pointer previously named `ai-dfe/ai-dfe-rule-details/templates/data-samples/dashboard-data.schema.json`, a path that does not exist — that folder holds `family-status.schema.json` and its demand only. Anyone following the pointer to add a field would have found nothing there and had no obvious next step. The canonical dashboard schema has always lived under `_fabric/data-samples/pdlc/`.

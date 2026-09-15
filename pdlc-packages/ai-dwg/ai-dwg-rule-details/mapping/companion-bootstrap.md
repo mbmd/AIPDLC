@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Copies the Layer-3 companion engines (AI-GCE governance, AI-TGE test governance) from the Layer-2 design-workspace **provisioning source** into the generated dev workspace's `.governance/engine/` directory. This is the Layer-2 → Layer-3 handoff: the companions are staged inert in Layer 2 (placed by the installer as a provisioning source) and activated in Layer 3 (where they derive their enforcement layer from the workspace steering).
+Copies the Layer-3 companion engines (AI-GCE governance, AI-TGE test governance) from the Layer-2 design-workspace **provisioning source** into the generated dev workspace's `.governance/engine/` directory. This is the Layer-2 → Layer-3 handoff: the companions are staged inert in Layer 2 (placed by the installer as a provisioning source) and activated in Layer 3 (where they derive their enforcement layer from the workspace rules).
 
 **Trigger:** Config Gate Q3 ≠ No (runs after agent-installation, Mode 1 and Mode 3).
 
@@ -13,7 +13,7 @@ Copies the Layer-3 companion engines (AI-GCE governance, AI-TGE test governance)
 3. `.governance/GOVERNANCE_INDEX.md` — first-session bootstrap notice appended
 4. `.governance/workspace-manifest.yaml` — `governance.provisioned` block recorded
 
-**Grounding:** OI-204 (Companion Package Placement design); layout design Part 3E principle P3.
+**Grounding:** (Companion Package Placement design); layout design Part 3E principle P3.
 
 ---
 

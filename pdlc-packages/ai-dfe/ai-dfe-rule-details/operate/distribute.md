@@ -14,7 +14,7 @@ Commit the validated outputs (from 2.1 and 2.2) to DFE's territory as the single
 ## Logic
 
 1. Write each validated file to `{family}-ws/data/`.
-2. **Re-derive `REGISTRY.json`** from what was actually written — for every file: `path`, `schema` (workspace-root-relative, `.kiro/{family}/ai-{pkg}-rule-details/data-schema/…` for per-package or `{family}-ws/data/…` for DFE-owned), `package`, `family`, and `consumer` (for demand outputs). In master mode, populate `cross-family`.
+2. **Re-derive `REGISTRY.json`** from what was actually written — for every file: `path`, `schema` (workspace-root-relative, `.aiflc/{family}/ai-{pkg}-rule-details/data-schema/…` for per-package or `{family}-ws/data/…` for DFE-owned), `package`, `family`, and `consumer` (for demand outputs). In master mode, populate `cross-family`.
 3. Snapshot each written file into `history/{epoch-ms}_{file}.json` (3.3).
 4. Update `DATA_INTERFACES.md` (human-readable manifest) to match the registry.
 5. Update `dfe-state.md`: set `lastGenerated` for each produced package/demand.

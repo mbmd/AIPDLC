@@ -25,6 +25,8 @@ The strategy is derived — not invented. It flows from what the architecture re
 | **Standard** | All strategy sections: pyramid, tools, coverage goals, test data strategy, automation approach, entry/exit criteria, environment needs. 3-5 pages. | Medium |
 | **Comprehensive** | All Standard sections + detailed automation roadmap + environment provisioning plan + test data lifecycle + cross-team testing coordination + quality gate definitions per phase. 5-8 pages. | Full |
 
+> **"Cross-team testing coordination" in the Comprehensive row is depth, not topology.** It means a comprehensive strategy discusses coordination in more detail. It is **not** the set-mode Programme-Level Strategy (Step 8b), which is structural: a five-team programme needs an end-to-end owner at *every* depth, and a single workspace has no seams to coordinate at *any* depth. Neither substitutes for the other.
+
 ---
 
 ## MANDATORY: Stage Sub-Role — Process Designer
@@ -63,6 +65,7 @@ Gather inputs for strategy derivation. **DW sources resolve via `manifest.paths.
 | Testing Conventions | DW `testing-strategy.md` under `manifest.paths.rules` (if exists) | Team's existing testing approach |
 | Module Structure | DW `module-structure.md` under `manifest.paths.rules` (if exists) | Boundaries that define test scopes |
 | Depth Level | State file | How detailed the strategy should be |
+| L2 contract registry *(set mode only)* | `contracts/registry.yaml` under the L2 control plane (`common/manifest-resolution.md`) | The seams the programme must test across, and who consumes what — feeds Step 8b |
 
 ---
 
@@ -247,6 +250,59 @@ Set measurable targets per level:
 
 ---
 
+### Step 8b: Programme-Level Test Strategy — SET MODE ONLY (X11 / D2)
+
+**Execute IF:** a Layer-2 set-manifest resolved (`common/manifest-resolution.md` §Multi-Workspace Set).
+**Skip IF:** no set-manifest — **a single workspace produces exactly the document Steps 1–9 produced before X11.**
+
+**This step is NOT depth-gated.** The Comprehensive row of the Depth Adaptation table above lists "cross-team testing coordination" as extra prose a comprehensive strategy carries; this step is a different thing — a structural obligation that exists because the programme *has* seams, not because the strategy is long. A Minimal-depth strategy for a five-team set still needs to say who owns the end-to-end path, and a Comprehensive strategy for a single workspace still has no seams to coordinate. The two never substitute for each other.
+
+Three questions have no owner in a per-team set unless the programme names one, because each of them sits *between* teams and every team can reasonably assume another one has it.
+
+#### (a) Shared test-data strategy
+
+Isolated per-team workspaces still meet in test data: a consumer's contract test needs a fixture the producer recognises, and an end-to-end run needs one coherent dataset crossing every team.
+
+```markdown
+## Shared Test Data (programme)
+
+| Concern | Decision | Owner |
+|---------|----------|-------|
+| Canonical fixture set | {where it lives — an L2 path or a published package} | {TEAM-* or the platform team} |
+| Fixture versioning | {how a fixture change reaches every consumer — pinned like a contract, or rolling} | {owner} |
+| Sensitive data | {synthetic only / anonymised — one rule for the whole programme, not per team} | {owner} |
+| Per-team local data | Unchanged — each team owns its own unit/integration fixtures | each team |
+```
+
+**The rule that matters:** a fixture consumed across a seam is versioned like the contract it exercises. An unversioned shared fixture is a shared mutable dependency between workspaces that were deliberately isolated — the same coupling `GOV-TT-009` forbids in source, arriving through the test tree instead.
+
+#### (b) Environment strategy for N teams
+
+| Question | What the strategy must state |
+|---|---|
+| Does each team get its own integration environment, or is there one shared? | Name it. "Per team" and "one shared" have opposite failure modes — the first drifts, the second queues. |
+| Where do contract tests run? | Against the producer's deployed version in a named environment — not against a local stub, which tests the stub. |
+| Where does the end-to-end path run? | One environment holding a coherent version of every team's service, and **which versions** it holds (latest-of-each, or the pinned set). |
+| Who provisions and pays for it? | A named team. An environment nobody owns is an environment nobody fixes. |
+
+#### (c) End-to-end ownership, assigned per `TEAM-*`
+
+An end-to-end journey crosses several teams' services and therefore belongs to none of them by default. Assign each one explicitly:
+
+```markdown
+## End-to-End Journey Ownership
+
+| Journey | Crosses (BC-* / TEAM-*) | Owning team | Runs where | On failure, who triages first |
+|---------|-------------------------|-------------|-----------|-------------------------------|
+| {journey name} | {list} | TEAM-{slug} | {environment} | {owning team, then hand off by evidence} |
+```
+
+**Derive the journey list from the backlog's epics tagged with more than one `BC-*`** (`context-registry.md` §5 gives the BC → TEAM mapping) — not from a workshop, and not from the register, which holds tests rather than journeys. **Default owner: the team owning the context where the journey *starts*.** It is a default, not a rule — the programme may reassign any journey — but leaving the cell blank is not an option, because an unowned failing end-to-end test is the test everyone assumes someone else is looking at.
+
+**If a journey's owner cannot be derived** (no epic crosses contexts, or no team data exists), say so and leave the table empty with a stated reason. An empty table with a reason is a finding; an absent table is a silence.
+
+---
+
 ### Step 9: Compile Test Strategy Document
 
 Assemble all sections into the strategy template:
@@ -285,7 +341,11 @@ Assemble all sections into the strategy template:
 ## 8. Environment Requirements
 {From Step 8 — Comprehensive only}
 
-## 9. Review Cadence
+## 9. Programme-Level Strategy
+{From Step 8b — SET MODE ONLY. Omit this section entirely in a single workspace; do not emit an empty heading.}
+{Shared test data · environment strategy for N teams · end-to-end journey ownership per TEAM-*}
+
+## 10. Review Cadence
 - Coverage report: {frequency — weekly / per-sprint / per-release}
 - Debt scorecard review: {frequency}
 - Register reconciliation: {when AP changes}
@@ -360,3 +420,5 @@ Emit from the test strategy. No new content introduced.
 | Automation approach stated | Which tests are automated vs. manual (with rationale) |
 | User approved | Strategy confirmed as acceptable approach |
 | State file updated | Stage 5 = complete |
+| **Programme section present** *(set mode only)* | §9 states shared test data with an owner, an environment strategy naming who provisions, and an end-to-end journey table where **every row has an owning `TEAM-*`** — or an empty table with a stated reason, never an absent one |
+| **Single-workspace regression** | With no set-manifest, the strategy document has no §9 Programme-Level Strategy heading at all and is otherwise unchanged by X11 |

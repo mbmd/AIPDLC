@@ -12,7 +12,7 @@ Package the design system, tokens, component standards, and accessibility baseli
 During this stage, layer the Workspace Architect lens on top of the UX Designer primary:
 
 **Behavioral Shifts:**
-- Think about how design decisions translate into steering files and compliance rules
+- Think about how design decisions translate into rule files and compliance rules
 - Ensure token format is machine-parseable (not just human-readable)
 - Map design system concepts to the workspace structure AI-DWG generates
 - Consider what AI-GCE can enforce automatically vs. what requires human judgment
@@ -35,13 +35,13 @@ During this stage, layer the Workspace Architect lens on top of the UX Designer 
 
 ### Step 1: Package for AI-DWG
 
-AI-DWG generates steering files for the development workspace. AI-UXD's handoff ADDS to what AI-DWG already derives from the Architecture Package:
+AI-DWG generates rule files for the development workspace. AI-UXD's handoff ADDS to what AI-DWG already derives from the Architecture Package:
 
 ```markdown
 ## AI-DWG Handoff: Design System → Steering
 
-### New Steering File: `design-system.md`
-AI-DWG generates this new steering file from the UXP:
+### New Rule File: `design-system.md`
+AI-DWG generates this new rule file from the UXP:
 
 Content source:
 - Design principles → Section 1 (principles that affect code decisions)
@@ -129,7 +129,7 @@ Produce two handoff packages:
 
 ### Detection:
 AI-DWG detects UXP by scanning for `uxd-state.md` marker.
-If found: load design system and generate/enrich the above steering files.
+If found: load design system and generate/enrich the above rule files.
 If not found: generate `frontend-standards.md` from AP only (current behavior unchanged).
 
 ### The UXP is ADDITIVE — never replaces what AI-DWG derives from AP.

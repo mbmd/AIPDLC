@@ -47,6 +47,54 @@ A good output at this stage sounds like:
 
 ## Part A: Integration Architecture
 
+### Step 0: The Integration Landscape — an owned, versioned architecture object (D1)
+
+**Execution:** ALWAYS. The cross-team half (marked ⛓ below) is **profile-gated to `programProfile: multi-team`** and is omitted entirely for a single team — a one-team system has integrations, but it has no seams *between teams*, so those rows would be a decision with no counterparty.
+
+Every step after this one designs an integration **individually**: this external system, that adapter, this event. The Integration Landscape is the thing those decisions are made *inside* — the standing choices that determine what every future integration is allowed to look like. It exists as its own object because, without it, each integration re-decides the same four questions locally, and the tenth one silently contradicts the first.
+
+**It is an object, not a paragraph.** That means three properties, and all three are load-bearing:
+
+| Property | What it means | Why it matters |
+|---|---|---|
+| **Owned** | One named owner (a person or a role — the architecture board where H5's board exists) | An unowned standard is a suggestion. When two teams read it differently, someone has to decide. |
+| **Versioned** | `landscapeVersion: vN`, bumped when any decision below changes | A team integrating today needs to know which version it built against, or a later change reads as their defect. |
+| **Lifecycle'd** | Every decision carries a status: `proposed` → `active` → `superseded` → `retired` | A superseded choice that is still written down as active is worse than no standard, because teams keep conforming to it. |
+
+#### The five standing decisions
+
+```markdown
+## Integration Landscape
+
+**Owner:** {name / role}   **Version:** v{N}   **Last changed:** {ISO}   **Status:** active
+
+| # | Decision | Choice | Status | ADR | Applies to |
+|---|----------|--------|--------|-----|-----------|
+| 1 | Event backbone / iPaaS | {broker, streaming platform, iPaaS product, or "none — point-to-point"} | active | ADR-{nnn} | all async integration |
+| 2 | Canonical vs context-specific models | {canonical / context-specific + ACL / hybrid, with the boundary stated} | active | ADR-{nnn} | every seam |
+| 3 | Consumer-driven contract policy | {are contract tests owned by consumers? mandatory or advisory?} | active | ADR-{nnn} | every published contract |
+| 4 | ⛓ Cross-team versioning policy | {semver + compatibility window + deprecation notice period} | active | ADR-{nnn} | every cross-team contract |
+| 5 | ⛓ Seam ownership rule | {who may publish a contract; who may change one} | active | ADR-{nnn} | every cross-team contract |
+```
+
+**1 — Event backbone or iPaaS.** Choosing *no* backbone is a legitimate and common answer, and it must be written down as a choice rather than left as an absence — otherwise the third team to need async messaging introduces one unilaterally and the first two find out later. **ADR trigger: always** (including for "none", whose consequences are real).
+
+**2 — Canonical vs context-specific models.** A canonical model buys one vocabulary and pays for it with a central bottleneck every context must negotiate through; context-specific models plus Anticorruption Layers buy autonomy and pay for it with translation at every boundary. The landscape must say **which, and where the boundary sits** — hybrids are fine, unstated hybrids are not. This decision is the reason DDD-07's ACL is a default rather than an exception (`decomposition/ddd-strategic.md`). **ADR trigger: always.**
+
+**3 — Consumer-driven contract policy.** States whether a published contract's test is owned by its consumers, and whether that is mandatory. This is the design-time half of what AI-TGE derives at Stage 3 in set mode (one test per contract × consumer, owned by the consumer) — the policy here is what makes those tests an obligation instead of a suggestion. **ADR trigger: when the policy is anything other than "consumer-owned and mandatory"**, since every weaker option transfers risk to the consumer without transferring the test.
+
+**4 — ⛓ Cross-team versioning policy** *(multi-team only)*. Semantic-version scheme, the compatibility window a producer must honour, and the deprecation notice a consumer is owed. This is the policy `GOV-TT-008` mechanically enforces and `contracts/registry.yaml` records per contract as `compatibilityPolicy` — **write the policy here and let the registry carry it per contract; do not restate a different window in either place.** **ADR trigger: always** in a multi-team programme.
+
+**5 — ⛓ Seam ownership rule** *(multi-team only)*. Who may publish a new contract, and who may change an existing one. The default the rest of the family assumes is *the producing team owns it, and a consumer needing a change asks* — the asking path is X12's change request (`ai-dwg/…/mapping/team-charter-generation.md`). If this programme decides otherwise, it must say so here, because several downstream mechanisms read that default. **ADR trigger: always** in a multi-team programme.
+
+#### Lifecycle
+
+A decision changes by **superseding**, never by editing in place: mark the old row `superseded`, add the new row `active`, bump `landscapeVersion`, and write the ADR. The superseded row stays visible with the version that retired it, because integrations built against it still exist and their authors need to see that the ground moved rather than discover it through a failure. A decision that no longer applies at all is `retired`, with the same treatment.
+
+**When a decision is genuinely not made yet,** record it as `proposed` with the open question named. `proposed` is an honest state; a blank cell is not, because a blank reads as *no constraint* to the next team that looks.
+
+---
+
 ### Step 1: Load External Systems
 
 From Stage 4 (System Context), load the full list of external systems and their relationships with our system.
@@ -595,6 +643,7 @@ Compile into one or two documents:
 Choose based on document length. If combined exceeds 40 pages → split.
 
 Contents:
+0. **Integration Landscape** (owner · version · the five standing decisions with status + ADR) — first, because everything below is made inside it
 1. Integration patterns catalog
 2. Per-system integration design
 3. Adapter/connector architecture
@@ -613,6 +662,8 @@ Contents:
 
 ```markdown
 ## Review: Integration & Infrastructure — {system_name}
+
+**Integration Landscape:** v{N}, owner {name/role} — backbone: {choice} · model strategy: {choice} · contract policy: {choice}{ · cross-team versioning: {choice} · seam ownership: {choice} — multi-team only} · {n} proposed / {n} superseded
 
 **Integration:**
 - External integrations: {n} systems
@@ -677,7 +728,11 @@ Save to:
 
 | Check | Pass Criteria |
 |-------|---------------|
+| **Integration Landscape present** | Decisions 1–3 recorded with an owner, a `landscapeVersion`, and a status per row; every `active` row that its ADR trigger requires has an ADR reference. A `proposed` row names its open question; **no row is blank** |
+| **⛓ Cross-team decisions** *(multi-team only)* | Decisions 4–5 recorded; the versioning window here matches `compatibilityPolicy` in `contracts/registry.yaml` rather than stating a second, different one |
+| **Landscape lifecycle honoured** | No decision was edited in place — a change appears as a `superseded` row plus a new `active` row and a bumped `landscapeVersion` |
 | All externals covered | Every system from C4 L1 has an integration pattern defined |
+| **Integrations conform to the landscape** | Every per-system pattern in Steps 2–5 is consistent with Decisions 1–3; a deliberate exception is recorded as one, not left as a silent divergence |
 | Cross-service consistency covered | Every consistency-sensitive multi-service operation has a saga strategy — a Saga Design Card (extension active) or a Cross-Service Consistency ADR; every named service exists in the Stage 5 container set (Rule 12) |
 | Failure handling | Every integration has retry/circuit breaker/fallback defined |
 | Tenant-aware | Per-tenant credentials and configuration supported (if multi-tenant) |

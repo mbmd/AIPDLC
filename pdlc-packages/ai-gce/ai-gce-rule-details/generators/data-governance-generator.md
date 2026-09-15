@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Derives data governance rules (DATA-*) from `database-rules.md`. 100% steering-derived for project-specific rules; built-in baseline provides migration safety floor.
+Derives data governance rules (DATA-*) from `database-rules.md`. 100% rules-derived for project-specific rules; built-in baseline provides migration safety floor.
 
 ---
 
@@ -69,4 +69,4 @@ A good output from this activity sounds like:
 - **Checks:** DATA-BASELINE-01/02, DATA-02/03
 - **Build-method note:** Retained under the non-`aidlc` methods; under `aidlc` these same four rules become the `pdlc-migration-safety` gate-fired sensor (see Build-Method Routing above).
 
-## Tier: 1 (baseline) / 2 (full steering-derived set)
+## Tier: 1 (baseline) / 2 (full rules-derived set)

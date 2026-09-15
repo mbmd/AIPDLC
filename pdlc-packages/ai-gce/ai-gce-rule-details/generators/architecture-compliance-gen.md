@@ -19,7 +19,7 @@ During THIS activity, ALSO adopt the mindset of a **Systems Engineer**. This doe
 - Map every rule to observable file-level evidence (imports, folder placement, class structure)
 
 ### Anti-Patterns for This Activity
-- Do NOT generate architecture rules from missing steering files — architecture is 100% project-specific
+- Do NOT generate architecture rules from missing rule files — architecture is 100% project-specific
 - Do NOT conflate style preferences with structural principles (naming is NC-*, not ARCH-*)
 - Do NOT create rules that require runtime behavior observation — hooks check static artifacts
 
@@ -30,7 +30,7 @@ A good output from this activity sounds like:
 
 ---
 
-## Source Steering Files
+## Source Rule Files
 
 | File | What to Extract |
 |------|----------------|
@@ -114,6 +114,6 @@ Architecture compliance rules are enforced by:
 
 ## Built-in Baseline Integration
 
-Architecture rules are 100% steering-derived — NO built-in baseline for this category. If `architecture-principles.md` is empty or missing, NO ARCH-* rules are generated (architecture is entirely project-specific).
+Architecture rules are 100% rules-derived — NO built-in baseline for this category. If `architecture-principles.md` is empty or missing, NO ARCH-* rules are generated (architecture is entirely project-specific).
 
 Exception: The built-in baseline rule "spec before code" is classified under GOV-SESSION, not ARCH.

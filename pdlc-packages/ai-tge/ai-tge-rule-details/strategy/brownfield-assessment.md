@@ -61,6 +61,14 @@ A good output at this stage sounds like:
 
 ## Step-by-Step Execution
 
+### Step 0: Read Candidate Contexts (R9 — if present)
+
+**Execute IF:** `context-candidates.yaml` exists (from AI-DWG's brownfield scan or AI-ADLC's confirmed `context-registry.md` with `Origin: discovered` rows — check the registry first, since a confirmed context supersedes a still-candidate one). **Skip IF:** neither exists — proceed straight to Step 1, gap map stays category-only (today's behavior, unchanged).
+
+Read the candidate (or confirmed) context list and their folder sets. This does not change what Steps 1–4 do — it adds one more grouping dimension the Step 5 gap map can slice by, so the team can see "which bounded context is under-tested" alongside "which rule category is under-tested." Record which source was used (`context-registry.md` confirmed contexts, or `context-candidates.yaml` unconfirmed candidates — the gap map must say which, since a candidate context could still be split/merged/discarded before it's real).
+
+---
+
 ### Step 1: Identify Test Directories
 
 **Resolve the existing-tests location via `manifest.paths.tests`** (`common/manifest-resolution.md`) first. Only when no manifest declares a tests root does the pattern set below apply as the **legacy fallback** — and a scan-derived inventory is then a disclosed `⚠️ Degraded` read ("existing-test inventory is a filesystem guess, not a declared location"), per `common/observation-fidelity.md`. From Stage 1 detection, locate all test-containing paths (manifest role first, patterns as fallback):
@@ -185,13 +193,23 @@ Tests found in codebase with no matching register commitment:
 | Performance | {n} | {n} | {n} | {n}% |
 | Workflow | {n} | {n} | {n} | {n}% |
 
+### Coverage by Candidate Context (only when Step 0 found a context source)
+
+_{Source: confirmed `context-registry.md` \| unconfirmed `context-candidates.yaml` — state which}_
+
+| Context | Total Required | Covered | Uncovered | Coverage % |
+|---------|:-------------:|:-------:|:---------:|:----------:|
+| {BC-slug or candidate name} | {n} | {n} | {n} | {n}% |
+
+This is the same coverage data as the category table above, sliced by bounded context instead of by rule category — it feeds AI-TGE's seam tests, which need per-context test placement, not per-category. Omit this section entirely when Step 0 was skipped.
+
 ### Top Gaps (Highest-Risk Uncovered Areas)
 
 | # | Area | Missing Tests | Impact |
 |---|------|:-------------:|--------|
 | 1 | {component/category} | {n} tests | {why this gap matters} |
-| 2 |... |... |... |
-| 3 |... |... |... |
+| 2 | ... | ... | ... |
+| 3 | ... | ... | ... |
 
 ### Orphan Analysis
 
@@ -265,5 +283,6 @@ I've scanned your existing test suite against the derived test register.
 | Coverage calculated correctly | Exists / (Total - Deprecated - Overridden) = Coverage % |
 | No false positives | Low-confidence matches flagged for verification |
 | Gap map produced | Summary + category breakdown + top gaps documented |
+| Per-context breakdown present when applicable | If Step 0 found a context source, the gap map also breaks coverage down by bounded context, labeled confirmed/candidate |
 | User approved | Assessment accuracy confirmed |
 | State file updated | Stage 4 = complete; coverage stats in state |

@@ -21,7 +21,7 @@ During THIS activity, ALSO adopt the mindset of a **Workspace Architect**. This 
 
 ### Behavioral Shifts
 - Write DoD items as binary checkboxes — each must be verifiable as yes/no, never subjective quality judgment
-- Trace every DoD section back to a specific steering file — "follows coding-standards.md" not "writes good code"
+- Trace every DoD section back to a specific rule file — "follows coding-standards.md" not "writes good code"
 - Ensure security items are non-negotiable regardless of task type — no PR skips security verification
 - Think about conditional sections (Database, API) — not every task touches every layer; make applicability clear
 - Consider DoD as the quality gate contract between AI-DLC and human reviewers — it defines "done" for both
@@ -165,7 +165,7 @@ A task (user story, bug fix, feature) is DONE when ALL of the following are met.
 
 ## Key Rules
 
-1. **Every section traces to a steering file** — DoD items reference specific rules
+1. **Every section traces to a rule file** — DoD items reference specific rules
 2. **All checkboxes are binary** — can verify yes/no, not subjective quality
 3. **Security is non-negotiable** — security section is present regardless of depth
 4. **Conditional sections** — Database and API sections only apply when those areas are touched
@@ -237,7 +237,7 @@ A user story is READY to enter a sprint when ALL of the following are met. Unrea
 ## Technical Readiness
 
 - [ ] Architecture approach clear (no open design questions)
-- [ ] Relevant steering files identified (which rules apply to this story)
+- [ ] Relevant rule files identified (which rules apply to this story)
 - [ ] No ambiguity that would require mid-sprint PO consultation
 
 ---

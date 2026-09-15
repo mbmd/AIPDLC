@@ -28,6 +28,17 @@ An artifact that scores, ranks, or cross-references things is only useful if a r
 | **Key-reference traceability** *(critical)* | Every reference to a key (`OBJ-01`, `CAP-05`, `REQ-D-03`, `GAP-04`, …) is a markdown link to the document where that key is formally defined — so a reader can always jump to the source. |
 | **Column legend for register-style tables** | Every register-style table (an ID column plus several others) is followed by a **Column Legend** blockquote explaining every column, including what each value means — so a dense table is readable without guesswork. |
 
+```mermaid
+flowchart TD
+    Gate["Artifact-quality gate<br/>(blocking at production time)"] --> R1["Self-explanatory quantitative artifacts:<br/>'What This Analysis Means' section up front"]
+    Gate --> R2["Completeness & downstream resolution:<br/>states what's deferred and where it's filled"]
+    Gate --> R3["Back-propagate 'gap filled' status"]
+    Gate --> R4["Mandatory glossary"]
+    Gate --> R5["Rank-score consistency"]
+    Gate --> R6["Key-reference traceability (critical)"]
+    Gate --> R7["Column legend for register-style tables"]
+```
+
 ---
 
 ## How They're Applied
@@ -35,6 +46,26 @@ An artifact that scores, ranks, or cross-references things is only useful if a r
 These rules live in each package's content-validation rule set and run as **blocking** checks when an artifact is produced or revised — an artifact does not pass its gate while a rule is violated. They pair with a shared artifact-sections standard that gives every package a runtime checklist of the sections an artifact of its type must contain, so the requirements are consistent across the family rather than reinvented per package.
 
 Because they operate at artifact-production time, they apply to **new and revised** artifacts going forward; running a package that regenerates an artifact brings it up to standard. The family upgrade path (`UPG__`) can retrofit these output-feature improvements into an existing workspace non-destructively.
+
+```mermaid
+flowchart TD
+    Produce["Package produces or revises an artifact"] --> Check{"Passes all<br/>artifact-quality rules?"}
+    Check -->|"yes"| Pass["Artifact passes its gate"]
+    Check -->|"no"| Block["Blocked — does not ship unclear"]
+```
+
+**How the "gap filled" back-propagation runs:**
+
+```mermaid
+sequenceDiagram
+    participant Early as Earlier artifact
+    participant Later as Later-stage artifact
+
+    Early->>Early: Records "where this gets filled: {pointer}"
+    Note over Later: Later stage actually fills the gap
+    Later->>Early: Updates the earlier reference
+    Note over Early: Now reads "Completed — see {later artifact}"
+```
 
 ---
 
@@ -50,10 +81,10 @@ Because they operate at artifact-production time, they apply to **new and revise
 
 | Document | Location |
 |----------|----------|
-| How to Manage Product Backlog | `knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md` |
-| How Draft-First Gates Work | `knowledge_docs/HOW_DRAFT_FIRST_GATES_WORK.md` |
-| How Gates and Approvals Work | `knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md` |
-| How to Use the Dashboard | `knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md` |
-| How Provenance Tracking Works | `knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md` |
+| How to Manage Product Backlog | [`knowledge_docs/HOW_TO_MANAGE_PRODUCT_BACKLOG.md`](HOW_TO_MANAGE_PRODUCT_BACKLOG.md) |
+| How Draft-First Gates Work | [`knowledge_docs/HOW_DRAFT_FIRST_GATES_WORK.md`](HOW_DRAFT_FIRST_GATES_WORK.md) |
+| How Gates and Approvals Work | [`knowledge_docs/HOW_GATES_AND_APPROVALS_WORK.md`](HOW_GATES_AND_APPROVALS_WORK.md) |
+| How to Use the Dashboard | [`knowledge_docs/HOW_TO_USE_THE_DASHBOARD.md`](HOW_TO_USE_THE_DASHBOARD.md) |
+| How Provenance Tracking Works | [`knowledge_docs/HOW_PROVENANCE_TRACKING_WORKS.md`](HOW_PROVENANCE_TRACKING_WORKS.md) |
 
 *Knowledge Document | Created: 2026-09-05 | Updated: 2026-09-05 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

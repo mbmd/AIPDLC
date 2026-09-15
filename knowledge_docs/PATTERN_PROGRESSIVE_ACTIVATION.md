@@ -21,6 +21,13 @@ FULL CAPABILITY (everything the package can do)
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+```mermaid
+flowchart TD
+    Full["Full capability<br/>everything the package can do"] --> L1["Level 1: minimal/foundational<br/>active immediately"]
+    L1 --> L2["Level 2: standard<br/>activated on readiness signal"]
+    L2 --> L3["Level 3: comprehensive/advanced<br/>activated on maturity signal"]
+```
+
 **One sentence:** Ship all capability but activate progressively — start with what's essential, graduate when ready, never force the full weight upfront.
 
 ---
@@ -103,6 +110,11 @@ Every activation includes a transition period:
 Readiness confirmed → Team approves → Grace period (advisory-only) → Full enforcement
 ```
 
+```mermaid
+flowchart LR
+    Confirm["Readiness confirmed"] --> Approve["Team approves"] --> Grace["Grace period<br/>advisory-only, 3-7 days"] --> Full["Full enforcement"]
+```
+
 During grace period:
 - New rules fire but DON'T block
 - Team sees what would be enforced
@@ -151,11 +163,11 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How Tiered Governance Works | `knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md` |
-| How Depth Levels Work | `knowledge_docs/HOW_DEPTH_LEVELS_WORK.md` |
-| How ADLC Extensions Work | `knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md` |
-| How to Scale Governance as Project Matures | `knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md` |
-| Why Progressive Governance Matters | `knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md` |
-| Why Depth Calibration Matters | `knowledge_docs/WHY_DEPTH_CALIBRATION_MATTERS.md` |
+| How Tiered Governance Works | [`knowledge_docs/HOW_TIERED_GOVERNANCE_WORKS.md`](HOW_TIERED_GOVERNANCE_WORKS.md) |
+| How Depth Levels Work | [`knowledge_docs/HOW_DEPTH_LEVELS_WORK.md`](HOW_DEPTH_LEVELS_WORK.md) |
+| How ADLC Extensions Work | [`knowledge_docs/HOW_ADLC_EXTENSIONS_WORK.md`](HOW_ADLC_EXTENSIONS_WORK.md) |
+| How to Scale Governance as Project Matures | [`knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md`](HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) |
+| Why Progressive Governance Matters | [`knowledge_docs/WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md`](WHY_PROGRESSIVE_GOVERNANCE_MATTERS.md) |
+| Why Depth Calibration Matters | [`knowledge_docs/WHY_DEPTH_CALIBRATION_MATTERS.md`](WHY_DEPTH_CALIBRATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

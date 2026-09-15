@@ -51,7 +51,7 @@ AI-TGE **reads from AI-ADLC + AI-DWG** and observes AI-DLC. The spine will typic
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `TGE-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 

@@ -25,6 +25,8 @@ Content is plain prose under level-two headings. Emit only the headings for whic
 | `## Walking Skeleton` | `team.md` | AI-ADLC delivery strategy (vertical-slice vs horizontal-layer + reference module) |
 | `## Security` | `project.md` | AI-ADLC security & identity architecture (rules portion) |
 | `## Architecture` | `project.md` | AI-ADLC architecture principles + module structure |
+
+> **`## Architecture` additionally carries the design-authority policy (contract §2b, B1).** One seeded paragraph stating how a **locked** decision (affirm it, design within it) and a **delegated** one (refine within the stated boundary, record what you chose) are each to be treated. It is written as an **added constraint, never an override** — v2's rule chain is additive with no suppression, so a rule phrased to override an inherited one is simply applied alongside its opposite. The per-element marks themselves do **not** go here; they ride with the architecture knowledge (`knowledge-routing.md`), because repeating the policy against every element would make the knowledge files disagree with each other the first time it was reworded.
 | `## Accessibility` | `project.md` | AI-UXD accessibility baseline |
 | `## Domain Language` | `project.md` | AI-ADLC ubiquitous language / domain context |
 
@@ -32,7 +34,7 @@ Content is plain prose under level-two headings. Emit only the headings for whic
 
 ## The rules-vs-knowledge split
 
-Each source steering file carries **both** reference prose and enforceable rules. The **rules/knowledge split is performed once** by `rules-knowledge-splitter.md` (the shared front step of emitter steps 1–2); this mapping consumes its **rules portion** (MUST / MUST NOT / NEVER statements + their tightest supporting sentence) and routes each to the frozen heading. The reference prose goes to `knowledge/` (see `knowledge-routing.md`, the other consumer of the same splitter pass).
+Each source rule file carries **both** reference prose and enforceable rules. The **rules/knowledge split is performed once** by `rules-knowledge-splitter.md` (the shared front step of emitter steps 1–2); this mapping consumes its **rules portion** (MUST / MUST NOT / NEVER statements + their tightest supporting sentence) and routes each to the frozen heading. The reference prose goes to `knowledge/` (see `knowledge-routing.md`, the other consumer of the same splitter pass).
 
 **Example** — `security-rules.md`:
 - → `knowledge/aidlc-devsecops-agent/` (reference): "The system uses OAuth 2.0 with PKCE for SPAs; tokens rotate every 15 minutes."

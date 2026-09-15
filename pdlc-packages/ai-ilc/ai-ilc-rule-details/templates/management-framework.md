@@ -38,7 +38,7 @@ AI-ILC does NOT produce Change Log, Issue Log, Action Items, or Assumptions — 
    → Multi-project default location: {project_root}/management_framework/,
      where {project_root} = pdlc-ws/projects/PRJ-{ABBREV}-{slug}/.
    → Detection path: user-provided path → {project_root}/management_framework/ →
-     pdlc-ws/projects/*/management_framework/ →./management_framework/ → ask user.
+     pdlc-ws/projects/*/management_framework/ → ./management_framework/ → ask user.
 
 2. IF marker found (spine exists):
    → APPEND ILC-phase entries to Decision_Log and Lessons_Learned.
@@ -55,7 +55,7 @@ AI-ILC does NOT produce Change Log, Issue Log, Action Items, or Assumptions — 
 
 ---
 
-## ID Assignment Protocol (Numbering — OI-031)
+## ID Assignment Protocol (Numbering)
 
 Every entry ID uses the format `ILC-{ABBREV}-{TYPE}-{N}` where `{N}` is a sequential integer. To assign `{N}`:
 

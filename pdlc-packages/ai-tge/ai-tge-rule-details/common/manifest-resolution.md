@@ -3,7 +3,7 @@
 
 ## Why this file exists
 
-AI-TGE's Chain Contract declares discovery is **manifest-driven** and states **"NEVER hardcode paths."** Historically only Stage 1 honoured it — the other eleven stages read inputs from literal locations (`aidlc-docs/…`, bare steering filenames, `tests/`, `aidlc-docs/inception/user-stories/`). That is the defect this file closes.
+AI-TGE's Chain Contract declares discovery is **manifest-driven** and states **"NEVER hardcode paths."** Historically only Stage 1 honoured it — the other eleven stages read inputs from literal locations (`aidlc-docs/…`, bare rule filenames, `tests/`, `aidlc-docs/inception/user-stories/`). That is the defect this file closes.
 
 **Every stage resolves an external input through this one contract**, rather than each stage restating the manifest shape (which would create eleven drift points — the exact anti-pattern the hook-inventory and lens-output reconciliations fought). A stage names the **semantic role** it needs; this file says which manifest key carries it, what the legacy fallback is, and — non-negotiably — that an unresolved role is a **disclosed degradation**, never a silent fall-through to a hardcoded literal.
 
@@ -37,6 +37,7 @@ Every external input AI-TGE reads, the manifest key that carries it, the legacy-
 | **AI-DLC build state** | `manifest.files.buildState` (AI-DLC state role) | `aidlc-docs/aidlc-state.md` | Stages 7, 12 | ⚠️ Degraded — unit completion inferred from file timestamps, not read (Stage 7 rule); Change Frequency carried forward, not recalculated (Stage 12 rule) |
 | **Unit-progress vocabulary** | carried in the build-state file (`manifest.files.buildState`) | the stage names inside `aidlc-state.md` | Stage 7 | ⚠️ Degraded — per-unit stage position unavailable; stage-conditional register updates cannot fire |
 | **Existing tests** (brownfield) | `manifest.paths.tests` | the test-directory/pattern set (`tests/`, `test/`, `__tests__/`, `spec/`, `*.test.*`, `*_test.*`, `cypress/`, `e2e/`, …) | Stage 4 | ⚠️ Degraded — existing-test inventory is a filesystem guess, not a declared location |
+| **L2 contract registry** *(set mode only)* | `contracts/registry.yaml` under the Layer-2 control plane root, reached from the set-manifest — never from a member's own `contracts/` copy, which is a read-only pinned subset | (none — a set-level input; **absent set-manifest means single workspace**, which is not a degradation) | Stages 3, 5 | ⚠️ Degraded — cross-team contract coverage is **zero, not complete**; per-member derivation unaffected |
 | **Platform targets** | `manifest.platformTargets` | (none — required for P2 rendering) | Agent install | render TGE's own agents per platform |
 | **Governance roots** (where TGE writes) | `manifest.governance.*` | `.governance/test/`, `.governance/agents/`, `.governance/engine/ai-tge/` | all output | OUTPUT — P3 fixed; not an input read |
 
@@ -48,9 +49,29 @@ When AI-DWG generated a **per-team set** (`workspaceTopology ∈ {per-team, hybr
 
 - **Subfolder layout →** ONE AI-TGE instance iterates the members listed in the set-manifest, resolving each member's inputs through that member's per-member manifest (Step 0, unchanged, per member).
 - **Polyrepo layout →** ONE AI-TGE per member repo (each self-tests) + a set-level contract/integration view read from the L2 registry.
-- **Same interface both ways:** every member exposes the identical per-member manifest; TGE reads `physicalLayout` from the set-manifest ONLY to resolve each member's governance home (folder path vs repo URL). It never branches on mode beyond path resolution.
+- **Same interface both ways:** every member exposes the identical per-member manifest; TGE resolves each member's governance home through `mirrorPath` (R1) — the one field that is a local path in both subfolder and polyrepo mode, never the raw `workspace` path/URL directly. It never branches on mode beyond that resolution.
 - **Contract + integration testing across the set** reads the L2 `contracts/registry.yaml` (producer/consumer + pinned versions) to derive cross-team contract tests (consumer-driven, MS-10). Per-member unit/integration testing is unchanged.
 - **Single workspace:** no set-manifest → today's behavior exactly (one member).
+
+### Resolving the registry (X11)
+
+Stages 3 and 5 need the registry itself, not a member's copy of it, because only the L2 registry states **who consumes what at which version** — a member's `contracts/` folder holds a read-only pinned subset and cannot answer "which other teams depend on this". The resolution is therefore three steps and has one fixed failure mode:
+
+```
+1. No set-manifest at all              → single workspace. Skip every set-mode section. NOT a degradation.
+2. Set-manifest present                → the L2 control-plane root is the directory holding it
+                                         ({slug}-management/); the registry is contracts/registry.yaml
+                                         beneath it. Members are read through their mirrorPath (R1),
+                                         never their raw workspace path/URL.
+3. Set-manifest present, registry
+   absent or unreadable                → ⚠️ Degraded. Disclose in all three places INV-L2-021 requires.
+                                         Cross-team contract coverage is reported as ZERO, never as
+                                         complete, and never as "no contracts exist".
+```
+
+**Why step 3 is stated this loudly.** A set whose registry cannot be read looks exactly like a set with no contracts: both produce no cross-team test rows. One means *these teams publish nothing to each other*; the other means *we could not tell*. Reporting them the same way would let a programme's entire seam surface go untested behind a clean-looking register — the same failure `observation-fidelity.md` exists to prevent, arriving one layer up.
+
+**A stale mirror is a disclosed staleness, not an unresolved read.** When the control plane records "mirror stale for {team}" (`workspace-set-control-plane.md` §Member Mirror), the registry still resolves; what is stale is that member's source. Derivation proceeds and the staleness is carried into the report — a *dated* measurement, not a missing one.
 
 ---
 

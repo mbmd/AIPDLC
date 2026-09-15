@@ -29,8 +29,8 @@ Kiro auto-loads steering only from `.kiro/steering/`. Under the AIFLC model the 
 **Steps:**
 1. Copy `ai-dfe-rules/` → `.aiflc/pdlc/ai-dfe-rules/` and `ai-dfe-rule-details/` → `.aiflc/pdlc/ai-dfe-rule-details/`.
 2. Copy the session orchestrator into Kiro's auto-load slot → `.kiro/steering/session-orchestrator-pdlc.md` (the only always-loaded file).
-3. **Install the agents:** copy `ai-dfe-rule-details/templates/agents/data-fabric-health-check.md` and `ai-dfe-rule-details/templates/agents/data-fabric-agent.md` → `.kiro/agents/`.
-4. **Register the shortcuts:** append `ai-dfe-rule-details/templates/agents/shortcut-rules-block.md` (between its `<!-- BEGIN/END AI-DFE AGENT SHORTCUTS -->` markers) into `.kiro/steering/workspace-rules.md` — registers both `DHC__` and `DFA__`.
+3. **Install the agents:** copy `ai-dfe-rule-details/templates/agents/data-fabric-health-check.md` and `ai-dfe-rule-details/templates/agents/data-fabric-agent.md` → `.governance/agents/`.
+4. **Register the shortcuts:** append `ai-dfe-rule-details/templates/agents/shortcut-rules-block.md` (between its `<!-- BEGIN/END AI-DFE AGENT SHORTCUTS -->` markers) into `rules/workspace-rules.md` — registers both `DHC__` and `DFA__`.
 5. **Bootstrap territory:** ensure `pdlc-ws/data/` exists with an empty `REGISTRY.json`, an empty `CONSUMER_REGISTRY.md` (copy from `ai-dfe-rule-details/templates/CONSUMER_REGISTRY.md`, no rows), a template `dfe-state.md`, and empty `demands/` and `history/` folders. (The family installer already does this; create them manually only if running standalone.)
 6. Run `DHC__` to confirm readiness, then `DAT__ all` to populate the data surface.
 

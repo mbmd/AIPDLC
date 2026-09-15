@@ -82,7 +82,7 @@ PHASE 5: ASSEMBLY                      PHASE 6: OPERATIONS (repeating)
 ┌────────────────────────┐            ┌─────────────────────────────────────┐
 │ Stage 13: PBP Assembly │───gate───► │ Stage 14: Backlog Ops               │
 │     & Handoff          │            │ Stage 15: Acceptance & Feedback     │
-└────────────────────────┘            │ Stage 16: Value & Metrics (ext)     │
+└────────────────────────┘            │ Stage 16: Value & Metrics (core-min)│
                                       └─────────────────────────────────────┘
 ```
 
@@ -107,7 +107,7 @@ PHASE 5: ASSEMBLY                      PHASE 6: OPERATIONS (repeating)
 | 13 | PBP Assembly | Bundle all outputs, finalize polc-state.md | PBP_README.md, status=ready |
 | 14 | Backlog Operations | Refinement, splitting, tech-debt trade-offs, pruning | Updated backlog |
 | 15 | Acceptance & Feedback | Accept/reject DLC output, process feedback, reprioritize | Acceptance decisions |
-| 16 | Value & Metrics | Track KPIs, benefits realization, experiments | Metrics report (extension) |
+| 16 | Value & Metrics | Core (always): outcome hypothesis + measured result per epic. Conditional: KPIs, benefits realization, experiments | `po.outcomes[]` always; metrics report when analytics active |
 
 ---
 
@@ -154,9 +154,9 @@ The Product Owner persona is the primary lead for the entire workflow (+ 33 — 
 | Stage / Activity | Sub-Role | Why |
 |---|---|---|
 | Stage 1 (Workspace Detection) | — | Primary persona sufficient |
-| Stage 2 (Vision & Goals) | `#persona-subrole-product-strategist` | Strategic framing, OKR authoring |
+| Stage 2 (Vision & Goals) | `#persona-subrole-strategic-analyst` | Strategic framing, OKR authoring |
 | Stage 3 (PO Charter) | `#persona-subrole-change-manager` | Organizational authority, RACI design |
-| Stage 4 (Discovery & Roadmap) | `#persona-subrole-product-strategist` | Roadmap planning, value proposition |
+| Stage 4 (Discovery & Roadmap) | `#persona-subrole-strategic-analyst` | Roadmap planning, value proposition |
 | Stage 5 (Epic Decomposition) | `#persona-subrole-business-analyst` | Requirement structuring, goal→epic mapping |
 | Stage 6 (Prioritization) | `#persona-subrole-financial-analyst` | Value quantification, WSJF scoring |
 | Stage 7 (Release Slicing) | `#persona-subrole-resource-planner` | Capacity-aware grouping, increment sizing |

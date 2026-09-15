@@ -2,6 +2,7 @@
 # Extension: Cross-Project Dependency Mapping (Opt-In)
 
 **ID:** E3
+**Activation:** **Profile-gated** on `programProfile: multi-team` — loads automatically, **no prompt**. The trigger and prompt below apply to `single-team` portfolios only, unchanged (X8).
 **Trigger:** Portfolio has >5 projects OR shared resources detected OR user mentions "dependencies", "blocked by", "dependency graph"
 **Stages:** 4 (Prioritization), 7 (Roll-Up Ingestion)
 
@@ -31,3 +32,11 @@ Useful for: portfolios with shared teams, platform dependencies, or sequential i
 
 Activate Dependency Mapping? [Yes / No]
 ```
+
+---
+
+## Profile-gated path (`multi-team`) — no prompt
+
+When `programProfile: multi-team` is recorded, skip detection entirely, load `dependency-mapping.md` directly, and record it in `ppm-state.md` → Active Extensions annotated `profile:multi-team` so a later reader can tell an automatic activation from a chosen one.
+
+**Why no prompt:** a multi-team programme is by definition one whose work crosses team boundaries and competes for the same people. Asking whether it would like to model that is asking whether it would like the portfolio view to be complete. The size triggers above stay right for `single-team`, where largeness — not topology — is the signal.

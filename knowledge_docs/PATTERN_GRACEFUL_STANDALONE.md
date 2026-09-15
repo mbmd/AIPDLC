@@ -16,6 +16,15 @@ PACKAGE INPUT
             └── Accept raw input, ask structured questions to fill gaps
 ```
 
+```mermaid
+flowchart TD
+    Input["Package input"] --> Check{"Predecessor's<br/>marker file detected?"}
+    Check -->|"yes: Path A"| RichPath["Read state file + guaranteed files,<br/>inherit depth, ask minimal questions"]
+    Check -->|"no: Path B"| Standalone["Accept raw input,<br/>ask structured questions to fill gaps"]
+    RichPath --> Output["Package produces output"]
+    Standalone --> Output
+```
+
 **One sentence:** Every package works alone — the chain is an enrichment layer, not a dependency chain.
 
 ---
@@ -27,7 +36,7 @@ PACKAGE INPUT
 | **AI-PILC (Project Initiation Life Cycle)** | Reads AI-ILC (Idea Life Cycle) Idea Brief (evaluation already done) | Accepts raw requirements in any format |
 | **AI-ADLC (Architecture Design Life Cycle)** | Reads PIP from AI-PILC (requirements, constraints, risk captured) | Accepts requirements + charter directly |
 | **AI-DWG (Workspace Generator)** | Reads AP from AI-ADLC (full architecture) | Accepts any structured architecture docs |
-| **AI-GCE (Governance & Compliance Engine)** | Reads workspace from AI-DWG (full steering) | Reads any workspace with `.kiro/steering/` |
+| **AI-GCE (Governance & Compliance Engine)** | Reads workspace from AI-DWG (full steering) | Reads any workspace with `rules/` |
 | **AI-TGE (Test Governance Engine)** | Reads AP + DW (full context) | Works with whatever exists (even just test files) |
 | **AI-POLC (Product Ownership Life Cycle)** | Reads PIP and/or AP (requirements + architecture) | Accepts raw product vision or feature list |
 
@@ -148,8 +157,8 @@ Don't apply when:
 
 | Document | Location |
 |----------|----------|
-| How Chain Handoff Works | `knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md` |
-| Pattern: Marker File Detection | `knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md` |
-| How to Run the Full Chain | `knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md` |
+| How Chain Handoff Works | [`knowledge_docs/HOW_CHAIN_HANDOFF_WORKS.md`](HOW_CHAIN_HANDOFF_WORKS.md) |
+| Pattern: Marker File Detection | [`knowledge_docs/PATTERN_MARKER_FILE_DETECTION.md`](PATTERN_MARKER_FILE_DETECTION.md) |
+| How to Run the Full Chain | [`knowledge_docs/HOW_TO_RUN_THE_FULL_CHAIN.md`](HOW_TO_RUN_THE_FULL_CHAIN.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

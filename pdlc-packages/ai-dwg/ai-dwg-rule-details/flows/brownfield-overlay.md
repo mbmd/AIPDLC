@@ -23,8 +23,8 @@ Mode 3 is for existing codebases that were built WITHOUT AI-DWG governance. The 
 1. **User invokes:** "Add governance to this workspace" / "Overlay steering" / "Retrofit AI-DWG"
 2. **AI detects** existing workspace state (code, configs, conventions)
 3. **AI asks** 3-5 configuration questions (see below)
-4. **AI generates** steering files + non-conflicting operational docs
-5. **AI merges** configs (additive only —.gitignore, CODEOWNERS)
+4. **AI generates** rule files + non-conflicting operational docs
+5. **AI merges** configs (additive only — .gitignore, CODEOWNERS)
 6. **AI presents** summary with what was added vs. what was skipped (to respect existing)
 7. **User reviews** — done
 
@@ -32,7 +32,7 @@ Mode 3 is for existing codebases that were built WITHOUT AI-DWG governance. The 
 
 | # | Question | Purpose | Default |
 |---|----------|---------|---------|
-| 1 | Where is the Architecture Package? | AP path for deriving steering content | Ask user (no default) |
+| 1 | Where is the Architecture Package? | AP path for deriving rule content | Ask user (no default) |
 | 2 | Do you have existing conventions I should respect? | Identify README, CONTRIBUTING, etc. that should NOT be overwritten | Auto-detect existing files |
 | 3 | Should I generate folder structure? | Brownfield = code already exists; usually NO | No (skip source folders) |
 | 4 | Any existing `rules/` files to preserve? | Partial overlay scenario | Auto-detect and preserve |
@@ -48,7 +48,7 @@ STEP 1: DETECT EXISTING — Scan Workspace State
 Scan the target workspace and catalog what exists:
 • Source code folders (DO NOT modify)
 • Existing rules/ files (preserve; fill gaps only)
-• Existing config files (.gitignore,.editorconfig, CODEOWNERS, docker-compose.yml)
+• Existing config files (.gitignore, .editorconfig, CODEOWNERS, docker-compose.yml)
 • Existing operational docs (README.md, CONTRIBUTING.md, etc.)
 • Existing conventions (detect from code: naming patterns, folder structure, test locations)
 
@@ -69,10 +69,10 @@ Same mapping rules as Mode 1, with these OVERRIDES:
 
 | Category | Mode 1 Behavior | Mode 3 Override |
 |----------|----------------|-----------------|
-| Steering files (rules/) | Generate all | Generate ALL (steering doesn't conflict with code) |
+| Rule files (rules/) | Generate all | Generate ALL (steering doesn't conflict with code) |
 | Source folders | Create from C4 L3 | SKIP — code already exists |
-|.gitignore | Generate fresh | MERGE — add missing entries, preserve existing |
-|.editorconfig | Generate fresh | SKIP if exists; generate if missing |
+| .gitignore | Generate fresh | MERGE — add missing entries, preserve existing |
+| .editorconfig | Generate fresh | SKIP if exists; generate if missing |
 | docker-compose.yml | Generate fresh | MERGE — add missing services, preserve existing |
 | CODEOWNERS | Generate fresh | MERGE — add missing entries, preserve existing |
 | README.md | Generate fresh | SKIP if exists (team's README is sacrosanct) |
@@ -86,7 +86,7 @@ Same mapping rules as Mode 1, with these OVERRIDES:
 | Planning templates | Generate fresh | Generate (new directory — won't conflict) |
 | management_framework/ | Generate fresh | **Spine-aware:** detect marker (`MANAGEMENT_FRAMEWORK.md`). If spine exists → append `DWG-*` entries. If missing → generate. If non-conforming (no marker) → add marker + Phase columns non-destructively. |
 
-**Key rule:** Steering files are ALWAYS generated (they live in rules/ which is unlikely to have existing content in a non-AI-DWG workspace). Everything else respects existing files.
+**Key rule:** Rule files are ALWAYS generated (they live in rules/ which is unlikely to have existing content in a non-AI-DWG workspace). Everything else respects existing files.
 
 Also load: mapping/brownfield-to-steering.md (for brownfield-specific conditional steering)
 
@@ -94,8 +94,8 @@ STEP 4: MERGE CONFIGS — Additive Only
 ──────────────────────────────────────
 For each config file that exists AND AI-DWG wants to modify:
 
-###.gitignore Merge
-- Read existing.gitignore
+### .gitignore Merge
+- Read existing .gitignore
 - Identify entries AI-DWG would add (from tech stack)
 - Add ONLY entries not already present
 - Add under a comment: `# AI-DWG additions ({date})`
@@ -119,18 +119,35 @@ For each config file that exists AND AI-DWG wants to modify:
 STEP 5: GENERATE BROWNFIELD-SPECIFIC CONDITIONAL
 ─────────────────────────────────────────────────
 IF `adlc-state.md` shows `Input Mode: Brownfield`:
-• Generate `rules/brownfield-patterns.md` (conditional steering file)
+• Generate `rules/brownfield-patterns.md` (conditional rule file)
 • Content: characterization test rules, strangler-fig boundaries, legacy API compatibility, data migration guardrails
 • Derived from: AP Integration Architecture (legacy patterns) + Brownfield Strategy ADR
 
 Load: mapping/brownfield-to-steering.md
+
+STEP 5b: DERIVE CANDIDATE CONTEXTS
+─────────────────────────────────────────────────────────
+IF `context-candidates.yaml` does NOT already exist for this project (no earlier scan produced one) AND `adlc-state.md` shows `Input Mode: Brownfield`:
+• Run `mapping/context-candidates.md` against the target workspace's source tree
+  (the same folder inventory Step 1 already built — no second scan of the same files)
+• Write `context-candidates.yaml` to `{output_root}/architecture/` (AI-ADLC's role folder,
+  since these candidates feed Stage 5 there, not a DWG output)
+• Add a "candidate boundaries" section to `rules/brownfield-patterns.md` (see
+  `mapping/brownfield-to-steering.md`) pointing at the candidates file — marked
+  **candidate, not yet confirmed** until an AI-ADLC Stage 5 session confirms them
+
+IF `context-candidates.yaml` already exists (a prior scan, or the standalone wedge path
+already ran against this same repository) → skip re-deriving; reference the existing file.
+
+This step never mints a `BC-*` identity itself — see `container-design.md` Step 1c for
+the confirmation step that does.
 
 STEP 6: VALIDATE — Cross-Check
 ───────────────────────────────
 Same as Mode 1 STEP 4, plus:
 • Verify no existing files were overwritten
 • Verify merge additions are non-contradictory with existing configs
-• Verify steering file content doesn't assume folder structure that doesn't exist
+• Verify rule file content doesn't assume folder structure that doesn't exist
 
 STEP 7: OUTPUT — Present Summary
 ─────────────────────────────────
@@ -142,7 +159,7 @@ Present overlay results:
 📁 Location: {workspace_root}
 
 📊 Summary:
-   • Steering files generated: {n} (of which {m} conditional)
+   • Rule files generated: {n} (of which {m} conditional)
    • Operational documents generated: {n} (of {total} — {skipped} skipped: already exist)
    • Config files merged: {n} (additive entries only)
    • Config files skipped: {n} (already exist, no additions needed)
@@ -150,18 +167,19 @@ Present overlay results:
 
 📋 Files SKIPPED (already exist):
    • {file}: exists at {path} — preserved as-is
-   •...
+   • ...
 
 📋 Config MERGES (additive only):
-   •.gitignore: +{n} entries added
+   • .gitignore: +{n} entries added
    • CODEOWNERS: +{n} ownership rules added
-   •...
+   • ...
 
 📋 Brownfield-specific:
    • brownfield-patterns.md: {generated / skipped (not brownfield mode)}
+   • context-candidates.md: {n} candidate bounded context(s) derived, {p} boundary question(s) flagged — candidate, confirm at AI-ADLC Stage 5 (skipped: already existed from a prior scan)
 
 🔗 Next steps:
-   1. Review generated steering files — adjust rules that conflict with your existing conventions
+   1. Review generated rule files — adjust rules that conflict with your existing conventions
    2. Review config merges — remove any AI-DWG additions that don't fit
    3. Run AI-GCE to derive compliance enforcement
    4. Consider: should existing code be gradually brought into compliance? (AI-GCE incremental adoption)
@@ -185,13 +203,14 @@ The workspace now has governance steering. Existing code and conventions are unt
 
 | Rule | Description |
 |------|-------------|
-| **Never modify source code** | Mode 3 ONLY touches.kiro/, configs, and docs — never source files |
+| **Never modify source code** | Mode 3 ONLY touches .kiro/, configs, and docs — never source files |
 | **Never overwrite existing docs** | If README.md, CONTRIBUTING.md, etc. exist, respect them |
-| **Steering files always generated** | rules/ is AI-DWG's domain — always create (won't conflict with code) |
+| **Rule files always generated** | rules/ is AI-DWG's domain — always create (won't conflict with code) |
 | **Config merges are additive** | Only ADD entries; never remove or modify existing config content |
 | **Respect existing conventions** | If the team has patterns (naming, folder structure), steering should acknowledge not contradict them |
 | **Ask before generating structure** | Source folders are NEVER created in Mode 3 (code already exists) |
 | **Brownfield conditional is separate** | `brownfield-patterns.md` only generated when ADLC was in brownfield mode |
+| **Candidates are never confirmed here** | `context-candidates.yaml` (Step 5b) is DWG's contribution to R9 — it derives evidence, it never mints a `BC-*` identity; only AI-ADLC Stage 5 confirmation does that |
 | **Signal downstream** | After overlay, signal AI-GCE (same as other modes — see `reconciliation/downstream-signaling.md`) |
 
 ---

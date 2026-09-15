@@ -131,7 +131,7 @@ AI-UXD is a same-layer peer (both Project layer). When a UXP is detected (Stage 
 
 Feed these into the **Key Architecture Drivers** (Step 5 §8) and the relevant extraction tables. **Standalone-safe:** if `uxd-state.md` is absent, skip this block entirely — architecture proceeds from PIP/document/verbal as today.
 
-**Reconciliation re-entry (UXD often completes after ADLC).** If the AP already exists and `uxd-state.md` later appears or its UX-relevant content changes, offer a **non-destructive** review: surface which drivers/NFRs the new UX content affects (especially the accessibility NFR and any client/real-time interaction needs) and propose targeted updates — never auto-rewrite the AP. Track the last-seen UXP state so a change is detectable (reuse the brownfield/reconciliation pattern,).
+**Reconciliation re-entry (UXD often completes after ADLC).** If the AP already exists and `uxd-state.md` later appears or its UX-relevant content changes, offer a **non-destructive** review: surface which drivers/NFRs the new UX content affects (especially the accessibility NFR and any client/real-time interaction needs) and propose targeted updates — never auto-rewrite the AP. Track the last-seen UXP state so a change is detectable (reuse the brownfield/reconciliation pattern).
 
 ---
 

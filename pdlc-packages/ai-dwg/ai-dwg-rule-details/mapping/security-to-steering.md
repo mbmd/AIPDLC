@@ -3,7 +3,7 @@
 
 ## Purpose
 
-This mapping rule transforms the **Security & Identity Architecture** document (AP artifact) into a steering file that enforces authentication, authorization, data protection, and security best practices across all development activity.
+This mapping rule transforms the **Security & Identity Architecture** document (AP artifact) into a rule file that enforces authentication, authorization, data protection, and security best practices across all development activity.
 
 **Output:** `rules/security-rules.md`
 

@@ -1,8 +1,15 @@
 <!-- Copyright (c) 2026 Mohammad Maheri. Licensed under Apache 2.0. See LICENSE. Attribution required - see NOTICE. -->
 # Extension E7: Benefits Realization Aggregation
 
+**Activation: CORE (X8)** — always on, no opt-in question. The file keeps its `E7` identity and its `extensions/` home so every existing reference stays valid; what changed is that it is no longer optional.
 **Stages affected:** 8 (Portfolio Dashboards), 10 (Project Retirement)
 **Adds:** Cross-project benefits tracking, realization curve, value-gap analysis, estimation accuracy lessons
+
+---
+
+## Why this is core now
+
+It was optional while benefits were whatever each project happened to write down — aggregating that is a reporting exercise somebody has to commission, and charging a question for it was honest. Since (design item X1) every epic carries a **required** hypothesis, validation method, success criterion and kill criterion, and AI-POLC records a `measuredOutcome` against it. Portfolio-level value realisation became a **read** of data the projects already produce. A question in front of a read is friction with no decision behind it.
 
 ---
 
@@ -10,10 +17,17 @@
 
 Benefits data comes from:
 - **AI-POLC Stage 16** (Value & Metrics Engine) — per-project KPI actuals, benefits_realized_pct
-- **Carried by FLO** (cross-layer) — roll-up payload includes benefits slice
+- **AI-POLC `po.outcomes[]`** (per epic — hypothesis, success criterion, kill criterion, `measuredOutcome`, `measuredAt`)
+- **Carried by FLO** (cross-layer) — the roll-up's **Outcome Realisation** section (`ai-flo/…/monitor/roll-up-relay.md` Step 5b) carries both slices
 - **Retirement records** — final benefits status captured at project closure
 
-AI-PPM never computes per-project benefits — it aggregates what POLC and retirement records provide.
+AI-PPM never computes per-project benefits — it aggregates what POLC and retirement records provide, **and it reads them through the FLO relay, never from a Project-layer state file.** The Routing Rule in the Chain Contract is not relaxed for E7 becoming core; a capability being important is not a reason to let a portfolio engine reach down a layer.
+
+### The four counts stay apart, all the way up
+
+The relay hands over `Met` / `Missed` / `Kill criterion hit` / `Not yet measured` per project. **Do not sum them into a single "benefits realized %" that hides the fourth.** A portfolio where 40% of epics met their criterion and 55% were never measured is not a 40%-performing portfolio — it is a portfolio nobody has finished measuring, and those call for opposite responses. Every E7 figure states its denominator: *measured* epics, with the unmeasured count beside it.
+
+**A project the relay could not read shows `⚠️ not measured`, never `0`.** Rolling an unreadable project in as a zero produces a confident portfolio number derived from an absence.
 
 ---
 

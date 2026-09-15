@@ -2,14 +2,13 @@
 
 **Purpose:** Master registry of all knowledge documents for the AI-* Family — covering technical mechanics (HOW), operational practices (HOW TO), and impact rationale (WHY). Together these form the institutional knowledge base that serves builders, practitioners, and stakeholders.
 
-**Created:** 2026-06-11 | **Updated:** 2026-09-05
+**Created:** 2026-06-11 | **Updated:** 2026-09-12
 
 ---
 
 ## Ground Rules
 
-> Ground rules, document types, naming conventions, and content standards are maintained in the steering file:
-> **`.kiro/steering/knowledge-docs-rules.md`** (auto-loaded when working in this folder).
+> Ground rules, document types, naming conventions, and content standards are maintained in this folder's authoring rules, which load automatically whenever a file here is opened for editing.
 
 ---
 
@@ -43,7 +42,7 @@ How the AI-* packages function internally — their engines, modes, and behavior
 | 11 | [`HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md`](HOW_POLC_PRODUCT_OWNERSHIP_WORKS.md) | AI-POLC (Product Ownership Life Cycle) | ✅ |
 | 117 | [`HOW_DFE_DATA_FABRIC_WORKS.md`](HOW_DFE_DATA_FABRIC_WORKS.md) | AI-DFE (Data Fabric Engine) | ✅ |
 | 110 | [`HOW_PACKAGE_ARCHETYPES_WORK.md`](HOW_PACKAGE_ARCHETYPES_WORK.md) | Family-wide | ✅ |
-| 122 | [`HOW_AIDLC_V2_SUPPORT_WORKS.md`](HOW_AIDLC_V2_SUPPORT_WORKS.md) | AI-DWG + AI-GCE + AI-TGE → AI-DLC v2 | ✅ |
+| 122 | [`HOW_AIDLC_V2_SUPPORT_WORKS.md`](HOW_AIDLC_V2_SUPPORT_WORKS.md) | AI-DWG + AI-GCE + AI-TGE + AI-POLC → AI-DLC v2 | ✅ |
 | 123 | [`HOW_TEAM_ALIGNED_WORKSPACES_WORK.md`](HOW_TEAM_ALIGNED_WORKSPACES_WORK.md) | AI-ADLC + AI-POLC + AI-UXD + AI-DWG + AI-GCE | ✅ |
 | 124 | [`HOW_LENSES_WORK.md`](HOW_LENSES_WORK.md) | Family-wide (AI Lens · Automation Lens · Agentic) | ✅ |
 
@@ -68,6 +67,7 @@ How packages hand off to each other, share contracts, and maintain coherence.
 | 113 | [`HOW_COMMUNICATION_FABRIC_WORKS.md`](HOW_COMMUNICATION_FABRIC_WORKS.md) | Family-wide / Cross-family | ✅ |
 | 121 | [`INTERACTION_BETWEEN_THE_PDLC_CHAIN_AND_AIDLC.md`](INTERACTION_BETWEEN_THE_PDLC_CHAIN_AND_AIDLC.md) | AI-DWG + AI-GCE + AI-TGE → AI-DLC | ✅ |
 | 130 | [`INTERACTION_BETWEEN_AI_GCE_GOVERNANCE_AND_AIDLC_SENSORS.md`](INTERACTION_BETWEEN_AI_GCE_GOVERNANCE_AND_AIDLC_SENSORS.md) | AI-GCE vs AI-DLC v2 sensors | ✅ |
+| 131 | [`HOW_THE_PDLC_AIDLC_LOOP_WORKS.md`](HOW_THE_PDLC_AIDLC_LOOP_WORKS.md) | Whole family ↔ AI-DLC v2 — the seed → govern → harvest loop (boundary, seeding points, companions, feedback, Team Topologies / DDD relay) | ✅ |
 | 125 | [`HOW_FLO_DFE_AUTO_REFRESH_WORKS.md`](HOW_FLO_DFE_AUTO_REFRESH_WORKS.md) | AI-FLO + AI-DFE | ✅ |
 | 126 | [`HOW_DRAFT_FIRST_GATES_WORK.md`](HOW_DRAFT_FIRST_GATES_WORK.md) | Family-wide | ✅ |
 | 127 | [`HOW_ARTIFACT_QUALITY_RULES_WORK.md`](HOW_ARTIFACT_QUALITY_RULES_WORK.md) | Family-wide | ✅ |
@@ -243,8 +243,8 @@ Field-by-field breakdowns of key artifacts — for builders and contributors who
 | # | Document Name | Artifact | Status |
 |---|--------------|----------|:------:|
 | 92 | [`ANATOMY_OF_A_STATE_FILE.md`](ANATOMY_OF_A_STATE_FILE.md) | `*-state.md` files | ✅ |
-| 93 | [`ANATOMY_OF_A_HOOK.md`](ANATOMY_OF_A_HOOK.md) | `.kiro/hooks/*.json` files | ✅ |
-| 94 | [`ANATOMY_OF_A_STEERING_FILE.md`](ANATOMY_OF_A_STEERING_FILE.md) | `.kiro/steering/*.md` files | ✅ |
+| 93 | [`ANATOMY_OF_A_HOOK.md`](ANATOMY_OF_A_HOOK.md) | `.governance/hooks/*.json` files | ✅ |
+| 94 | [`ANATOMY_OF_A_STEERING_FILE.md`](ANATOMY_OF_A_STEERING_FILE.md) | `rules/*.md` files | ✅ |
 | 95 | [`ANATOMY_OF_AN_ADR.md`](ANATOMY_OF_AN_ADR.md) | Architecture Decision Records | ✅ |
 
 ---
@@ -296,7 +296,7 @@ Consolidated lookup tables for specific reference data — instant answers witho
 | Category | Documents | ✅ Created | 📋 Planned | 💡 Future |
 |----------|:---------:|:----------:|:----------:|:---------:|
 | 1. Package Mechanics | 16 | 16 | 0 | 0 |
-| 2. Chain & Orchestration | 14 | 13 | 1 | 0 |
+| 2. Chain & Orchestration | 18 | 17 | 1 | 0 |
 | 3. Installation & Delivery | 6 | 4 | 0 | 2 |
 | 4. Governance & Compliance | 11 | 5 | 1 | 5 |
 | 5. Versioning & Change | 3 | 0 | 2 | 1 |
@@ -310,7 +310,15 @@ Consolidated lookup tables for specific reference data — instant answers witho
 | 13. Lifecycle | 4 | 4 | 0 | 0 |
 | 14. Interactions | 4 | 4 | 0 | 0 |
 | 15. Reference Maps | 7 | 7 | 0 | 0 |
-| **TOTAL** | **128** | **114** | **4** | **10** |
+| **TOTAL** | **133** | **119** | **4** | **10** |
+
+> **2026-09-12 (later the same day):** row `#131` (`HOW_THE_PDLC_AIDLC_LOOP_WORKS.md`) added to Category 2 — the counts above are 133 registered / 119 written / 4 planned / 10 future. The correction note below described the state at 132 / 118 and is kept as written.
+>
+> **Corrected 2026-09-12 — the 2026-09-09 recompute below fixed one arithmetic error and introduced a narrower one.** That pass made the Documents column agree with the row count again, but it computed every category's total by counting `✅` rows only — so any category that *also* carries a `📋 Planned` or `💡 Future` row (2, 3, 4, 5, 6) understated its own Documents figure. Category 5 read **0** despite listing three rows two screens below (`#35` 📋, `#36` 💡, `#37` 📋); the Prioritization Guide section further down this same file has separately said "Remaining planned (📋, 4)" the whole time, and the Summary's "0 Planned" column never matched it. The figures above are machine-counted directly from the fifteen category tables (parsed row-by-row against their status symbol, not re-typed by hand), so `Documents = Created + Planned + Future` holds for every row by construction. **Grand total: 132 registered rows — 118 written (`✅`, verified against the physical file count in this folder), 4 planned (`📋`, ready to write), 10 future (`💡`, tied to an idea not yet approved).**
+>
+> **This also resolves the arithmetic half of ``.** That item asked for a definitional ruling on what the catalogue's "total" is meant to count — written documents only, or every registered row including intent-only ones. That scope question is still genuinely open and unaffected by this fix. What this fix removes is the confound that made the question harder than it needed to be: regardless of which definition wins, the table could not previously be trusted to compute *either* one correctly, since its own detail rows and its own summary disagreed with each other.
+>
+> **Superseded note, kept for history (recomputed 2026-09-09 from the catalogue's own rows):** The previous summary read `TOTAL 128 = 114 created + 4 planned + 10 future` and was wrong in three ways at once: it disagreed with the detail table above (which at the time listed **118** documents, every one of them marked `✅ Created` by this note's own — since-corrected — method), and its own columns did not add up — the Documents column summed to 129 and the Created column to 115, matching neither each other nor the stated total. The Planned and Future columns had been counting documents that were *intended* but never enumerated as rows; as those documents were written — or quietly dropped — rows were added to the detail table while the summary was never recomputed, and a reader comparing the two had no way to tell which was authoritative, because a total that is merely *stale* looks exactly like a total that is *correct*.
 
 ---
 
@@ -362,4 +370,4 @@ All planned knowledge docs for the four newest packages are now written (every b
 
 *Catalogue maintained by: Maheri | Created: 2026-06-11*
 
-*Knowledge Document | Created: 2026-06-11 | Updated: 2026-09-05 (indexed 6 new feature docs — AI-DLC v2 support, team-aligned workspaces, lenses, HTML publishing, draft-first gates, FLO→DFE auto-refresh, artifact-quality rules — plus the previously-omitted delivery-method timing doc) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*
+*Knowledge Document | Created: 2026-06-11 | Updated: 2026-09-12 (indexed `HOW_THE_PDLC_AIDLC_LOOP_WORKS.md` — the end-to-end PDLC ↔ AI-DLC loop) · earlier 2026-09-05 (indexed 6 new feature docs — AI-DLC v2 support, team-aligned workspaces, lenses, HTML publishing, draft-first gates, FLO→DFE auto-refresh, artifact-quality rules — plus the previously-omitted delivery-method timing doc) | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

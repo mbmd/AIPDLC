@@ -28,10 +28,10 @@ Progressive governance means introducing compliance rules in stages matched to t
 
 | Dimension | Impact |
 |-----------|--------|
-| Cost | Teams that reject governance on first exposure cost 3-6 months of re-adoption effort later. Progressive adoption costs zero — it just takes patience. |
-| Timeline | All-at-once governance adds 2-3 days per sprint in false-positive resolution during the first month. Progressive governance adds minutes per sprint from day one. |
+| Cost | A team that rejects governance on first exposure costs months of re-adoption effort later, and the second attempt starts from a worse position than the first. Progressive adoption costs nothing — it just takes patience. |
+| Timeline | All-at-once governance burns sprint time on false-positive resolution in its first weeks, which is precisely when goodwill is thinnest. Progressive governance adds minutes per sprint from day one. |
 | Quality | Rejected governance = no governance = quality depends entirely on individual discipline. Progressive governance ensures SOME rules are always active and respected. |
-| Team | Teams that choose their own governance pace report 40% higher satisfaction with quality processes. Imposed full governance correlates with burnout and attrition. |
+| Team | Teams that choose their own governance pace report higher satisfaction with quality processes than teams handed a finished regime. Imposed full governance correlates with burnout and attrition. |
 | Risk | A team that disabled governance due to overwhelm has ZERO automated protection. A team on Tier 1 has basic security, naming, and separation-of-duties — the highest-value rules. |
 
 ---
@@ -46,6 +46,14 @@ Progressive governance means introducing compliance rules in stages matched to t
 | **AI-GCE** | Category-by-category activation | Don't have to activate entire tiers — can add architecture rules without test rules, or API rules without deployment rules. |
 | **AI-GCE** | Baseline pattern (brownfield) | Existing violations baselined on adoption day. Only NEW code is blocked. Prevents "everything broke on day one." |
 
+```mermaid
+flowchart TD
+    Day1["Day one of governance"] --> Full{"All rules active at once?"}
+    Full -->|"yes"| Reject["Governance rebellion:<br/>false-positive flood, team disables hooks,<br/>lasting cultural resistance"]
+    Full -->|"no, tiered"| Adopt["Tier 1 only, grace period,<br/>readiness signals gate the next tier"]
+    Adopt --> Grow["Team graduates tiers<br/>as maturity is demonstrated"]
+```
+
 ---
 
 ## Severity: High
@@ -58,9 +66,9 @@ Progressive governance isn't a nice-to-have — it's the delivery mechanism that
 
 | Document | Location |
 |----------|----------|
-| How to Scale Governance as Project Matures | `knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md` |
-| How to Adopt Governance on a Project | `knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md` |
-| How to Retrofit Governance on Existing Code | `knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md` |
-| Why Governance Automation Matters | `knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md` |
+| How to Scale Governance as Project Matures | [`knowledge_docs/HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md`](HOW_TO_SCALE_GOVERNANCE_AS_PROJECT_MATURES.md) |
+| How to Adopt Governance on a Project | [`knowledge_docs/HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md`](HOW_TO_ADOPT_GOVERNANCE_ON_A_PROJECT.md) |
+| How to Retrofit Governance on Existing Code | [`knowledge_docs/HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md`](HOW_TO_RETROFIT_GOVERNANCE_ON_EXISTING_CODE.md) |
+| Why Governance Automation Matters | [`knowledge_docs/WHY_GOVERNANCE_AUTOMATION_MATTERS.md`](WHY_GOVERNANCE_AUTOMATION_MATTERS.md) |
 
 *Knowledge Document | Created: 2026-06-12 | Updated: 2026-06-13 | Author: [Mohammad Maheri](https://www.linkedin.com/in/mohammad-maheri-8399565b)*

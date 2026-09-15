@@ -28,7 +28,7 @@ Include:
 This policy covers:
 - Security issues in the workflow logic (e.g., instructions that could lead to insecure code generation)
 - Credential or secret exposure in package files
-- Vulnerabilities in generated workspace configurations (hooks, steering files)
+- Vulnerabilities in generated workspace configurations (hooks, rule files)
 - Supply chain concerns (tampered package content)
 
 This policy does NOT cover:
@@ -61,7 +61,7 @@ This policy does NOT cover:
 The AI-* Family packages follow these security principles:
 
 1. **No secrets in packages.** Packages contain only process logic — never credentials, tokens, or environment-specific values.
-2. **Prescriptive security guidance.** AI-GCE (Governance & Compliance Engine) generates security-specific steering files and hooks derived from the architecture's security decisions.
+2. **Prescriptive security guidance.** AI-GCE (Governance & Compliance Engine) generates security-specific rule files and hooks derived from the architecture's security decisions.
 3. **Least privilege in hooks.** Generated hooks use the narrowest file patterns possible — never `*.*`.
 4. **Non-destructive operations.** No package auto-applies changes. All modifications require user approval at gates.
 5. **Audit trail.** AI-GCE's compliance log provides a JSONL record of every governance action.

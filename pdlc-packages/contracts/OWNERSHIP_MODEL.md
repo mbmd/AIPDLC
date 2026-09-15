@@ -31,7 +31,7 @@ The AI-* Family produces a chain of dependent artifacts and ultimately a living,
 PIP (AI-PILC) → [ AP (AI-ADLC) ∥ UXP (AI-UXD) ∥ PBP (AI-POLC) — peer inputs, ≥1 ] → DW (AI-DWG) → enforcement layer (AI-GCE) + test governance (AI-TGE) → operated software (AI-DLC sessions)
 ```
 
-> **Peer-input note (OI-069):** AI-DWG composes the workspace from any non-empty subset of {AP, UXP, PBP}; none is mandatory-singular. File-ownership boundaries themselves still originate in **AI-ADLC** (DDD bounded contexts) — see Stage A — so the DEFINE→GENERATE→ENFORCE relay below remains ADLC→DWG→GCE.
+> **Peer-input note:** AI-DWG composes the workspace from any non-empty subset of {AP, UXP, PBP}; none is mandatory-singular. File-ownership boundaries themselves still originate in **AI-ADLC** (DDD bounded contexts) — see Stage A — so the DEFINE→GENERATE→ENFORCE relay below remains ADLC→DWG→GCE.
 
 Every layer creates files that *someone* must be accountable for and that *not everyone* should be allowed to change. Today, ownership is a real, well-developed concept — but it is **concentrated at the code/workspace layer and is largely detective rather than preventive**, and it does **not** govern the upstream artifacts or the package-development workspace itself.
 
@@ -43,10 +43,10 @@ Ownership is not one thing. It exists on four distinct planes, each with a diffe
 
 | Plane | Ownable unit | Owner type | Defined where | Enforced where | Maturity |
 |-------|--------------|------------|---------------|----------------|:--------:|
-| **P1 — Code / workspace files** | folders, modules, steering files | team / CODEOWNER | AI-DWG (`CODEOWNERS`) | AI-GCE (GOV-ROLE, GOV-TT) + Git platform | **Strong** |
+| **P1 — Code / workspace files** | folders, modules, rule files | team / CODEOWNER | AI-DWG (`CODEOWNERS`) | AI-GCE (GOV-ROLE, GOV-TT) + Git platform | **Strong** |
 | **P2 — Domain entities & data** | bounded-context entities, service data stores | owning bounded context / service team | AI-ADLC (DDD, MS-02) → AI-DWG (`domain-context.md`) | AI-GCE (entity-ownership, cross-service data rules) | **Strong** |
 | **P3 — Upstream artifacts** | ADRs, charters, AP/PIP documents | author / accountable role (RACI) | AI-PILC (RACI), AI-ADLC (author convention) | — (convention only) | **Weak** |
-| **P4 — Package-dev workspace** | the `*` source itself | persona (via steering fileMatch) | `.kiro/steering/*-rules.md` | — (convention only) | **Weak** |
+| **P4 — Package-dev workspace** | the `*` source itself | persona (via rule fileMatch) | `rules/*-rules.md` | — (convention only) | **Weak** |
 
 The strength asymmetry is the central finding: **P1 and P2 are engineered; P3 and P4 rely on convention.**
 
@@ -127,7 +127,7 @@ The target is a **unified, plane-aware ownership model** with a single declarati
 1. **One ownership ledger per scope.** A single declarative `OWNERS` manifest (or equivalent front-matter) that is the source of truth for all four planes; `CODEOWNERS`, `module-structure.md` Owner column, and RACI are *projections* of it, not independent records (closes G5).
 2. **Extend the Owner concept up the chain.** AP and PIP artifacts carry an accountable owner and an approver-distinct-from-author rule, mirroring code-layer segregation of duties (closes G1).
 3. **Enforceable package-dev ownership.** A `CODEOWNERS`-style mapping for `*` binding each package to its persona/owner, enforced by a pre-edit governance hook rather than convention alone (closes G2).
-4. **Graduated preventive enforcement.** Promote the highest-risk ownership rules (steering files, security config, schema migrations, cross-context entity writes) from detective to preventive at the editor/session layer, not only at merge (closes G3).
+4. **Graduated preventive enforcement.** Promote the highest-risk ownership rules (rule files, security config, schema migrations, cross-context entity writes) from detective to preventive at the editor/session layer, not only at merge (closes G3).
 5. **Change-ownership handoff.** Define who owns re-synchronization when a change crosses an ownership boundary — the connective tissue that ideas `003`/`004`/`005` orchestrate (closes G4).
 
 ---

@@ -45,6 +45,20 @@ A good output at this stage sounds like:
 
 ---
 
+### Step 1a: Evidence Check (A4) — always, before scoring
+
+Because PILC is the default originator (`contracts/OUTPUT_AND_STATE_CONTRACT.md` §7) and every project passes through it — even RFP-initiated work that skipped AI-ILC — this is where the workspace-wide evidence-based-commitment mechanism lives. It runs once here, regardless of whether an idea arrived via AI-ILC.
+
+1. **If an Evidence Brief was detected** (Step 1b of `inception/workspace-detection.md`, when `ilc-state.md` was present): load it. It already carries the hypothesis, evidence obtained, and evidence still owed from AI-ILC's Go/No-Go. Skip to step 4 below — do not re-run the rubric from scratch, only close the gaps it flagged.
+2. **If no Evidence Brief exists** (standalone PILC, or ILC absent): ask the single question that grounds the whole assessment — **"What is the cheapest evidence that would change this decision, and did we obtain it?"** Candidate evidence types, cheapest first: a stakeholder interview, a smoke test, a technical spike, a working prototype. Record which was used, or that none was — "accepted risk" is a valid, honestly-recorded answer here too, the same as in `operations/value-metrics.md` §Step 16.0.
+3. Record: the hypothesis being tested, the evidence obtained (type + finding), and the kill criteria — what result would mean this initiative should not proceed as scoped.
+4. **Evidence still owed** (from either path above) becomes PILC's first task, not a footnote: log each owed item in the Action Items register with owner and target date, and treat unresolved BLOCKING evidence exactly like an unresolved feasibility condition (Step 8) — it can gate the Business Case (Stage 8) the same way.
+5. Produce/update `templates/evidence-brief.md` (create-if-absent — PILC may originate one when ILC didn't) as the durable record; the Feasibility Assessment document (Step 9) references it rather than repeating it.
+
+**One mechanism, two decision points, no duplicated rubric.** AI-ILC's Go/No-Go (Stage 5, `ai-ilc-rule-details/idea-lifecycle/approve.md`) runs the identical rubric for ideas that pass through it and hands the resulting Evidence Brief forward; PILC without ILC runs the same rubric itself. Neither package re-derives the other's evidence.
+
+---
+
 ### Step 2: Score Technical Feasibility
 
 Assess four criteria, each scored 1-5:
@@ -212,6 +226,7 @@ Using template `templates/feasibility-assessment.md`, produce the full document 
 4. Section 3: Prioritization (populated in Stage 7 — leave placeholder for now)
 5. Section 4: Conditions for Proceeding (if applicable)
 6. Section 5: Recommendation (Approve / Approve with Conditions / Hold / Reject)
+7. Section 6: Evidence Summary — one-paragraph pointer to `evidence-brief.md` (Step 1a): hypothesis, evidence obtained, evidence still owed. Do not repeat the brief's content here.
 
 ---
 

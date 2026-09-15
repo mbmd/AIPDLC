@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Defines HOW AI-GCE regenerates ONLY the affected rules and hooks when steering files change, while preserving manual customizations. This is the execution step of Mode 2 after change detection.
+Defines HOW AI-GCE regenerates ONLY the affected rules and hooks when rule files change, while preserving manual customizations. This is the execution step of Mode 2 after change detection.
 
 ---
 
@@ -49,7 +49,7 @@ Each rule file has two types of content:
 
 | Content Type | Marker | Re-Derivation Behavior |
 |-------------|--------|------------------------|
-| **Steering-derived** | No special marker (default) | RE-GENERATE from updated steering |
+| **rules-derived** | No special marker (default) | RE-GENERATE from updated steering |
 | **Manually customized** | `<!-- custom -->` tag on rule | PRESERVE — never overwrite |
 
 ### How to Detect Custom Rules
@@ -61,7 +61,7 @@ A rule added manually by the team after initial generation is marked:
 ### CUSTOM-SEC-99: Project-Specific Security Rule
 
 This rule was added by the team for project-specific requirements.
-Not derived from any steering file.
+Not derived from any rule file.
 ```
 
 **Rule:** If a rule block starts with `<!-- custom -->`, it survives re-derivation unchanged.
@@ -74,7 +74,7 @@ For each affected rule file:
 
 1. **Read current file** — identify all custom-marked rules
 2. **Extract custom rules** — store them temporarily
-3. **Re-derive from updated steering** — generate fresh rules from the changed steering file using the appropriate generator (e.g., `generators/api-compliance-generator.md`)
+3. **Re-derive from updated steering** — generate fresh rules from the changed rule file using the appropriate generator (e.g., `generators/api-compliance-generator.md`)
 4. **Merge custom rules back** — append custom rules after the re-derived content
 5. **Write updated file** — preserving custom additions
 
@@ -99,7 +99,7 @@ For hooks affected by the change:
 
 | Change Type | Hook Update Needed |
 |------------|:------------------:|
-| Steering file content changed (new rules, modified thresholds) | ✅ Update prompt (rule IDs may change) |
+| Rule file content changed (new rules, modified thresholds) | ✅ Update prompt (rule IDs may change) |
 | Module paths changed (module-structure.md) | ✅ Update `patterns` field |
 | Technology changed (tech-stack.md) | ✅ Update `patterns` field (file extensions change) |
 | Severity changed on a rule | ❌ Hook prompt doesn't embed severity (references rule file) |

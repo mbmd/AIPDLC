@@ -35,7 +35,7 @@ ownership: generated
 
 ## Day 4-5: First Task
 - [ ] Pick small task (good-first-issue)
-- [ ] Implement following steering rules
+- [ ] Implement following rules
 - [ ] Write tests per testing-strategy.md
 - [ ] Submit PR, receive feedback, iterate
 
